@@ -21,48 +21,37 @@ your tailnet, and the API keys stay on the home machine.
 - Titles already in your library show a "✓ In library" badge instead.
 - Installable to your phone's home screen (PWA).
 
-## Setup (5 minutes)
+## Setup (the easy way)
 
-### 1. Get your API keys
-In each app: **Settings → General → Security → API Key**. Copy it.
-
-### 2. Configure
-On the machine that runs Radarr/Sonarr:
+On the computer that runs Radarr/Sonarr, open a terminal in this folder and run:
 
 ```bash
-cd arr-remote
-cp config.example.json config.json
-# edit config.json — paste your URLs + API keys
+./run.sh
 ```
 
-If you only run one of them, delete the other block (or leave the key blank).
-The URLs are usually `http://localhost:7878` (Radarr) and
-`http://localhost:8989` (Sonarr).
+The first time, it creates a `config.json` for you and tells you to paste in
+your **API keys**. Find each key in the app under **Settings → General →
+Security → API Key**. Open `config.json` in any text editor, paste them in,
+save, and run `./run.sh` again. (If you only use one of Radarr/Sonarr, delete
+the other block or leave its key blank.)
 
-> Prefer env vars? Skip `config.json` and set `RADARR_URL`, `RADARR_API_KEY`,
-> `SONARR_URL`, `SONARR_API_KEY` instead.
+That second run starts the app and prints the exact address to open on your
+phone — something like:
 
-### 3. Run
-```bash
-python3 app.py
 ```
-You'll see:
-```
-[arr-remote] Configured: radarr, sonarr
-[arr-remote] Serving on http://0.0.0.0:8585
+📱 On your phone, open:
+      http://100.101.102.103:8585
 ```
 
-### 4. Open it on your phone
-Both devices need to be on the same Tailscale tailnet. Find the home machine's
-Tailscale IP (or MagicDNS name):
+Open that in your phone's browser (both devices must be on the same Tailscale
+network). Then tap *Share → Add to Home Screen* to install it like a real app.
 
-```bash
-tailscale ip -4     # e.g. 100.101.102.103
-```
+> **No `./run.sh`?** On Windows, or if you prefer: `python3 app.py` does the
+> same thing once `config.json` exists (copy it from `config.example.json`).
+> To find the address by hand, run `tailscale ip -4`.
 
-On your phone's browser go to **`http://100.101.102.103:8585`** (or
-`http://your-machine-name:8585` with MagicDNS). Tap the browser's *Share →
-Add to Home Screen* to install it as an app.
+> **Prefer env vars over a file?** Set `RADARR_URL`, `RADARR_API_KEY`,
+> `SONARR_URL`, `SONARR_API_KEY` instead of creating `config.json`.
 
 ## Keep it running (optional)
 
