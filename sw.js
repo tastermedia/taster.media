@@ -1,6 +1,6 @@
-// Taster Media service worker — stale-while-revalidate for static assets,
-// network-first for videos.json so new uploads show up quickly.
-const VERSION = 'v7';
+// Taster Media service worker: network-first for pages and videos.json,
+// stale-while-revalidate for other static assets.
+const VERSION = 'v8';
 const STATIC_CACHE = `taster-static-${VERSION}`;
 const DATA_CACHE = `taster-data-${VERSION}`;
 
@@ -46,6 +46,21 @@ self.addEventListener('fetch', (event) => {
       fetch(req).then((resp) => {
         const copy = resp.clone();
         caches.open(DATA_CACHE).then((cache) => cache.put(req, copy));
+        return resp;
+      }).catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Pages (HTML): network-first so fixes go live on the next load.
+  // Cache-first HTML is what kept serving broken copies of the stats pages.
+  if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
+    event.respondWith(
+      fetch(req).then((resp) => {
+        if (resp && resp.status === 200) {
+          const copy = resp.clone();
+          caches.open(STATIC_CACHE).then((cache) => cache.put(req, copy));
+        }
         return resp;
       }).catch(() => caches.match(req))
     );
