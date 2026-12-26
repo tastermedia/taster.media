@@ -223,14 +223,16 @@
       if (!buckets.length) return '<div class="ns-empty">No data for this range.</div>';
       const W = 1000, H = 240, padL = 34, padB = 24, padT = 8;
       const max = Math.max(...buckets.map(b=>b.visits), 1);
-      const niceMax = max <= 4 ? max : Math.ceil(max / Math.pow(10, Math.floor(Math.log10(max)))) * Math.pow(10, Math.floor(Math.log10(max)));
+      // Round the axis to steps of 1, 2 or 5 (x10^n) so gridlines land on clean numbers.
+      const raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+      const step = Math.max(1, [1, 2, 5, 10].map(m => m * mag).find(v => v >= raw) || 10 * mag);
+      const niceMax = Math.ceil(max / step) * step;
       const n = buckets.length, slot = (W - padL) / n, bw = Math.max(1, slot * 0.72);
       const y = v => padT + (H - padT - padB) * (1 - v/niceMax);
       let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" id="chartSvg"><defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff00ff"/><stop offset="100%" stop-color="#8000ff"/></linearGradient></defs>`;
       // gridlines
-      const ticks = niceMax <= 4 ? niceMax : 4;
-      for (let i = 0; i <= ticks; i++) {
-        const v = Math.round(niceMax * i / ticks), yy = y(v);
+      for (let v = 0; v <= niceMax; v += step) {
+        const yy = y(v);
         s += `<line x1="${padL}" x2="${W}" y1="${yy}" y2="${yy}" stroke="rgba(128,0,255,.15)" stroke-width="1"/>`;
         s += `<text x="${padL-6}" y="${yy+4}" fill="#777" font-size="11" text-anchor="end" font-family="monospace">${v}</text>`;
       }
