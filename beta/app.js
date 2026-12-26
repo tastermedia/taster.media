@@ -80,6 +80,7 @@
     return '<a class="tile" href="#/show/' + s.id + '">' +
       '<div class="thumb"><img loading="lazy" src="' + thumb(s.id) + '" alt="" /><div class="badges">' + badges + '</div></div>' +
       '<h3>' + esc(s.artistLabel) + '</h3>' +
+      '<p class="meta">' + esc([s.cam === '360' ? '' : s.cam, s.audio === 'SBD' ? 'SBD' : s.audio ? 'AUD' : '', s.collab ? 'with ' + s.collab : ''].filter(Boolean).join(', ')) + '</p>' +
       '<p>' + esc(line) + (s.extra && !/^full show$/i.test(s.extra) ? '<br>' + esc(s.extra) : '') + '</p>' +
       '<p class="views">' + views(s.views) + '</p></a>';
   }
@@ -119,11 +120,11 @@
     var where = [f.venue, f.date ? fmtDate(f.date) : ''].filter(Boolean).join(', ');
     var what = f.cam === 'Multicam' ? 'Filmed on multiple 4k cameras' : 'Filmed in 4k';
     return '<p class="hero-kicker">Featured show</p>' +
-      '<h1>' + esc(f.artistLabel) + '</h1>' +
+      '<h1><a href="#/artist/' + slug(f.artists[0]) + '">' + esc(f.artistLabel) + '</a></h1>' +
       '<p class="hero-where">Live at ' + esc(where) + '. ' + what + (f.audio === 'SBD' ? ', mixed straight off the soundboard.' : '.') + '</p>' +
       '<div class="btns"><a class="btn btn-play" href="#/show/' + f.id + '">' + ICON.play + 'Watch the full show</a>' +
-      '<a class="btn btn-ghost" href="#/artist/' + slug(f.artists[0]) + '">More ' + esc(f.artists[0]) + '</a>' +
-      (heroOrder.length > 1 ? '<button class="btn btn-ghost btn-next" id="heroNext" type="button">Next show' + ICON.right + '</button>' : '') + '</div>';
+      '<a class="btn btn-ghost btn-more" href="#/artist/' + slug(f.artists[0]) + '">More ' + esc(f.artists[0]) + '</a>' +
+      (heroOrder.length > 1 ? '<button class="btn btn-ghost btn-next" id="heroNext" type="button" aria-label="Next featured show"><span>Next show</span>' + ICON.right + '</button>' : '') + '</div>';
   }
   function heroIframe(f) {
     return '<iframe class="hero-vid" tabindex="-1" aria-hidden="true" title="" allow="autoplay; encrypted-media" src="https://www.youtube-nocookie.com/embed/' + f.id + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + f.id + '&start=420&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1"></iframe>';
@@ -355,7 +356,7 @@
     var params = new URLSearchParams(qi > -1 ? h.slice(qi + 1) : '');
     var parts = path.split('/').filter(Boolean);
     document.title = 'Taster Media - full live shows, filmed right';
-    var nav = parts[0] === 'artist' ? 'artists' : parts[0] === 'venue' ? 'venues' : parts[0] === 'show' ? '' : (parts[0] || '');
+    var nav = parts[0] === 'artist' ? 'artists' : parts[0] === 'venue' ? 'venues' : parts[0] === 'show' ? 'shows' : (parts[0] || '');
     document.querySelectorAll('[data-nav]').forEach(function (a) { a.classList.toggle('on', a.dataset.nav === nav); });
 
     if (!parts.length) home();
@@ -374,6 +375,17 @@
     if (location.hash) main.focus({ preventScroll: true });
     onScroll();
   }
+
+  var searchToggle = document.getElementById('searchToggle');
+  searchToggle.addEventListener('click', function () {
+    var open = !bar.classList.contains('search-open');
+    bar.classList.toggle('search-open', open);
+    searchToggle.setAttribute('aria-expanded', String(open));
+    if (open) document.getElementById('q').focus();
+  });
+  document.getElementById('q').addEventListener('blur', function () {
+    setTimeout(function () { if (!document.getElementById('q').value) { bar.classList.remove('search-open'); searchToggle.setAttribute('aria-expanded', 'false'); } }, 150);
+  });
 
   function onScroll() { bar.classList.toggle('solid', window.scrollY > 40 || !!(location.hash && location.hash !== '#/')); }
   window.addEventListener('scroll', onScroll, { passive: true });
