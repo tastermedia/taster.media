@@ -109,6 +109,7 @@ window.Pano = (function () {
     bar.addEventListener('click', function (e) {
       var a = e.target.closest('button'); if (!a) return;
       var act = a.dataset.a;
+      moved = true; hint.hidden = true;
       if (act === 'left') look(view.yaw - 45, view.pitch);
       if (act === 'right') look(view.yaw + 45, view.pitch);
       if (act === 'stage') { var h = start || { yaw: 0, pitch: 0, fov: 100 }; look(h.yaw, h.pitch, h.fov); }

@@ -241,7 +241,7 @@
     var popular = SHOWS.filter(function (x) { return x.id !== s.id && more.indexOf(x) === -1 && atVenue.indexOf(x) === -1; }).sort(byViews).slice(0, 14);
 
     main.innerHTML = '<div class="page"><div class="watch">' +
-      '<div class="player" id="player"><button id="playBtn" aria-label="Play ' + esc(s.artistLabel) + '"><img src="' + thumb(s.id, true) + '" alt="" onerror="this.src=\'' + thumb(s.id) + '\'" /><span class="big-play">' + ICON.play + '</span></button></div>' +
+      '<div class="player-col">' + '<div class="player" id="player"><button id="playBtn" aria-label="Play ' + esc(s.artistLabel) + '"><img src="' + thumb(s.id, true) + '" alt="" onerror="this.src=\'' + thumb(s.id) + '\'" /><span class="big-play">' + ICON.play + '</span></button></div>' + '</div>' +
       '<div class="show-info"><h1>' + s.artists.map(function (a) { return '<a href="#/artist/' + slug(a) + '">' + esc(a) + '</a>'; }).join(' <span style="opacity:.6">w/</span> ') + '</h1>' +
         '<dl class="facts">' +
           (s.venue ? '<dt>Where</dt><dd><a href="#/venue/' + s.venueSlug + '">' + esc(s.venue) + '</a></dd>' : '') +
