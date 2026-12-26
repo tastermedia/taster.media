@@ -1,163 +1,154 @@
 // Cloudflare Worker: taster-netstats-api
-// Proxies Cloudflare Web Analytics GraphQL queries so the /netstats
-// page can render them without exposing the API token in the browser.
+// Proxies Cloudflare Web Analytics (RUM) GraphQL queries for taster.media/webstats
+// so the API token never reaches the browser.
 //
-// Auth: HTTP Basic. Username is arbitrary (use "admin"), password is the
-// NETSTATS_PASSWORD secret. On 401 the browser shows its native prompt,
-// no cookies involved.
+// Auth: HTTP Basic. Username is ignored, password is the NETSTATS_PASSWORD secret.
+// Secrets: NETSTATS_PASSWORD, CF_API_TOKEN (Account Analytics:Read). Var: CF_ACCOUNT_ID (optional).
 //
-// Endpoints:
-//   GET /query?range=24h|week|30d|year|all  → JSON of all stat blocks
-//   GET /health                             → { ok: true } (no auth)
+// GET /health                         -> { ok: true } (no auth)
+// GET /query?range=24h|week|30d|90d|all
+//
+// Cloudflare limits one query to about 13 weeks, so longer ranges are split into
+// 90-day chunks and merged here. Keep this file ASCII only and keep the GraphQL
+// query on one line: the dashboard editor has broken on both before.
 
 const CF_GRAPHQL = 'https://api.cloudflare.com/client/v4/graphql';
+const HOST = 'taster.media';
+const DAY = 86400000;
+const CHUNK_DAYS = 90;
 
 const RANGES = {
-  '24h':  { hours: 24 },
-  'week': { days: 7 },
-  '30d':  { days: 30 },
-  'year': { days: 365 },
-  'all':  { days: 365 * 5 }, // Cloudflare Web Analytics retains ~6mo free tier; 5y is a safe upper bound
+  '24h': { ms: DAY, gran: 'hour', prev: true },
+  'week': { ms: 7 * DAY, gran: 'hour', prev: true },
+  '30d': { ms: 30 * DAY, gran: 'day', prev: true },
+  '90d': { ms: 90 * DAY, gran: 'day', prev: true },
+  'all': { ms: 730 * DAY, gran: 'day', prev: false },
+};
+RANGES.year = RANGES.all; // old links
+
+const LISTS = {
+  pages: { limit: 25, dim: 'requestPath', key: 'path' },
+  referrers: { limit: 25, dim: 'refererHost', key: 'referrer' },
+  countries: { limit: 50, dim: 'countryName', key: 'country' },
+  browsers: { limit: 20, dim: 'userAgentBrowser', key: 'browser' },
+  os: { limit: 20, dim: 'userAgentOs', key: 'os' },
+  devices: { limit: 10, dim: 'deviceType', key: 'device' },
 };
 
-function rangeToWindow(range) {
-  const spec = RANGES[range] || RANGES['week'];
-  const now = new Date();
-  const start = new Date(now);
-  if (spec.hours) start.setUTCHours(start.getUTCHours() - spec.hours);
-  else start.setUTCDate(start.getUTCDate() - spec.days);
-  return {
-    since: start.toISOString(),
-    until: now.toISOString(),
-    granularity: spec.hours ? 'hour' : (spec.days <= 7 ? 'hour' : 'day'),
-  };
+function buildQuery(gran) {
+  const ts = gran === 'hour' ? 'datetimeHour' : 'date';
+  const order = gran === 'hour' ? 'datetimeHour_ASC' : 'date_ASC';
+  const g = 'rumPageloadEventsAdaptiveGroups';
+  let q = 'query Stats($a: String!, $f: RumPageloadEventsAdaptiveGroupsFilter_InputObject!) { viewer { accounts(filter: { accountTag: $a }) { ';
+  q += 'totals: ' + g + '(limit: 1, filter: $f) { count sum { visits } } ';
+  q += 'series: ' + g + '(limit: 2500, filter: $f, orderBy: [' + order + ']) { count sum { visits } dimensions { ts: ' + ts + ' } } ';
+  for (const [alias, l] of Object.entries(LISTS)) {
+    q += alias + ': ' + g + '(limit: ' + l.limit + ', filter: $f, orderBy: [sum_visits_DESC]) { count sum { visits } dimensions { v: ' + l.dim + ' } } ';
+  }
+  q += '} } }';
+  return q;
 }
 
-// One big GraphQL query batches every dimension we want.
-// rumPageloadEventsAdaptiveGroups is Cloudflare's Web Analytics dataset.
-// Note: this schema exposes `count` (pageviews) and `sum { visits }`
-// (session count). Unique visitors isn't a first-class metric here;
-// approximate by using `sum.visits` in the totals card.
-function buildQuery(accountTag, siteTag, since, until) {
-  return {
-    query: `query Stats($accountTag: String!, $filter: RumPageloadEventsAdaptiveGroupsFilter_InputObject!) {
-      viewer {
-        accounts(filter: { accountTag: $accountTag }) {
-          # totals
-          totals: rumPageloadEventsAdaptiveGroups(limit: 1, filter: $filter) {
-            count
-            sum { visits }
-          }
-          # timeseries - buckets over the window
-          series: rumPageloadEventsAdaptiveGroups(limit: 500, filter: $filter, orderBy: [datetimeHour_ASC]) {
-            count
-            sum { visits }
-            dimensions { ts: datetimeHour }
-          }
-          # top pages
-          pages: rumPageloadEventsAdaptiveGroups(limit: 25, filter: $filter, orderBy: [sum_visits_DESC]) {
-            count
-            sum { visits }
-            dimensions { path: requestPath }
-          }
-          # top referrers (where they came from)
-          referrers: rumPageloadEventsAdaptiveGroups(limit: 25, filter: $filter, orderBy: [sum_visits_DESC]) {
-            count
-            sum { visits }
-            dimensions { referer: refererHost }
-          }
-          # top countries
-          countries: rumPageloadEventsAdaptiveGroups(limit: 25, filter: $filter, orderBy: [sum_visits_DESC]) {
-            count
-            sum { visits }
-            dimensions { country: countryName }
-          }
-          # top browsers
-          browsers: rumPageloadEventsAdaptiveGroups(limit: 20, filter: $filter, orderBy: [sum_visits_DESC]) {
-            count
-            sum { visits }
-            dimensions { browser: userAgentBrowser }
-          }
-          # top operating systems
-          os: rumPageloadEventsAdaptiveGroups(limit: 20, filter: $filter, orderBy: [sum_visits_DESC]) {
-            count
-            sum { visits }
-            dimensions { os: userAgentOS }
-          }
-          # device types (desktop / mobile / tablet)
-          devices: rumPageloadEventsAdaptiveGroups(limit: 10, filter: $filter, orderBy: [sum_visits_DESC]) {
-            count
-            sum { visits }
-            dimensions { deviceType }
-          }
-        }
-      }
-    }`,
-    variables: {
-      accountTag,
-      filter: {
-        requestHost: 'taster.media', // CF_SITE_TAG held the beacon token, not the site tag
-        date_geq: since.slice(0, 10),
-        date_leq: until.slice(0, 10),
-      },
-    },
-  };
-}
+const TOTALS_QUERY = 'query Prev($a: String!, $f: RumPageloadEventsAdaptiveGroupsFilter_InputObject!) { viewer { accounts(filter: { accountTag: $a }) { totals: rumPageloadEventsAdaptiveGroups(limit: 1, filter: $f) { count sum { visits } } } } }';
 
-function unauthorized(cors) {
-  return new Response('Authentication required.', {
-    status: 401,
-    headers: {
-      'WWW-Authenticate': 'Basic realm="taster.media netstats", charset="UTF-8"',
-      'Content-Type': 'text/plain',
-      ...(cors || {}),
-    },
-  });
-}
-
-// Auto-discover the account tag from the token. Cached across requests
-// within the same isolate to avoid an extra hop each call.
-let _cachedAccountTag = null;
-async function discoverAccountTag(apiToken) {
-  if (_cachedAccountTag) return _cachedAccountTag;
+async function gql(env, accountTag, query, start, end) {
   const resp = await fetch(CF_GRAPHQL, {
     method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${apiToken}`,
-      'Content-Type': 'application/json',
-    },
+    headers: { 'Authorization': 'Bearer ' + env.CF_API_TOKEN, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      query: `query { viewer { accounts(limit: 1) { accountTag } } }`,
+      query,
+      variables: {
+        a: accountTag,
+        f: { requestHost: HOST, datetime_geq: new Date(start).toISOString(), datetime_leq: new Date(end).toISOString() },
+      },
     }),
   });
-  const json = await resp.json();
-  const tag = json?.data?.viewer?.accounts?.[0]?.accountTag;
-  if (tag) _cachedAccountTag = tag;
+  const json = await resp.json().catch(() => ({ errors: [{ message: 'bad JSON from Cloudflare (HTTP ' + resp.status + ')' }] }));
+  if (!resp.ok || json.errors) {
+    const err = new Error((json.errors && json.errors[0] && json.errors[0].message) || ('HTTP ' + resp.status));
+    err.detail = json;
+    throw err;
+  }
+  return (json.data && json.data.viewer && json.data.viewer.accounts && json.data.viewer.accounts[0]) || {};
+}
+
+function totalsOf(acct) {
+  const r = (acct.totals && acct.totals[0]) || {};
+  return { pageviews: r.count || 0, visits: (r.sum && r.sum.visits) || 0 };
+}
+
+// Merge chunk results: sum totals, append series, add up list rows by key.
+function merge(chunks) {
+  const out = { totals: { pageviews: 0, visits: 0 }, series: [] };
+  const lists = {};
+  for (const name of Object.keys(LISTS)) lists[name] = new Map();
+  for (const acct of chunks) {
+    const t = totalsOf(acct);
+    out.totals.pageviews += t.pageviews;
+    out.totals.visits += t.visits;
+    for (const r of acct.series || []) {
+      out.series.push({ ts: r.dimensions && r.dimensions.ts, pageviews: r.count || 0, visits: (r.sum && r.sum.visits) || 0 });
+    }
+    for (const name of Object.keys(LISTS)) {
+      for (const r of acct[name] || []) {
+        const k = (r.dimensions && r.dimensions.v) || '';
+        const cur = lists[name].get(k) || { pageviews: 0, visits: 0 };
+        cur.pageviews += r.count || 0;
+        cur.visits += (r.sum && r.sum.visits) || 0;
+        lists[name].set(k, cur);
+      }
+    }
+  }
+  out.series.sort((a, b) => String(a.ts).localeCompare(String(b.ts)));
+  for (const [name, l] of Object.entries(LISTS)) {
+    out[name] = [...lists[name].entries()]
+      .map(([k, v]) => ({ [l.key]: k, pageviews: v.pageviews, visits: v.visits }))
+      .sort((a, b) => b.visits - a.visits || b.pageviews - a.pageviews)
+      .slice(0, l.limit);
+  }
+  return out;
+}
+
+let cachedAccountTag = null;
+async function accountTagFor(env) {
+  if (env.CF_ACCOUNT_ID) return env.CF_ACCOUNT_ID;
+  if (cachedAccountTag) return cachedAccountTag;
+  const resp = await fetch(CF_GRAPHQL, {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + env.CF_API_TOKEN, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: 'query { viewer { accounts(limit: 1) { accountTag } } }' }),
+  });
+  const json = await resp.json().catch(() => ({}));
+  const tag = json && json.data && json.data.viewer && json.data.viewer.accounts && json.data.viewer.accounts[0] && json.data.viewer.accounts[0].accountTag;
+  if (tag) cachedAccountTag = tag;
   return tag;
 }
 
 function checkAuth(request, password) {
   const header = request.headers.get('Authorization') || '';
-  if (!header.startsWith('Basic ')) return false;
+  if (!password || !header.startsWith('Basic ')) return false;
   try {
     const decoded = atob(header.slice(6));
     const idx = decoded.indexOf(':');
-    if (idx < 0) return false;
-    // Username is ignored (accept anything), password must match.
-    return decoded.slice(idx + 1) === password;
-  } catch { return false; }
+    return idx >= 0 && decoded.slice(idx + 1) === password;
+  } catch (e) { return false; }
 }
 
 function corsHeaders(origin) {
-  const allowed = new Set(['https://taster.media', 'http://localhost:8000', 'http://127.0.0.1:8000']);
-  const allow = allowed.has(origin) ? origin : 'https://taster.media';
+  const allowed = ['https://taster.media', 'http://localhost:8000', 'http://127.0.0.1:8000'];
   return {
-    'Access-Control-Allow-Origin': allow,
-    'Access-Control-Allow-Credentials': 'true',
+    'Access-Control-Allow-Origin': allowed.includes(origin) ? origin : 'https://taster.media',
     'Access-Control-Allow-Headers': 'Authorization, Content-Type',
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Vary': 'Origin',
   };
+}
+
+function json(body, status, cors) {
+  return new Response(JSON.stringify(body), {
+    status: status || 200,
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors },
+  });
 }
 
 export default {
@@ -165,112 +156,66 @@ export default {
     const url = new URL(request.url);
     const cors = corsHeaders(request.headers.get('Origin') || '');
 
-    if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: cors });
-    }
-    if (url.pathname === '/health') {
-      return new Response(JSON.stringify({ ok: true }), {
-        headers: { 'Content-Type': 'application/json', ...cors },
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    if (url.pathname === '/health') return json({ ok: true }, 200, cors);
+    if (url.pathname !== '/query') return new Response('Not found', { status: 404, headers: cors });
+
+    if (!checkAuth(request, env.NETSTATS_PASSWORD)) {
+      return new Response('Authentication required.', {
+        status: 401,
+        headers: { 'WWW-Authenticate': 'Basic realm="taster.media stats"', 'Content-Type': 'text/plain', ...cors },
       });
     }
-    if (url.pathname !== '/query') {
-      return new Response('Not found', { status: 404, headers: cors });
-    }
-
-    if (!checkAuth(request, env.NETSTATS_PASSWORD)) return unauthorized(cors);
 
     const range = url.searchParams.get('range') || 'week';
-    if (!RANGES[range]) {
-      return new Response(JSON.stringify({ error: 'invalid range' }), {
-        status: 400, headers: { 'Content-Type': 'application/json', ...cors },
-      });
-    }
-    const window = rangeToWindow(range);
+    const spec = RANGES[range];
+    if (!spec) return json({ error: 'invalid range' }, 400, cors);
 
-    // Auto-discover the account tag if not pinned via env var. Cached in
-    // module-global for the lifetime of the isolate.
-    let accountTag = env.CF_ACCOUNT_ID;
-    if (!accountTag) {
-      accountTag = await discoverAccountTag(env.CF_API_TOKEN);
-      if (!accountTag) {
-        return new Response(JSON.stringify({ error: 'no_accessible_account', hint: 'Token has no readable accounts. Recreate it with Account Analytics:Read.' }), {
-          status: 502, headers: { 'Content-Type': 'application/json', ...cors },
-        });
+    const accountTag = await accountTagFor(env);
+    if (!accountTag) return json({ error: 'no_accessible_account', hint: 'Token has no readable accounts. Recreate it with Account Analytics:Read.' }, 502, cors);
+
+    const end = Date.now();
+    const start = end - spec.ms;
+    const query = buildQuery(spec.gran);
+
+    // Newest chunk first. If an older chunk fails (past retention), keep what we have.
+    const chunks = [];
+    let coveredFrom = end;
+    let note = null;
+    for (let cEnd = end; cEnd > start; cEnd -= CHUNK_DAYS * DAY) {
+      const cStart = Math.max(start, cEnd - CHUNK_DAYS * DAY);
+      try {
+        chunks.push(await gql(env, accountTag, query, cStart, cEnd));
+        coveredFrom = cStart;
+      } catch (e) {
+        if (!chunks.length) return json({ error: 'cloudflare_error', message: e.message, detail: e.detail }, 502, cors);
+        note = 'Older data not available: ' + e.message;
+        break;
       }
     }
 
-    const body = buildQuery(accountTag, env.CF_SITE_TAG, window.since, window.until);
-    const cfResp = await fetch(CF_GRAPHQL, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${env.CF_API_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
-    });
-    const cfJson = await cfResp.json();
-
-    if (!cfResp.ok || cfJson.errors) {
-      return new Response(JSON.stringify({ error: 'cloudflare_error', detail: cfJson }), {
-        status: 502, headers: { 'Content-Type': 'application/json', ...cors },
-      });
+    const data = merge(chunks);
+    let previous = null;
+    if (spec.prev) {
+      try { previous = totalsOf(await gql(env, accountTag, TOTALS_QUERY, start - spec.ms, start)); }
+      catch (e) { previous = null; }
     }
 
-    const acct = cfJson.data?.viewer?.accounts?.[0] || {};
-    const totalsRow = acct.totals?.[0] || {};
-    const payload = {
+    return json({
       range,
-      window,
-      totals: {
-        pageviews: totalsRow.count || 0,
-        visits: totalsRow.sum?.visits || 0,
-        uniques: totalsRow.sum?.visits || 0, // Web Analytics doesn't expose uniques; visits is the closest proxy
-      },
-      series: (acct.series || []).map(r => ({
-        ts: r.dimensions?.ts,
-        pageviews: r.count,
-        visits: r.sum?.visits || 0,
-        uniques: r.sum?.visits || 0,
-      })),
-      pages: (acct.pages || []).map(r => ({
-        path: r.dimensions?.path || '(unknown)',
-        pageviews: r.count,
-        visits: r.sum?.visits || 0,
-        uniques: r.sum?.visits || 0,
-      })),
-      referrers: (acct.referrers || []).map(r => ({
-        referrer: r.dimensions?.referer || '(direct)',
-        pageviews: r.count,
-        visits: r.sum?.visits || 0,
-      })),
-      countries: (acct.countries || []).map(r => ({
-        country: r.dimensions?.country || '(unknown)',
-        pageviews: r.count,
-        visits: r.sum?.visits || 0,
-      })),
-      browsers: (acct.browsers || []).map(r => ({
-        browser: r.dimensions?.browser || '(unknown)',
-        pageviews: r.count,
-        visits: r.sum?.visits || 0,
-      })),
-      os: (acct.os || []).map(r => ({
-        os: r.dimensions?.os || '(unknown)',
-        pageviews: r.count,
-        visits: r.sum?.visits || 0,
-      })),
-      devices: (acct.devices || []).map(r => ({
-        device: r.dimensions?.deviceType || '(unknown)',
-        pageviews: r.count,
-        visits: r.sum?.visits || 0,
-      })),
-    };
-
-    return new Response(JSON.stringify(payload), {
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'private, max-age=60',
-        ...cors,
-      },
-    });
+      granularity: spec.gran,
+      window: { since: new Date(coveredFrom).toISOString(), until: new Date(end).toISOString() },
+      generatedAt: new Date(end).toISOString(),
+      note,
+      totals: data.totals,
+      previous,
+      series: data.series,
+      pages: data.pages,
+      referrers: data.referrers,
+      countries: data.countries,
+      browsers: data.browsers,
+      os: data.os,
+      devices: data.devices,
+    }, 200, cors);
   },
 };
