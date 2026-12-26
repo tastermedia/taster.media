@@ -187,6 +187,18 @@
           out.push({ t: d.getTime(), day: k, visits: p ? p.visits : 0, pageviews: p ? p.pageviews : 0 });
         }
       }
+      // 7 days of single hours is too sparse to read, so roll hours up into your local days.
+      if (hourly && data.range === 'week') {
+        const days = new Map();
+        for (const b of out) {
+          const d = new Date(b.t);
+          const k = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+          const cur = days.get(k) || { t: b.t, day: k, visits: 0, pageviews: 0 };
+          cur.visits += b.visits; cur.pageviews += b.pageviews;
+          days.set(k, cur);
+        }
+        return { hourly: false, buckets: [...days.values()] };
+      }
       return { hourly, buckets: out };
     }
 
@@ -268,7 +280,7 @@
       const t = data.totals || {}, p = data.previous;
       const { hourly, buckets } = buildBuckets(data);
       const peak = buckets.reduce((a,b) => b.visits > (a ? a.visits : -1) ? b : a, null);
-      const days = Math.max(1, buckets.length / (hourly ? 24 : 1));
+      const days = Math.max(1, data.range === 'all' ? buckets.length : (new Date(data.window.until) - new Date(data.window.since)) / 864e5);
       const perDay = t.visits / days;
       const ppv = t.visits ? t.pageviews / t.visits : 0;
       const prevPpv = p && p.visits ? p.pageviews / p.visits : null;
