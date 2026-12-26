@@ -1,4 +1,29 @@
-// v26
+// v27
+// Start every embedded YouTube player with captions off. Viewers can still turn them on with the CC button.
+(function () {
+  var done = new WeakSet();
+  function captionsOff(win) {
+    try { win.postMessage(JSON.stringify({ event: 'command', func: 'unloadModule', args: ['captions'] }), '*'); } catch (e) {}
+  }
+  window.addEventListener('message', function (e) {
+    var host = '';
+    try { host = new URL(e.origin).hostname; } catch (err) { return; }
+    if (!/(^|\.)youtube(-nocookie)?\.com$/.test(host)) return;
+    var d;
+    try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+    if (!d || !e.source) return;
+    if (d.event === 'onReady' || d.event === 'initialDelivery' || d.event === 'onApiChange') captionsOff(e.source);
+    // Once more when playback actually starts, since captions can load late.
+    if (d.event === 'infoDelivery' && d.info && d.info.playerState === 1 && !done.has(e.source)) { done.add(e.source); captionsOff(e.source); }
+  });
+  // Ask each YouTube iframe to send us its player events.
+  document.addEventListener('load', function (ev) {
+    var f = ev.target;
+    if (f && f.tagName === 'IFRAME' && /youtube/.test(f.src || '') && f.contentWindow) {
+      try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: f.id || 'yt', channel: 'widget' }), '*'); } catch (e) {}
+    }
+  }, true);
+})();
 document.addEventListener("DOMContentLoaded", function () {
   var overlay = document.createElement("div");
   overlay.id = "lightbox";
