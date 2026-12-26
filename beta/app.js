@@ -2,7 +2,6 @@
 (function () {
   'use strict';
 
-  var FEATURED_ID = 'e0eUi_m-p-Q'; // East Nash Grass at Knuckleheads 2026
   var EMAIL = 'taster@taster.media';
   var main = document.getElementById('main');
   var bar = document.getElementById('bar');
@@ -103,28 +102,61 @@
   }
 
   // ---------- pages ----------
-  function home() {
-    var f = BY_ID[FEATURED_ID] || SHOWS.slice().sort(byViews)[0];
-    var bands = Object.keys(ARTISTS).length;
+  // Featured show: a random show with 1,000+ views. "Next show" walks a shuffled list so nothing repeats until all have played.
+  var heroOrder = null, heroPos = 0;
+  function heroPool() {
+    var pool = SHOWS.filter(function (s) { return s.views >= 1000 && s.cam !== '360'; });
+    if (!pool.length) pool = SHOWS.slice().sort(byViews).slice(0, 5);
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    return pool;
+  }
+  function heroCopy(f) {
     var where = [f.venue, f.date ? fmtDate(f.date) : ''].filter(Boolean).join(', ');
+    var what = f.cam === 'Multicam' ? 'Filmed on multiple 4k cameras' : 'Filmed in 4k';
+    return '<p class="hero-kicker">Featured show</p>' +
+      '<h1>' + esc(f.artistLabel) + '</h1>' +
+      '<p class="hero-where">Live at ' + esc(where) + '. ' + what + (f.audio === 'SBD' ? ', mixed straight off the soundboard.' : '.') + '</p>' +
+      '<div class="btns"><a class="btn btn-play" href="#/show/' + f.id + '">' + ICON.play + 'Watch the full show</a>' +
+      '<a class="btn btn-ghost" href="#/artist/' + slug(f.artists[0]) + '">More ' + esc(f.artists[0]) + '</a>' +
+      (heroOrder.length > 1 ? '<button class="btn btn-ghost btn-next" id="heroNext" type="button">Next show' + ICON.right + '</button>' : '') + '</div>';
+  }
+  function heroIframe(f) {
+    return '<iframe class="hero-vid" tabindex="-1" aria-hidden="true" title="" allow="autoplay; encrypted-media" src="https://www.youtube-nocookie.com/embed/' + f.id + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + f.id + '&start=420&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1"></iframe>';
+  }
+  function showHero(f, heroVideo, first) {
+    var media = document.getElementById('heroMedia'), copy = document.getElementById('heroCopy');
+    var img = new Image(); img.alt = ''; img.src = thumb(f.id, true);
+    img.onerror = function () { img.onerror = null; img.src = thumb(f.id); };
+    var old = Array.prototype.slice.call(media.children);
+    media.appendChild(img);
+    if (!first) { img.style.opacity = 0; requestAnimationFrame(function () { img.style.transition = 'opacity .6s'; img.style.opacity = 1; }); }
+    if (heroVideo) {
+      media.insertAdjacentHTML('beforeend', heroIframe(f));
+      var vid = media.lastElementChild;
+      vid.addEventListener('load', function () { setTimeout(function () { vid.classList.add('live'); }, 4500); });
+    }
+    setTimeout(function () { old.forEach(function (n) { n.remove(); }); }, first ? 0 : 700);
+    copy.classList.remove('swap'); void copy.offsetWidth; if (!first) copy.classList.add('swap');
+    copy.innerHTML = heroCopy(f) + '<p class="stats-line"><b>' + nf.format(SHOWS.length) + '</b> shows from <b>' + Object.keys(ARTISTS).length + '</b> bands, watched <b>' + nf.format(sum(SHOWS)) + '</b> times.</p>';
+    var next = document.getElementById('heroNext');
+    if (next) next.addEventListener('click', function () {
+      heroPos = (heroPos + 1) % heroOrder.length;
+      showHero(heroOrder[heroPos], heroVideo, false);
+      var n = document.getElementById('heroNext'); if (n) n.focus();
+    });
+  }
+
+  function home() {
     var heroVideo = !reduceMotion && window.matchMedia('(min-width: 900px)').matches && !(navigator.connection && navigator.connection.saveData);
     var fp = ARTISTS['front-porch'];
     var winfield = VENUES['winfield'];
+    if (!heroOrder) { heroOrder = heroPool(); heroPos = 0; }
 
     main.innerHTML =
-      '<section class="hero">' +
-        '<div class="hero-media"><img src="' + thumb(f.id, true) + '" alt="" />' +
-          (heroVideo ? '<iframe id="heroVid" tabindex="-1" aria-hidden="true" title="" allow="autoplay; encrypted-media" src="https://www.youtube-nocookie.com/embed/' + f.id + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + f.id + '&start=420&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1"></iframe>' : '') +
-        '</div>' +
+      '<section class="hero" aria-label="Featured show">' +
+        '<div class="hero-media" id="heroMedia"></div>' +
         '<div class="oil" aria-hidden="true"><i></i><i></i><i></i></div>' +
-        '<div class="hero-copy">' +
-          '<p class="hero-kicker">Featured show</p>' +
-          '<h1>' + esc(f.artistLabel) + '</h1>' +
-          '<p class="hero-where">Live at ' + esc(where) + '. ' + esc(f.cam === 'Multicam' ? 'Filmed on multiple 4k cameras' : 'Filmed in 4k') + (f.audio === 'SBD' ? ', mixed straight off the soundboard.' : '.') + '</p>' +
-          '<div class="btns"><a class="btn btn-play" href="#/show/' + f.id + '">' + ICON.play + 'Watch the full show</a>' +
-          '<a class="btn btn-ghost" href="#/artist/' + slug(f.artists[0]) + '">More ' + esc(f.artists[0]) + '</a></div>' +
-          '<p class="stats-line"><b>' + nf.format(SHOWS.length) + '</b> shows from <b>' + bands + '</b> bands, watched <b>' + nf.format(sum(SHOWS)) + '</b> times.</p>' +
-        '</div>' +
+        '<div class="hero-copy" id="heroCopy" aria-live="polite"></div>' +
       '</section>' +
       '<div class="rows">' +
         row('Most watched', '', SHOWS.slice().sort(byViews).slice(0, 16), '#/shows?s=views', true) +
@@ -136,11 +168,8 @@
         row('Single Cam', 'One camera, the whole set', SHOWS.filter(function (s) { return s.cam === 'Single Cam'; }).sort(byViews).slice(0, 20), '#/shows?f=single') +
       '</div>';
 
+    showHero(heroOrder[heroPos], heroVideo, true);
     wireRows();
-    if (heroVideo) {
-      var vid = document.getElementById('heroVid');
-      vid.addEventListener('load', function () { setTimeout(function () { vid.classList.add('live'); }, 4500); });
-    }
   }
 
   function showsPage(params) {
