@@ -201,6 +201,7 @@
       try {
         const resp = await fetch(`${API_BASE}/query?range=${encodeURIComponent(range)}`, {
           headers: { 'Authorization': 'Basic ' + creds },
+          cache: 'no-store',
         });
         if (resp.status === 401) {
           localStorage.removeItem('webstats.creds');

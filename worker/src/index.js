@@ -48,7 +48,7 @@ function buildQuery(accountTag, siteTag, since, until) {
             count
             sum { visits }
           }
-          # timeseries — buckets over the window
+          # timeseries - buckets over the window
           series: rumPageloadEventsAdaptiveGroups(limit: 500, filter: $filter, orderBy: [datetimeHour_ASC]) {
             count
             sum { visits }
@@ -64,7 +64,7 @@ function buildQuery(accountTag, siteTag, since, until) {
           referrers: rumPageloadEventsAdaptiveGroups(limit: 25, filter: $filter, orderBy: [sum_visits_DESC]) {
             count
             sum { visits }
-            dimensions { referer }
+            dimensions { referer: refererHost }
           }
           # top countries
           countries: rumPageloadEventsAdaptiveGroups(limit: 25, filter: $filter, orderBy: [sum_visits_DESC]) {
@@ -96,7 +96,7 @@ function buildQuery(accountTag, siteTag, since, until) {
     variables: {
       accountTag,
       filter: {
-        siteTag,
+        requestHost: 'taster.media', // CF_SITE_TAG held the beacon token, not the site tag
         date_geq: since.slice(0, 10),
         date_leq: until.slice(0, 10),
       },
