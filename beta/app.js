@@ -270,7 +270,7 @@
 
     document.getElementById('playBtn').addEventListener('click', function () {
       document.getElementById('player').innerHTML = '<iframe title="' + esc(s.artistLabel) + ' live" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + s.id + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1"></iframe>';
-      if (s.cam === '360' && window.Pano) window.Pano.attach(document.querySelector('#player iframe'), document.getElementById('player'));
+      if (s.cam === '360' && window.Pano) window.__pano = window.Pano.attach(document.querySelector('#player iframe'), document.getElementById('player'));
     });
     document.getElementById('copyBtn').addEventListener('click', function (e) {
       var url = location.href;

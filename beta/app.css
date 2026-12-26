@@ -158,10 +158,10 @@ main{outline:none}
 
 /* ---------- show page ---------- */
 .watch{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:34px;align-items:start}
-@media (max-width:1050px){.watch{grid-template-columns:1fr}}
+@media (max-width:1050px){.watch{grid-template-columns:minmax(0,1fr)}}
 .player{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--plum),0 30px 80px rgba(255,43,214,.16)}
-.player iframe,.player button{position:absolute;inset:0;width:100%;height:100%;border:0}
-.player button{padding:0;cursor:pointer;background:#000}
+.player > iframe,.player > button{position:absolute;inset:0;width:100%;height:100%;border:0}
+.player > button{padding:0;cursor:pointer;background:#000}
 .player button img{width:100%;height:100%;object-fit:cover;opacity:.85}
 .player button .big-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;background:var(--ink);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(255,43,214,.25)}
 .player button .big-play svg{width:36px;height:36px;margin-left:5px}
@@ -219,23 +219,30 @@ main{outline:none}
 }
 
 /* ---------- 360 look-around ---------- */
-.pano-layer{position:absolute;left:0;right:0;top:0;bottom:64px;z-index:2;cursor:grab;touch-action:none;display:grid;place-items:center}
+.pano-layer{position:absolute;left:0;right:0;top:0;bottom:64px;z-index:2;cursor:grab;touch-action:none;display:grid;place-items:center;-webkit-user-select:none;user-select:none}
 .pano-layer.grab{cursor:grabbing}
 .pano-layer:focus-visible{outline:3px solid var(--ring);outline-offset:-3px}
-.pano-hint{background:rgba(26,6,38,.78);border:1px solid rgba(246,236,255,.3);padding:9px 16px;border-radius:999px;font-weight:600;pointer-events:none;animation:hintPulse 2.4s ease-in-out infinite}
-.pano-hint[hidden],.pano-layer[hidden],.pano-bar[hidden],.pano-note[hidden]{display:none}
+.pano-hint{background:rgba(26,6,38,.8);border:1px solid rgba(246,236,255,.35);padding:10px 18px;border-radius:999px;font-weight:700;pointer-events:none;animation:hintPulse 2.2s ease-in-out infinite;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@keyframes hintPulse{0%,100%{transform:translateX(-12px)}50%{transform:translateX(12px)}}
+.pano-hint[hidden],.pano-layer[hidden],.pano-bar[hidden],.pano-note[hidden],.pano-ctrl[hidden]{display:none}
 .pano-note a{color:var(--ring)}
-@keyframes hintPulse{50%{transform:translateX(10px)}}
+/* pan mode: the flat 360 frame is blown up behind the window and slid around */
+.pano-pan iframe{pointer-events:none;will-change:transform;right:auto;bottom:auto}
+.pano-pan .pano-layer{bottom:0}
+.pano-ctrl{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;gap:10px;padding:22px 12px 10px;background:linear-gradient(0deg,rgba(0,0,0,.75),rgba(0,0,0,0));font-variant-numeric:tabular-nums;font-size:.82rem;font-weight:600}
+.pano-ctrl button{background:none;border:0;padding:6px;cursor:pointer;display:grid;place-items:center;color:#fff}
+.pano-ctrl button svg{width:24px;height:24px}
+.pc-seek{flex:1;accent-color:var(--ink);height:28px;min-width:60px}
 .pano-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
-.pano-bar button{background:rgba(246,236,255,.08);border:1px solid rgba(246,236,255,.25);border-radius:999px;padding:8px 15px;cursor:pointer;font-weight:600;font-size:.92rem;min-width:42px}
+.pano-bar button{display:inline-flex;align-items:center;gap:8px;background:rgba(246,236,255,.08);border:1px solid rgba(246,236,255,.25);border-radius:999px;padding:9px 15px;cursor:pointer;font-weight:600;font-size:.92rem}
+.pano-bar button svg{width:18px;height:18px;flex:none}
 .pano-bar button:hover{background:rgba(246,236,255,.16);border-color:var(--ring)}
-
-.pano-full{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-.pano-full .player{border-radius:0;box-shadow:none;width:100%;max-height:calc(100% - 70px);aspect-ratio:auto;flex:1}
-.pano-full .pano-bar{justify-content:center;padding:10px;margin:0}
+.pano-bar button[aria-pressed=true]{background:var(--ring);color:var(--night);border-color:var(--ring)}
+.pano-full{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;justify-content:center;margin:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.pano-full .player{border-radius:0;box-shadow:none;width:100%;flex:1;aspect-ratio:auto;max-height:none}
+.pano-full .pano-bar{justify-content:center;padding:10px;margin:0;background:#000}
 .pano-full .pano-note{padding:0 16px}
 html.pano-lock,html.pano-lock body{overflow:hidden}
-@media (hover:none){.pano-bar button{padding:11px 16px;font-size:1rem;min-width:48px}}
 
 /* ---------- phones ---------- */
 .search-toggle,.tabbar{display:none}
@@ -315,7 +322,6 @@ html.pano-lock,html.pano-lock body{overflow:hidden}
   .pano-bar{padding:0 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .pano-bar::-webkit-scrollbar{display:none}
   .pano-bar button{white-space:nowrap}
-  .pano-bar [data-a=in],.pano-bar [data-a=out]{display:none}
   .pano-note{padding:0 16px}
   .show-info h1{font-size:2.3rem;margin-bottom:10px}
   .facts{grid-template-columns:auto 1fr;gap:3px 14px;font-size:.92rem;margin-bottom:14px}
