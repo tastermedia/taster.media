@@ -80,48 +80,41 @@ def parse_show_date(text, published_dt):
     return None
 
 TITLE_DATE_OVERRIDES = [
-    # New (post-normalization) format: "Winfield 2024 - Stage X in Fabulous 360!"
-    ('winfield 2024 - stage 2 in fabulous', '2024-09-20T00:00:00+00:00'),
-    ('winfield 2024 - stage 3 in fabulous', '2024-09-20T00:00:00+00:00'),
-    ('winfield 2024 - stage 5 in fabulous', '2024-09-20T00:00:00+00:00'),
-    ('winfield 2024 - stage 7 in fabulous', '2024-09-20T00:00:00+00:00'),
-    # Legacy patterns kept for safety in case any source title slips through unrenamed
-    ('stage 2 2024 in fabulous', '2024-09-20T00:00:00+00:00'),
-    ('stage 3 2024 in fabulous', '2024-09-20T00:00:00+00:00'),
-    ('stage 5 2024 in fabulous', '2024-09-20T00:00:00+00:00'),
-    ('stage 7 2024 in fabulous', '2024-09-20T00:00:00+00:00'),
-    ('lit on the low road 2024 in fabulous', '2024-09-20T00:00:00+00:00'),
-    ('stage 5 in fabulous 360', '2024-09-20T00:00:00+00:00'),
+    # Emptied Dec 2026: every concert description now starts with a standard
+    # "Month D, YYYY - Venue - City, ST" line, which parse_show_date reads.
+    # The old patterns forced all Winfield 2024 360s to Sep 20, which was wrong
+    # for the Sep 19 and Sep 21 sets.
 ]
 
 # ID-based overrides: (show_date, type)
 # These take precedence over all automatic detection
 ID_DATE_OVERRIDES = {
     'yNhJ6I9akQw': ('2025-08-08T00:00:00+00:00', '4k'),    # Magoo @ Lovegrass Aug 8 2025
-    'VqFnBIL4tHw': ('2025-10-11T00:00:00+00:00', '4k'),    # Whiskey Mash Hillberry 2025
+    'VqFnBIL4tHw': ('2025-10-10T00:00:00+00:00', '4k'),    # Whiskey Mash Hillberry 2025
     'Pc_lSdrv3H0': ('2025-10-10T00:00:00+00:00', '4k'),    # Mountain Grass Unit Hillberry 2025
     '5s3TVwGdtQg': ('2025-08-08T00:00:00+00:00', '4k'),    # Front Porch @ Lovegrass Aug 8 2025 (4k not 360)
     '3N54tQj83zU': ('2024-10-11T00:00:00+00:00', '4k'),    # Front Porch @ Knuckleheads Oct 11 2024
     'EklPeX4QiMw': ('2025-05-30T00:00:00+00:00', '4k'),    # The Engine Room @ West Church Social
     # Previously falling back to published date â corrected show dates:
-    'yeyi0680Q-o': ('2025-10-04T00:00:00+00:00', '360'),   # KC Bear Fighters @ Space Cat 2025
-    'WL7Xg8--k8U': ('2025-06-25T00:00:00+00:00', '4k'),    # Crazy Folker @ George's Majestic Lounge
-    'UExNYPOI0UU': ('2025-03-29T00:00:00+00:00', '4k'),    # Cameron Keeling @ Tintoretta Tattoo
+    'yeyi0680Q-o': ('2025-09-20T00:00:00+00:00', '360'),   # KC Bear Fighters @ Space Cat, Winfield 2025 (September; exact day unknown)
+    'WL7Xg8--k8U': ('2025-06-06T00:00:00+00:00', '4k'),    # Crazy Folker @ George's Majestic Lounge
+    'UExNYPOI0UU': ('2025-03-27T00:00:00+00:00', '4k'),    # Cameron Keeling @ Tintoretta Tattoo
     '0kdjhSyPQ1k': ('2024-09-20T00:00:00+00:00', '360'),   # Front Porch @ Winfield 2024 Stage 7 (360)
     'Kki2nnAu8gg': ('2024-09-20T00:00:00+00:00', '4k'),    # Front Porch @ Winfield Lit On The Low Road 2024
-    'rbW9xQ--Y6A': ('2024-09-20T00:00:00+00:00', '4k'),    # Front Porch @ Winfield 2024 Stage 5
-    'cmRiw0ahuuc': ('2024-10-10T00:00:00+00:00', '4k'),    # Michael Cleveland @ Hillberry 2024
+    'rbW9xQ--Y6A': ('2024-09-21T00:00:00+00:00', '4k'),    # Front Porch @ Winfield 2024 Stage 5
+    'cmRiw0ahuuc': ('2024-10-04T00:00:00+00:00', '4k'),    # Michael Cleveland @ Hillberry 2024
     '-vJyLUWFBtM': ('2024-09-20T00:00:00+00:00', '4k'),    # Crying Uncle @ Winfield 2024 Stage 5
     'WuUsgJqPnu4': ('2004-01-01T00:00:00+00:00', '4k'),    # brown whörnet @ Austin — corrected: 2004 (uploaded 2022)
     'ta83THTWpk0': ('2004-01-01T00:00:00+00:00', '4k'),    # dim @ The Newport — corrected: 2004 (uploaded 2022)
     'hfY3F6Fh8YU': ('2003-06-01T00:00:00+00:00', '4k'),    # free space @ Griffin's — corrected: June 2003 (uploaded 2022)
     # Winfield 2024 360 entries — show_date kept getting overwritten by published after title rename
     'PmBUC2g18hw': ('2024-09-20T00:00:00+00:00', '360'),   # Kansas City Bear Fighters @ Winfield 2024 Stage 7
-    'CPViC7zxsHE': ('2024-09-20T00:00:00+00:00', '360'),   # Front Porch @ Winfield 2024 Stage 3
-    'EP5nyFC0lPE': ('2024-09-20T00:00:00+00:00', '360'),   # Front Porch @ Winfield 2024 Stage 2
-    '1PQCOPrdm6w': ('2024-09-20T00:00:00+00:00', '360'),   # Crying Uncle Bluegrass Band @ Winfield 2024 Stage 3
+    'CPViC7zxsHE': ('2024-09-21T00:00:00+00:00', '360'),   # Front Porch @ Winfield 2024 Stage 3
+    'EP5nyFC0lPE': ('2024-09-19T00:00:00+00:00', '360'),   # Front Porch @ Winfield 2024 Stage 2
+    '1PQCOPrdm6w': ('2024-09-21T00:00:00+00:00', '360'),   # Crying Uncle Bluegrass Band @ Winfield 2024 Stage 3
+    '4byVljNVb0w': ('2024-09-20T00:00:00+00:00', '360'),   # My Grass Is Blue @ Lit On The Low Road, Winfield 2024 (September; exact day unknown)
     'kpeDMkBvCRw': ('2026-07-20T00:00:00+00:00', '4k'),    # Front Porch @ Helmond Castle
-    'bsQkyVYA8I8': ('2025-11-23T00:00:00+00:00', '4k'),    # Front Porch @ Stockyards Brewing Co.
+    'bsQkyVYA8I8': ('2025-04-13T00:00:00+00:00', '4k'),    # Front Porch @ Stockyards Brewing Co.
     'nea9eAZVHdw': ('2002-01-01T00:00:00+00:00', '4k'),    # free space @ Luther's Blues (uploaded 2022, actual show ~2002)
     'IUkZdhqDu7g': ('2002-01-01T00:00:00+00:00', '4k'),    # free space @ House of Blues (uploaded 2022, actual show ~2002)
 }
@@ -129,66 +122,13 @@ ID_DATE_OVERRIDES = {
 
 # Title text overrides — corrected display titles keyed by video ID
 TITLE_TEXT_OVERRIDES = {
-    'lcajOd5FKAM': "Back Porch Groove (live) from Fool's Yule - Full Show - 4k Multi-cam - Audience Mic Audio",
-    'ICEzvfjMoHw': "Jason Scroggins (live) from Fool's Yule - Full Show - 4k Multi-cam - Audience Mic Audio",
-    '5BmffJ-MFsg': "The Spooklights (live) from Knuckleheads - Full Show - 4k Multi-cam - Audience Mic Audio",
-    'dEpxVoaqbP8': "Pert Near Sandstone (live) from Knuckleheads - Full Show - 4k Multi-cam - Audience Mic Audio",
-    'pWZDxY0824c': "My Grass Is Blue (live) from Stage 5 - Winfield 2025 - Full Show - 4k Multi-cam - Audience Mic Audio",
-    '4mS8xtfxbLE': "Front Porch (live) from Cervantes - Full Show - 4k Multi-cam - Audience Mic Audio",
-    '1heAqxnBc68': "Front Porch (live) from Creekside Festival 2025 - Full Show - 4k Multi-cam - Audience Mic Audio",
-    'yNhJ6I9akQw': "Magoo (live) from Lovegrass 2025 - Full Show - Audience Mic Audio",
-    'Nms1u655oLg': "MoonShroom (live) from Terp Float 2025 - Full Show - 4k Multi-cam - Audience Mic Audio",
-    '18Gq18K467Q': "Front Porch (live) on KKFI River Trade Radio - Audience Mic Audio",
-    'UExNYPOI0UU': "Cameron Keeling & The Runaway Train (live) from Tintoretta Tattoo - Full Album Set - 4k Multi-cam - Audience Mic Audio",
-    'gcXg0gaUJCY': "Kansas City Bear Fighters (live) from Lucia - Full Set - 4k Multi-cam - Audience Mic Audio",
-    'gCblBvhoF_M': "Mike Dillon & Punkadelick (live) from The Brick - (almost) Full Show - 4k Multi-cam - Audience Mic Audio",
-    'cmRiw0ahuuc': "Michael Cleveland (live) - Hillberry 2024 (partial show) - Audience Mic Audio",
-    'asVojYYSmyA': "Danny Spain Gang (live) from Hillberry 2024 - Full Set - 4k Multi-cam - Audience Mic Audio",
-    'MArDiSiZ20g': "Bus Company (live) from Winfield 2024 - Stage 7 - Full Set - Single-cam - Audience Mic Audio",
-    'Kki2nnAu8gg': "Front Porch (live) from Winfield - Lit On The Low Road 2024 - Full Set - Single-cam - Audience Mic Audio",
-    'rbW9xQ--Y6A': "Front Porch (live) from Winfield 2024 - Stage 5 - Full Show - Single-cam - Audience Mic Audio",
-    'r-VGJXAhe_8': "Front Porch (live) from Winfield 2024 - Stage 7 - Full Set - Single-cam - Audience Mic Audio",
-    'OtwA4PBUZ6Y': "Kansas City Bear Fighters (live) from Winfield 2024 - Stage 7 - (mostly) Full Set - Single-cam - Audience Mic Audio",
-    '5ZeHMnYnrU4': "Ella & Alex (live) from Winfield 2024 - Stage 11 - Single-cam - Audience Mic Audio",
     'ta83THTWpk0': "dim (live) from The Newport - Audience Mic Audio",
     'hfY3F6Fh8YU': "free space (live) @ Griffin's - Audience Mic Audio",
-    'bOwWMZaIYQ0': "Mountain Grass Unit (live) from Arch Deluxe 2026 - Full Show - Single-cam - Soundboard Audio",
     'z7YT7XCMVaI': "Leftover Salmon (live) from Arch Deluxe 2026 - Full Set - 4k Multi-cam - Soundboard Audio",
-    'c5ZjLthLEkM': "MoonShroom (live) from Fool's Yule 2025 - Full Show - 4k Multi-cam - Audience Mic Audio",
-    'oi1ZsaFGDDc': "Front Porch (live) from Lucia - Full Show - 4k Multi-cam - Soundboard Audio",
-    '5Mj2WksIs-s': "Shadowgrass (live) from Lucia - Full Show - 4k Multi-cam - Soundboard Audio",
-    'VqFnBIL4tHw': "Whiskey Mash (live) from Hillberry 2025 - 4k Single-cam - Audience Mic Audio",
-    'sbS3kh2ipkQ': "John Henry And Friends (live) from Hillberry 2025 - 4k Single-cam - Audience Mic Audio",
-    'r08yIarOHU4': "Alex Hawf Revue (live) from Hillberry 2025 - Full Show - 4k Multi-cam - Audience Mic Audio",
-    'yeyi0680Q-o': "Kansas City Bear Fighters (live) from Space Cat 2025 in Fabulous 360!",
-    'sGaLqE7swGo': "The Pickpockets (live) from Creekside Festival 2025 - 4k Single-cam - Audience Mic Audio",
-    'zGZLec4CRfw': "MoonShroom (live) from Pickin' On Picknic 2025 - Full Show - 4k Multi-cam - Soundboard Audio",
-    'EklPeX4QiMw': "The Engine Room (live) from West Church Social - Full Show - 4k Multi-cam - Soundboard Audio",
-    'lUA7Fd4chF8': "Mike Tipton & The Scoundrels (live) from Boulevard Brewing Co. - 4k Multi-cam - Soundboard Audio",
-    'Cwi9jKTVhU8': "MoonShroom (live) from Winfield 2024 - Stage 5 - Single-cam - Audience Mic Audio",
-    '-vJyLUWFBtM': "Crying Uncle Bluegrass Band (live) from Winfield 2024 - Stage 5 - Full Set - Single-cam - Audience Mic Audio",
-    'Z0xwpslgi60': "Front Porch (live) from Winfield 2024 - Stage 1 - Full Set - 4k Multi-cam - Audience Mic Audio",
     'WuUsgJqPnu4': "brown whörnet (live) somewhere in Austin - Audience Mic Audio",
-    'Z1x2yA-bVZo': "Barnum Jack (live) from Fool's Yule - Full Show - 4k Multi-cam - Audience Mic Audio",
-    'RBV2Rm7RuoY': "Old Sound (live) from Lucia - Full Show - 4k Multi-cam - Audience Mic Audio",
-    'FChpsYzqlEQ': "MoonShroom (live) from Winfield 2025 - Stage 2 - Full Show - 4k Multi-cam - Audience Mic Audio",
-    'f0v07-WAHvU': "Crying Uncle Bluegrass Band (live) from Winfield 2024 - Stage 5 in Fabulous 360!",
-    '1adUfWfF-hQ': "Bus Company (live) from Winfield 2024 - Stage 5 in Fabulous 360!",
-    'PmBUC2g18hw': "Kansas City Bear Fighters (live) from Winfield 2024 - Stage 7 in Fabulous 360!",
-    'crdpHiTYcng': "MoonShroom (live) from Winfield 2024 - Stage 5 in Fabulous 360!",
-    'CPViC7zxsHE': "Front Porch (live) from Winfield 2024 - Stage 3 in Fabulous 360!",
-    'EP5nyFC0lPE': "Front Porch (live) from Winfield 2024 - Stage 2 in Fabulous 360!",
-    '1PQCOPrdm6w': "Crying Uncle Bluegrass Band (live) from Winfield 2024 - Stage 3 in Fabulous 360!",
-    'z-9z3kRrAso': "Front Porch (live) from Winfield 2024 - Stage 5 in Fabulous 360!",
     'eccWVQe5yAE': "Front Porch (live) from KC Backer Party - Set 2 in Fabulous 360!",
     'bCcbZOiq32w': "Front Porch (live) from KC Backer Party - Full Show - 4k Multi-cam - Soundboard Audio",
     'FWXeGa4ZEEo': "Chris Christie (live) from the Royal Frenchmen - Audience Mic Audio",
-    'VxYDvN5VBnw': "Falling Fences (live) from Arch Deluxe 2026 - Full Show - 4k Multi-cam - Soundboard Audio",
-    'EHwZUMj4sw4': "Whiskey For The Lady (live) from Knuckleheads - Full Show - 4k Multi-cam - Soundboard Audio",
-    'rDEatJTL5WA': "The Matchsellers & Friends (live) from Tall Trellis Brewing - Full Show - 4k Multi-cam - Soundboard Audio",
-    'INKbnG-UDC8': "Cameron Keeling & The Runaway Train (live) from Knuckleheads - Full Show - 4k Multi-cam - Soundboard Audio",
-    'IRbidX7njZo': "Cameron Keeling & The Runaway Train (live) from Fool's Yule - Full Show - 4k Multi-cam - Soundboard Audio",
-    '9fr4NV-E7-w': "Walker Burroughs (live) from Knuckleheads Gospel Lounge - Full Show - 4k Multi-cam - Soundboard Audio",
 }
 
 # Video IDs to include even if title lacks "(live)"
@@ -205,7 +145,7 @@ STATIC_IDS = {
     'bCcbZOiq32w': ('2025-08-15T00:00:00+00:00', '4k'),  # Front Porch KC Backer Party Full Show
     'nioEXdSpqak': ('2025-07-19T00:00:00+00:00', '4k'),  # Front Porch from Lemonade Park
     'swscjfyTW-E': ('2025-06-21T00:00:00+00:00', '4k'),  # Front Porch from Survivor's Ball
-    'bsQkyVYA8I8': ('2025-04-25T00:00:00+00:00', '4k'),  # Front Porch from Stockyards Brewing Co.
+    'bsQkyVYA8I8': ('2025-04-13T00:00:00+00:00', '4k'),  # Front Porch from Stockyards Brewing Co.
 }
 
 # Individual song singles to exclude (full shows only)
@@ -236,15 +176,13 @@ def is_360(title):
     t = title.lower()
     return 'fabulous 360' in t or '360!' in t or '360 video' in t
 
-# Normalize "Multicam" / "Multi Cam" / "Single Cam" / "Singlecam" variants to the
-# canonical "Multi-cam" / "Single-cam". Catches inconsistent YouTube titles
-# before they end up in videos.json so we don't have to keep adding overrides.
+# Normalize camera terms to the channel standard: "Multicam" and "Single Cam".
+# Catches older variants ("Multi-cam", "Multi Cam", "Single-cam", "Singlecam")
+# so inconsistent titles don't need one-off overrides.
 def normalize_cam_terms(title):
-    return re.sub(
-        r'\b([Ss]ingle|[Mm]ulti)[\s_]*[Cc]am\b',
-        lambda m: m.group(1).title() + '-cam',
-        title,
-    )
+    title = re.sub(r'\b[Mm]ulti[\s_-]*[Cc]am\b', 'Multicam', title)
+    title = re.sub(r'\b[Ss]ingle[\s_-]*[Cc]am\b', 'Single Cam', title)
+    return title
 
 videos = []
 skipped_not_live = []
