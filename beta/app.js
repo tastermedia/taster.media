@@ -119,11 +119,12 @@
   function heroCopy(f) {
     var where = [f.venue, f.date ? fmtDate(f.date) : ''].filter(Boolean).join(', ');
     var what = f.cam === 'Multicam' ? 'Filmed on multiple 4k cameras' : 'Filmed in 4k';
-    return '<p class="hero-kicker">Featured show</p>' +
+    var count = heroOrder.length > 1 ? '<span class="hero-count">' + (heroPos + 1) + ' of ' + heroOrder.length + '</span>' : '';
+    return '<p class="hero-tag"><span class="live-dot" aria-hidden="true"></span>Featured show' + count + '</p>' +
       '<h1><a href="#/artist/' + slug(f.artists[0]) + '">' + esc(f.artistLabel) + '</a></h1>' +
       '<p class="hero-where">Live at ' + esc(where) + '. ' + what + (f.audio === 'SBD' ? ', mixed straight off the soundboard.' : '.') + '</p>' +
       '<div class="btns"><a class="btn btn-play" href="#/show/' + f.id + '">' + ICON.play + 'Watch the full show</a>' +
-      '<a class="btn btn-ghost btn-more" href="#/artist/' + slug(f.artists[0]) + '">More ' + esc(f.artists[0]) + '</a>' +
+      '<a class="btn btn-ghost btn-more" href="#/artist/' + slug(f.artists[0]) + '">More from ' + esc(f.artists[0]) + '</a>' +
       (heroOrder.length > 1 ? '<button class="btn btn-ghost btn-next" id="heroNext" type="button" aria-label="Next featured show"><span>Next show</span>' + ICON.right + '</button>' : '') + '</div>';
   }
   function heroIframe(f) {
