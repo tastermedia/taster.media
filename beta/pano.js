@@ -72,7 +72,9 @@ window.Pano = (function () {
       '<button type="button" data-a="around">Turn around</button>' +
       '<button type="button" data-a="right" aria-label="Look right">&#8594;</button>' +
       '<button type="button" data-a="in" aria-label="Zoom in">+</button>' +
-      '<button type="button" data-a="out" aria-label="Zoom out">&minus;</button>';
+      '<button type="button" data-a="out" aria-label="Zoom out">&minus;</button>' +
+      (('ontouchstart' in window) && window.DeviceOrientationEvent ? '<button type="button" data-a="motion" aria-pressed="false">Move phone to look</button>' : '') +
+      '<button type="button" data-a="full" aria-pressed="false">Full screen</button>';
     var note = document.createElement('p');
     note.className = 'note pano-note';
     note.hidden = true;
@@ -142,9 +144,59 @@ window.Pano = (function () {
       if (act === 'around') look(view.yaw + 180, 0);
       if (act === 'in') look(view.yaw, view.pitch, view.fov - 15);
       if (act === 'out') look(view.yaw, view.pitch, view.fov + 15);
+      if (act === 'motion') toggleMotion(a);
+      if (act === 'full') toggleFull(a);
     });
 
-    return { detach: function () { window.removeEventListener('message', onMsg); layer.remove(); bar.remove(); note.remove(); } };
+    // Phone motion: turn the view as the phone turns. Relative to where the phone was pointing when switched on.
+    var motionOn = false, base = null;
+    function onTilt(e) {
+      if (e.alpha == null) return;
+      var landscape = Math.abs((screen.orientation && screen.orientation.angle) || window.orientation || 0) === 90;
+      var tilt = landscape ? -e.gamma * Math.sign((screen.orientation && screen.orientation.angle) || window.orientation || 90) : e.beta;
+      if (!base) { base = { alpha: e.alpha, tilt: tilt, yaw: view.yaw, pitch: view.pitch }; return; }
+      var dYaw = e.alpha - base.alpha;
+      if (dYaw > 180) dYaw -= 360; if (dYaw < -180) dYaw += 360;
+      look(base.yaw - dYaw, base.pitch + (tilt - base.tilt));
+    }
+    function toggleMotion(btn) {
+      if (motionOn) {
+        window.removeEventListener('deviceorientation', onTilt);
+        motionOn = false; btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'Move phone to look';
+        return;
+      }
+      var start = function () {
+        base = null; motionOn = true;
+        window.addEventListener('deviceorientation', onTilt);
+        btn.setAttribute('aria-pressed', 'true'); btn.textContent = 'Stop motion';
+      };
+      var DOE = window.DeviceOrientationEvent;
+      if (DOE && typeof DOE.requestPermission === 'function') {
+        DOE.requestPermission().then(function (r) {
+          if (r === 'granted') start(); else { note.hidden = false; note.textContent = 'Motion is off for this site. You can still drag to look around.'; }
+        }).catch(function () { note.hidden = false; note.textContent = 'Motion could not be turned on. You can still drag to look around.'; });
+      } else start();
+    }
+
+    // Full screen that keeps these controls (YouTube's own full screen button would drop them).
+    var col = box.parentNode;
+    function toggleFull(btn) {
+      var on = !col.classList.contains('pano-full');
+      col.classList.toggle('pano-full', on);
+      document.documentElement.classList.toggle('pano-lock', on);
+      btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? 'Exit full screen' : 'Full screen';
+      try {
+        if (on && col.requestFullscreen) col.requestFullscreen().catch(function () {});
+        if (!on && document.fullscreenElement) document.exitFullscreen().catch(function () {});
+      } catch (err) {}
+    }
+    document.addEventListener('fullscreenchange', function () {
+      if (!document.fullscreenElement && col.classList.contains('pano-full')) {
+        var b = bar.querySelector('[data-a=full]'); if (b) toggleFull(b);
+      }
+    });
+
+    return { detach: function () { window.removeEventListener('deviceorientation', onTilt); window.removeEventListener('message', onMsg); layer.remove(); bar.remove(); note.remove(); } };
   }
 
   return { attach: attach };

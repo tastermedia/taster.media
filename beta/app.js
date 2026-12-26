@@ -24,7 +24,7 @@
   // ---------- reading titles ----------
   // "Artist (live) from Venue YEAR - Full Show - 4k Multicam - SBD"
   // "Artist (live) from Winfield 2024 - Stage 5 in Fabulous 360!"
-  var VENUE_ALIASES = { 'rotterdam bluegrass fest': 'Rotterdam Bluegrass Festival' };
+  var VENUE_ALIASES = { 'rotterdam bluegrass fest': 'Rotterdam Bluegrass Festival', 'rotterdam bluegrass': 'Rotterdam Bluegrass Festival' };
   function parse(v) {
     var t = v.title;
     var am = t.match(/^(.+?)\s*\(live\)/i);
@@ -295,8 +295,9 @@
         '<div class="two"><div class="field"><label for="bDate">Show date</label><input id="bDate" type="date" /></div>' +
         '<div class="field"><label for="bWhere">Venue and city</label><input id="bWhere" placeholder="Knuckleheads, Kansas City" /></div></div>' +
         '<div class="field"><label for="bMsg">Anything else</label><textarea id="bMsg" placeholder="Set length, number of players, what you want the video for"></textarea></div>' +
-        '<button class="btn btn-play" type="submit">Email this request</button>' +
-        '<p class="note">This opens your email app with everything filled in, addressed to ' + EMAIL + '.</p>' +
+        '<input type="text" id="bHoney" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" />' +
+        '<button class="btn btn-play" type="submit">Send request</button>' +
+        '<p class="note">Goes straight to ' + EMAIL + '.</p>' +
         '<p class="form-done" id="formDone" role="status"></p>' +
       '</form></div></div>';
     wireRows();
@@ -306,9 +307,32 @@
       var missing = ['bName', 'bEmail', 'bBand'].filter(function (id) { return !v(id); });
       var done = document.getElementById('formDone');
       if (missing.length) { done.style.display = 'block'; done.style.color = 'var(--amber)'; done.textContent = 'Add your name, email and band or venue so we can reply.'; document.getElementById(missing[0]).focus(); return; }
-      var body = 'Name: ' + v('bName') + '\nEmail: ' + v('bEmail') + '\nBand or venue: ' + v('bBand') + '\nShow date: ' + (v('bDate') || 'not set') + '\nVenue and city: ' + (v('bWhere') || 'not set') + '\n\n' + v('bMsg');
-      location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Shoot request: ' + v('bBand') + (v('bDate') ? ' on ' + v('bDate') : '')) + '&body=' + encodeURIComponent(body);
-      done.style.display = 'block'; done.style.color = ''; done.textContent = 'Your email app should open now. If it does not, write to ' + EMAIL + '.';
+      var subject = 'Shoot request: ' + v('bBand') + (v('bDate') ? ' on ' + v('bDate') : '');
+      var btn = e.target.querySelector('button[type=submit]');
+      if (document.getElementById('bHoney').value) return; // bots fill the hidden field
+      btn.disabled = true; btn.textContent = 'Sending...';
+      done.style.display = 'none';
+      fetch('https://formsubmit.co/ajax/' + EMAIL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          name: v('bName'), email: v('bEmail'), 'band or venue': v('bBand'),
+          'show date': v('bDate') || 'not set', 'venue and city': v('bWhere') || 'not set',
+          message: v('bMsg') || '(none)', _subject: subject, _template: 'table', _captcha: 'false'
+        })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+        if (!res.ok || String(res.j.success) === 'false') throw new Error(res.j.message || 'not sent');
+        e.target.reset();
+        btn.textContent = 'Request sent';
+        done.style.display = 'block'; done.style.color = '';
+        done.textContent = 'Thanks, your request went to ' + EMAIL + '. We will reply to the email you gave.';
+      }).catch(function () {
+        btn.disabled = false; btn.textContent = 'Send request';
+        var body = 'Name: ' + v('bName') + '\nEmail: ' + v('bEmail') + '\nBand or venue: ' + v('bBand') + '\nShow date: ' + (v('bDate') || 'not set') + '\nVenue and city: ' + (v('bWhere') || 'not set') + '\n\n' + v('bMsg');
+        var mail = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        done.style.display = 'block'; done.style.color = 'var(--amber)';
+        done.innerHTML = 'The form could not send right now. <a style="color:var(--ring)" href="' + mail + '">Email it instead</a>, it opens with everything filled in.';
+      });
     });
   }
 
