@@ -253,7 +253,7 @@
         '</dl>' +
         '<div class="show-actions"><a class="btn btn-ghost" href="https://www.youtube.com/watch?v=' + s.id + '" target="_blank" rel="noopener">Open on YouTube</a>' +
         '<button class="btn btn-ghost" id="copyBtn">Copy link</button></div>' +
-        (s.cam === '360' ? '<p class="note">Press play, then drag the picture, use the arrow keys, or the buttons under the video to look around. On a phone, the YouTube app lets you look around by moving your phone.</p>' : '') +
+        (s.cam === '360' ? '<p class="note">Press play, then drag the picture or use the buttons under the video to look around.</p>' : '') +
       '</div></div></div>' +
       '<div class="rows">' +
         row('More ' + s.artists[0], '', more.slice(0, 20), more.length > 20 ? '#/artist/' + slug(s.artists[0]) : '') +

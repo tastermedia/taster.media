@@ -32,8 +32,10 @@ window.Pano = (function () {
       if (e.source !== iframe.contentWindow) return;
       var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
       if (!d || d.event !== 'infoDelivery' || !d.info) return;
-      if (d.info.sphericalProperties && !dragging) {
-        var sp = d.info.sphericalProperties;
+      var spx = d.info.sphericalProperties;
+      if (spx && typeof spx.fov === 'number' && typeof spx.yaw === 'number') enable();
+      if (spx && !dragging) {
+        var sp = spx;
         if (typeof sp.yaw === 'number') view.yaw = sp.yaw;
         if (typeof sp.pitch === 'number') view.pitch = sp.pitch;
         if (typeof sp.fov === 'number') view.fov = sp.fov;
@@ -42,6 +44,7 @@ window.Pano = (function () {
       if (typeof d.info.playerState === 'number') {
         playing = d.info.playerState === 1;
         hint.hidden = !playing || moved;
+        if (playing) probe();
       }
     }
     window.addEventListener('message', onMsg);
@@ -70,8 +73,31 @@ window.Pano = (function () {
       '<button type="button" data-a="right" aria-label="Look right">&#8594;</button>' +
       '<button type="button" data-a="in" aria-label="Zoom in">+</button>' +
       '<button type="button" data-a="out" aria-label="Zoom out">&minus;</button>';
+    var note = document.createElement('p');
+    note.className = 'note pano-note';
+    note.hidden = true;
+    layer.hidden = true;   // until the video plays, YouTube's own play button stays tappable
+    bar.hidden = true;
     box.appendChild(layer);
     box.parentNode.insertBefore(bar, box.nextSibling);
+    box.parentNode.insertBefore(note, bar.nextSibling);
+
+    // Can this browser's player turn the 360 view? Ask it to report its view; a 360-capable
+    // player answers with yaw/pitch/fov numbers. iPhones and some phone browsers do not.
+    var probed = false, canTurn = false;
+    function probe() {
+      if (probed) return; probed = true;
+      send('setSphericalProperties', [{}]);
+      setTimeout(function () {
+        if (canTurn) return;
+        note.hidden = false;
+        note.innerHTML = 'This browser can only show the 360 video flat. To look around, <a href="https://www.youtube.com/watch?v=' + (iframe.src.match(/embed\/([^?]+)/) || [])[1] + '" target="_blank" rel="noopener">open it in the YouTube app</a> and move your phone, or watch on a computer.';
+      }, 2500);
+    }
+    function enable() {
+      if (canTurn) return; canTurn = true;
+      layer.hidden = false; bar.hidden = false; note.hidden = true;
+    }
 
     var dragging = false, moved = false, sx = 0, sy = 0, syaw = 0, spitch = 0;
     layer.addEventListener('pointerdown', function (e) {
@@ -118,7 +144,7 @@ window.Pano = (function () {
       if (act === 'out') look(view.yaw, view.pitch, view.fov + 15);
     });
 
-    return { detach: function () { window.removeEventListener('message', onMsg); layer.remove(); bar.remove(); } };
+    return { detach: function () { window.removeEventListener('message', onMsg); layer.remove(); bar.remove(); note.remove(); } };
   }
 
   return { attach: attach };
