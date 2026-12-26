@@ -38,7 +38,9 @@
     var is360 = v.type === '360' || /360/.test(t);
     var cam = is360 ? '360' : (/single cam/i.test(t) ? 'Single Cam' : 'Multicam');
     var audio = (t.match(/\b(SBD|AUD|MTX|Cam Mic)\b/) || [])[1] || '';
-    var parts = t.split(' - ').slice(1).filter(function (p) { return !/4k|multicam|single cam|^(SBD|AUD|MTX|Cam Mic)$/i.test(p); });
+    if (!audio && /soundboard audio/i.test(t)) audio = 'SBD';
+    if (!audio && /audience mic audio/i.test(t)) audio = 'AUD';
+    var parts = t.split(' - ').slice(1).filter(function (p) { return !/4k|multicam|single cam|^(SBD|AUD|MTX|Cam Mic)$|soundboard audio|audience mic audio/i.test(p); });
     var extra = parts.join(', ').replace(/\s+in Fabulous 360!?/i, '');
     var date = v.show_date ? new Date(v.show_date) : null;
     return {
@@ -70,7 +72,7 @@
     var badges = '';
     if (s.cam === '360') badges += '<span class="badge b360">360</span>';
     else badges += '<span class="badge">' + esc(s.cam) + '</span>';
-    if (s.audio === 'SBD') badges += '<span class="badge sbd">Soundboard</span>';
+    if (s.audio) badges += '<span class="badge ' + (s.audio === 'SBD' ? 'sbd' : 'aud') + '">' + (s.audio === 'SBD' ? 'SBD' : s.audio === 'MTX' ? 'MTX' : 'AUD') + '</span>';
     var line = [s.venue, s.date ? fmtDate(s.date) : ''].filter(Boolean).join(', ');
     return '<a class="tile" href="#/show/' + s.id + '">' +
       '<div class="thumb"><img loading="lazy" src="' + thumb(s.id) + '" alt="" /><div class="badges">' + badges + '</div></div>' +

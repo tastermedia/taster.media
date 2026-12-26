@@ -121,6 +121,7 @@ main{outline:none}
 .badge{background:rgba(26,6,38,.82);color:var(--paper);font-size:.74rem;font-weight:700;padding:3px 8px;border-radius:6px;backdrop-filter:blur(4px)}
 .badge.b360{background:var(--ring);color:var(--night)}
 .badge.sbd{color:var(--amber)}
+.badge.aud{color:var(--ring)}
 .tile h3{margin:10px 0 0;font-size:1.02rem;font-weight:700;line-height:1.25}
 .tile p{margin:2px 0 0;color:var(--mute);font-size:.88rem;line-height:1.35}
 .tile .views{color:var(--paper);opacity:.75}
