@@ -47,7 +47,7 @@
       id: v.id, title: t, views: v.views || 0, published: new Date(v.published), date: date,
       year: date ? date.getUTCFullYear() : null,
       artists: artists, artistLabel: artistRaw, venue: venue, venueSlug: slug(venue),
-      cam: cam, audio: audio, extra: extra, full: /full show/i.test(t)
+      cam: cam, audio: audio, extra: extra, full: /full show/i.test(t), collab: v.collab || ''
     };
   }
 
@@ -73,6 +73,7 @@
     if (s.cam === '360') badges += '<span class="badge b360">360</span>';
     else badges += '<span class="badge">' + esc(s.cam) + '</span>';
     if (s.audio) badges += '<span class="badge ' + (s.audio === 'SBD' ? 'sbd' : 'aud') + '">' + (s.audio === 'SBD' ? 'SBD' : s.audio === 'MTX' ? 'MTX' : 'AUD') + '</span>';
+    if (s.collab) badges += '<span class="badge">With ' + esc(s.collab) + '</span>';
     var line = [s.venue, s.date ? fmtDate(s.date) : ''].filter(Boolean).join(', ');
     return '<a class="tile" href="#/show/' + s.id + '">' +
       '<div class="thumb"><img loading="lazy" src="' + thumb(s.id) + '" alt="" /><div class="badges">' + badges + '</div></div>' +
@@ -250,6 +251,7 @@
           '<dt>Cameras</dt><dd>' + (s.cam === '360' ? '360 camera' : s.cam === 'Multicam' ? 'Multiple 4k cameras' : 'One camera') + '</dd>' +
           (audioLabel ? '<dt>Audio</dt><dd>' + audioLabel + '</dd>' : '') +
           '<dt>Views</dt><dd>' + nf.format(s.views) + '</dd>' +
+          (s.collab ? '<dt>Posted by</dt><dd>' + esc(s.collab) + ' on their channel, filmed by Taster Media</dd>' : '') +
         '</dl>' +
         '<div class="show-actions"><a class="btn btn-ghost" href="https://www.youtube.com/watch?v=' + s.id + '" target="_blank" rel="noopener">Open on YouTube</a>' +
         '<button class="btn btn-ghost" id="copyBtn">Copy link</button></div>' +
