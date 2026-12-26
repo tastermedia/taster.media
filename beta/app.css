@@ -61,7 +61,8 @@ main{outline:none}
 .hero-media{position:absolute;inset:0;z-index:-3;background:#000}
 .hero-media img,.hero-media iframe{position:absolute;top:50%;left:50%;width:max(100%, calc(100vh * 16 / 9 * 1.1));height:max(100%, calc(100vw * 9 / 16 * 1.1));transform:translate(-50%,-50%);border:0;object-fit:cover}
 .hero-media img{animation:drift 40s ease-in-out infinite alternate}
-.hero-media iframe{pointer-events:none;opacity:0;transition:opacity 1.2s}
+.hero-media iframe{pointer-events:none;opacity:0;transition:opacity 1.2s;width:max(100%, calc(100vh * 16 / 9 * 1.45));height:max(100%, calc(100vw * 9 / 16 * 1.45))}
+.hero-media iframe{height:calc(max(100vh, 100vw * 9 / 16) * 1.45)}
 .hero-media iframe.live{opacity:1}
 @keyframes drift{from{transform:translate(-50%,-50%) scale(1.04)}to{transform:translate(-52%,-49%) scale(1.14)}}
 /* the liquid light show: blobs of colored oil, warped by an SVG turbulence filter */
@@ -112,7 +113,7 @@ main{outline:none}
 .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
 .tile:hover .thumb img,.tile:focus-visible .thumb img{transform:scale(1.06)}
 .tile:hover .thumb,.tile:focus-visible .thumb{box-shadow:0 0 0 2px var(--ink),0 12px 40px rgba(255,43,214,.3)}
-.badges{position:absolute;left:8px;bottom:8px;display:flex;gap:6px}
+.badges{position:absolute;left:8px;top:8px;display:flex;gap:6px}
 .badge{background:rgba(26,6,38,.82);color:var(--paper);font-size:.74rem;font-weight:700;padding:3px 8px;border-radius:6px;backdrop-filter:blur(4px)}
 .badge.b360{background:var(--ring);color:var(--night)}
 .badge.sbd{color:var(--amber)}

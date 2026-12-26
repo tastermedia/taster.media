@@ -139,7 +139,7 @@
     wireRows();
     if (heroVideo) {
       var vid = document.getElementById('heroVid');
-      vid.addEventListener('load', function () { setTimeout(function () { vid.classList.add('live'); }, 2500); });
+      vid.addEventListener('load', function () { setTimeout(function () { vid.classList.add('live'); }, 4500); });
     }
   }
 
