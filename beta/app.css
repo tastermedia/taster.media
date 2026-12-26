@@ -211,3 +211,14 @@ main{outline:none}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .oil{display:none}
 }
+
+/* ---------- 360 look-around ---------- */
+.pano-layer{position:absolute;left:0;right:0;top:0;bottom:64px;z-index:2;cursor:grab;touch-action:none;display:grid;place-items:center}
+.pano-layer.grab{cursor:grabbing}
+.pano-layer:focus-visible{outline:3px solid var(--ring);outline-offset:-3px}
+.pano-hint{background:rgba(26,6,38,.78);border:1px solid rgba(246,236,255,.3);padding:9px 16px;border-radius:999px;font-weight:600;pointer-events:none;animation:hintPulse 2.4s ease-in-out infinite}
+.pano-hint[hidden]{display:none}
+@keyframes hintPulse{50%{transform:translateX(10px)}}
+.pano-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.pano-bar button{background:rgba(246,236,255,.08);border:1px solid rgba(246,236,255,.25);border-radius:999px;padding:8px 15px;cursor:pointer;font-weight:600;font-size:.92rem;min-width:42px}
+.pano-bar button:hover{background:rgba(246,236,255,.16);border-color:var(--ring)}

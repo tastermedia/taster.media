@@ -247,13 +247,13 @@
           (s.venue ? '<dt>Where</dt><dd><a href="#/venue/' + s.venueSlug + '">' + esc(s.venue) + '</a></dd>' : '') +
           (s.date ? '<dt>When</dt><dd>' + fmtDate(s.date) + '</dd>' : '') +
           (s.extra ? '<dt>What</dt><dd>' + esc(s.extra) + '</dd>' : '') +
-          '<dt>Cameras</dt><dd>' + (s.cam === '360' ? '360 camera, drag to look around' : s.cam === 'Multicam' ? 'Multiple 4k cameras' : 'One camera') + '</dd>' +
+          '<dt>Cameras</dt><dd>' + (s.cam === '360' ? '360 camera' : s.cam === 'Multicam' ? 'Multiple 4k cameras' : 'One camera') + '</dd>' +
           (audioLabel ? '<dt>Audio</dt><dd>' + audioLabel + '</dd>' : '') +
           '<dt>Views</dt><dd>' + nf.format(s.views) + '</dd>' +
         '</dl>' +
         '<div class="show-actions"><a class="btn btn-ghost" href="https://www.youtube.com/watch?v=' + s.id + '" target="_blank" rel="noopener">Open on YouTube</a>' +
         '<button class="btn btn-ghost" id="copyBtn">Copy link</button></div>' +
-        (s.cam === '360' ? '<p class="note">360 works best in the YouTube app or Chrome. On a phone, open it on YouTube and move your phone around.</p>' : '') +
+        (s.cam === '360' ? '<p class="note">Press play, then drag the picture, use the arrow keys, or the buttons under the video to look around. On a phone, the YouTube app lets you look around by moving your phone.</p>' : '') +
       '</div></div></div>' +
       '<div class="rows">' +
         row('More ' + s.artists[0], '', more.slice(0, 20), more.length > 20 ? '#/artist/' + slug(s.artists[0]) : '') +
@@ -264,6 +264,7 @@
 
     document.getElementById('playBtn').addEventListener('click', function () {
       document.getElementById('player').innerHTML = '<iframe title="' + esc(s.artistLabel) + ' live" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + s.id + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1"></iframe>';
+      if (s.cam === '360' && window.Pano) window.Pano.attach(document.querySelector('#player iframe'), document.getElementById('player'));
     });
     document.getElementById('copyBtn').addEventListener('click', function (e) {
       var url = location.href;
