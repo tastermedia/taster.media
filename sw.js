@@ -57,7 +57,7 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
       // no-cache: always check the server, so a new version shows up on the next load
-      fetch(req, { cache: 'no-cache' }).then((resp) => {
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then((resp) => {
         if (resp && resp.status === 200) {
           const copy = resp.clone();
           caches.open(STATIC_CACHE).then((cache) => cache.put(req, copy));
