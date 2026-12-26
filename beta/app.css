@@ -61,8 +61,8 @@ main{outline:none}
 .hero-media{position:absolute;inset:0;z-index:-3;background:#000}
 .hero-media img,.hero-media iframe{position:absolute;top:50%;left:50%;width:max(100%, calc(100vh * 16 / 9 * 1.1));height:max(100%, calc(100vw * 9 / 16 * 1.1));transform:translate(-50%,-50%);border:0;object-fit:cover}
 .hero-media img{animation:drift 40s ease-in-out infinite alternate}
-.hero-media iframe{pointer-events:none;opacity:0;transition:opacity 1.2s;width:max(100%, calc(100vh * 16 / 9 * 1.45));height:max(100%, calc(100vw * 9 / 16 * 1.45))}
-.hero-media iframe{height:calc(max(100vh, 100vw * 9 / 16) * 1.45)}
+/* oversized so YouTube's title bar and controls fall outside the hero */
+.hero-media iframe{pointer-events:none;opacity:0;transition:opacity 1.2s;height:calc(max(100vh, 100vw * 9 / 16) * 1.45);width:calc(max(100vh, 100vw * 9 / 16) * 1.45 * 16 / 9)}
 .hero-media iframe.live{opacity:1}
 @keyframes drift{from{transform:translate(-50%,-50%) scale(1.04)}to{transform:translate(-52%,-49%) scale(1.14)}}
 /* the liquid light show: blobs of colored oil, warped by an SVG turbulence filter */
