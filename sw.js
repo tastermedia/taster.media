@@ -1,6 +1,6 @@
 // Taster Media service worker: network-first for pages and videos.json,
 // stale-while-revalidate for other static assets.
-const VERSION = 'v9';
+const VERSION = 'v10';
 const STATIC_CACHE = `taster-static-${VERSION}`;
 const DATA_CACHE = `taster-data-${VERSION}`;
 
@@ -56,7 +56,8 @@ self.addEventListener('fetch', (event) => {
   // Cache-first HTML is what kept serving broken copies of the stats pages.
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
-      fetch(req).then((resp) => {
+      // no-cache: always check the server, so a new version shows up on the next load
+      fetch(req, { cache: 'no-cache' }).then((resp) => {
         if (resp && resp.status === 200) {
           const copy = resp.clone();
           caches.open(STATIC_CACHE).then((cache) => cache.put(req, copy));
