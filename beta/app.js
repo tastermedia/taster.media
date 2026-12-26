@@ -3,6 +3,8 @@
   'use strict';
 
   var EMAIL = 'taster@taster.media';
+  // Booking form delivery: a Web3Forms access key for taster@taster.media. Empty means the form opens the visitor's email app instead.
+  var FORM_KEY = '';
   var main = document.getElementById('main');
   var bar = document.getElementById('bar');
   var nf = new Intl.NumberFormat('en-US');
@@ -299,7 +301,7 @@
         '<div class="field"><label for="bMsg">Anything else</label><textarea id="bMsg" placeholder="Set length, number of players, what you want the video for"></textarea></div>' +
         '<input type="text" id="bHoney" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" />' +
         '<button class="btn btn-play" type="submit">Send request</button>' +
-        '<p class="note">Goes straight to ' + EMAIL + '.</p>' +
+        '<p class="note">' + (FORM_KEY ? 'Goes straight to ' + EMAIL + '.' : 'Opens your email app with everything filled in, addressed to ' + EMAIL + '.') + '</p>' +
         '<p class="form-done" id="formDone" role="status"></p>' +
       '</form></div></div>';
     wireRows();
@@ -314,24 +316,27 @@
       if (document.getElementById('bHoney').value) return; // bots fill the hidden field
       btn.disabled = true; btn.textContent = 'Sending...';
       done.style.display = 'none';
-      fetch('https://formsubmit.co/ajax/' + EMAIL, {
-        method: 'POST',
+      var body = 'Name: ' + v('bName') + '\nEmail: ' + v('bEmail') + '\nBand or venue: ' + v('bBand') + '\nShow date: ' + (v('bDate') || 'not set') + '\nVenue and city: ' + (v('bWhere') || 'not set') + '\n\n' + v('bMsg');
+      var mail = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      if (!FORM_KEY) { location.href = mail; btn.disabled = false; btn.textContent = 'Send request'; done.style.display = 'block'; done.style.color = ''; done.textContent = 'Your email app should open with everything filled in. If it does not, write to ' + EMAIL + '.'; return; }
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST', signal: ctl ? ctl.signal : undefined,
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
+          access_key: FORM_KEY, subject: subject, from_name: 'taster.media booking form', replyto: v('bEmail'),
           name: v('bName'), email: v('bEmail'), 'band or venue': v('bBand'),
-          'show date': v('bDate') || 'not set', 'venue and city': v('bWhere') || 'not set',
-          message: v('bMsg') || '(none)', _subject: subject, _template: 'table', _captcha: 'false'
+          'show date': v('bDate') || 'not set', 'venue and city': v('bWhere') || 'not set', message: v('bMsg') || '(none)'
         })
-      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+      }).then(function (r) { clearTimeout(timer); return r; }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
         if (!res.ok || String(res.j.success) === 'false') throw new Error(res.j.message || 'not sent');
         e.target.reset();
         btn.textContent = 'Request sent';
         done.style.display = 'block'; done.style.color = '';
         done.textContent = 'Thanks, your request went to ' + EMAIL + '. We will reply to the email you gave.';
       }).catch(function () {
-        btn.disabled = false; btn.textContent = 'Send request';
-        var body = 'Name: ' + v('bName') + '\nEmail: ' + v('bEmail') + '\nBand or venue: ' + v('bBand') + '\nShow date: ' + (v('bDate') || 'not set') + '\nVenue and city: ' + (v('bWhere') || 'not set') + '\n\n' + v('bMsg');
-        var mail = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        clearTimeout(timer); btn.disabled = false; btn.textContent = 'Send request';
         done.style.display = 'block'; done.style.color = 'var(--amber)';
         done.innerHTML = 'The form could not send right now. <a style="color:var(--ring)" href="' + mail + '">Email it instead</a>, it opens with everything filled in.';
       });
