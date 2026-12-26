@@ -132,7 +132,7 @@
     }
     const PRETTY = {
       ChromeMobile:'Chrome (mobile)', MobileSafari:'Safari (iPhone/iPad)', Safari:'Safari', FirefoxMobile:'Firefox (mobile)',
-      SamsungBrowser:'Samsung Internet', Edge:'Edge', EdgeMobile:'Edge (mobile)', Opera:'Opera',
+      SamsungBrowser:'Samsung Internet', SamsungInternet:'Samsung Internet', Firefox:'Firefox', Chrome:'Chrome', Edge:'Edge', EdgeMobile:'Edge (mobile)', Opera:'Opera',
       MacOSX:'macOS', iOS:'iOS', Android:'Android', Windows:'Windows', Linux:'Linux', ChromeOS:'ChromeOS',
       desktop:'Desktop', mobile:'Phone', tablet:'Tablet', Unknown:'Unknown', '':'Unknown',
     };
@@ -152,6 +152,7 @@
     }
 
     function barBlock(rows, max){
+      rows = rows.filter(r => r.visits > 0);
       if (!rows.length) return '<div class="ns-empty">No data for this range.</div>';
       const total = rows.reduce((s,r)=>s+r.visits,0) || 1;
       const top = Math.max(...rows.map(r=>r.visits), 1);
@@ -290,7 +291,7 @@
       const devices = groupRows(data.devices, 'device', pretty);
       const browsers = groupRows(data.browsers, 'browser', pretty);
       const os = groupRows(data.os, 'os', pretty);
-      const pages = groupRows(data.pages, 'path', v => v || '/');
+      const pages = groupRows(data.pages, 'path', v => (!v || v === '/index.html') ? '/' : v.replace(/\.html$/, ''));
 
       contentEl.innerHTML = `
         <div class="metrics-grid">
