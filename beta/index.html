@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taster Media - full live shows, filmed right</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#1a0626" />
+  <link rel="icon" href="../images/logo.webp" type="image/webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://i.ytimg.com" />
+  <link rel="stylesheet" href="app.css?v=1" />
+</head>
+<body>
+  <!-- Liquid light show filter used behind the hero and on the show page -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="liquid" x="0" y="0" width="100%" height="100%">
+      <feTurbulence id="liquidNoise" type="fractalNoise" baseFrequency="0.004 0.007" numOctaves="2" seed="7" />
+      <feDisplacementMap in="SourceGraphic" scale="140" />
+    </filter>
+  </svg>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <a class="brand" href="#/" aria-label="Taster Media home">
+      <img src="../images/logo.webp" alt="" width="44" height="44" />
+      <span>Taster Media</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#/shows" data-nav="shows">Shows</a>
+      <a href="#/artists" data-nav="artists">Artists</a>
+      <a href="#/venues" data-nav="venues">Venues</a>
+      <a href="#/book" data-nav="book" class="nav-book">Book a shoot</a>
+    </nav>
+    <form class="search" id="searchForm" role="search">
+      <label class="sr" for="q">Search shows</label>
+      <input id="q" type="search" placeholder="Search bands, venues, years" autocomplete="off" />
+    </form>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <p>Taster Media films full live sets in 4k with real board audio, then puts the whole show online for free.</p>
+      <p class="foot-links">
+        <a href="https://www.youtube.com/@taster_media" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.instagram.com/tastermedia" target="_blank" rel="noopener">Instagram</a>
+        <a href="mailto:taster@taster.media">taster@taster.media</a>
+        <a href="#/book">Book a shoot</a>
+      </p>
+      <p class="foot-note">Preview build. Not linked from the live site.</p>
+    </div>
+  </footer>
+
+  <script src="app.js?v=1"></script>
+</body>
+</html>

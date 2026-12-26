@@ -1,0 +1,348 @@
+// Taster Media preview build. Single page, hash routes, data from ../videos.json.
+(function () {
+  'use strict';
+
+  var FEATURED_ID = 'e0eUi_m-p-Q'; // East Nash Grass at Knuckleheads 2026
+  var EMAIL = 'taster@taster.media';
+  var main = document.getElementById('main');
+  var bar = document.getElementById('bar');
+  var nf = new Intl.NumberFormat('en-US');
+  var SHOWS = [], BY_ID = {}, ARTISTS = {}, VENUES = {};
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- small helpers ----------
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function slug(s) { return String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function fmtDate(d) { return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : ''; }
+  function views(n) { return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'K views' : n + ' views'; }
+  function thumb(id, big) { return 'https://i.ytimg.com/vi/' + id + '/' + (big ? 'maxresdefault' : 'hqdefault') + '.jpg'; }
+  var ICON = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
+    left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'
+  };
+
+  // ---------- reading titles ----------
+  // "Artist (live) from Venue YEAR - Full Show - 4k Multicam - SBD"
+  // "Artist (live) from Winfield 2024 - Stage 5 in Fabulous 360!"
+  var VENUE_ALIASES = { 'rotterdam bluegrass fest': 'Rotterdam Bluegrass Festival' };
+  function parse(v) {
+    var t = v.title;
+    var am = t.match(/^(.+?)\s*\(live\)/i);
+    var artistRaw = am ? am[1].trim() : t.split(' - ')[0];
+    var artists = artistRaw.split(/\s+w\/\s*/i).map(function (s) { return s.trim(); }).filter(Boolean);
+    var vm = t.match(/(?:\bfrom|\bsomewhere in|@|\bon)\s+(.+?)(?:\s+-\s+|\s+in\s+|$)/i);
+    var venue = vm ? vm[1].trim() : '';
+    var ym = venue.match(/\s+((?:19|20)\d\d)$/);
+    if (ym) venue = venue.slice(0, ym.index);
+    venue = VENUE_ALIASES[venue.toLowerCase()] || venue;
+    var is360 = v.type === '360' || /360/.test(t);
+    var cam = is360 ? '360' : (/single cam/i.test(t) ? 'Single Cam' : 'Multicam');
+    var audio = (t.match(/\b(SBD|AUD|MTX|Cam Mic)\b/) || [])[1] || '';
+    var parts = t.split(' - ').slice(1).filter(function (p) { return !/4k|multicam|single cam|^(SBD|AUD|MTX|Cam Mic)$/i.test(p); });
+    var extra = parts.join(', ').replace(/\s+in Fabulous 360!?/i, '');
+    var date = v.show_date ? new Date(v.show_date) : null;
+    return {
+      id: v.id, title: t, views: v.views || 0, published: new Date(v.published), date: date,
+      year: date ? date.getUTCFullYear() : null,
+      artists: artists, artistLabel: artistRaw, venue: venue, venueSlug: slug(venue),
+      cam: cam, audio: audio, extra: extra, full: /full show/i.test(t)
+    };
+  }
+
+  function index() {
+    SHOWS.forEach(function (s) {
+      BY_ID[s.id] = s;
+      s.artists.forEach(function (a) {
+        var k = slug(a);
+        (ARTISTS[k] = ARTISTS[k] || { name: a, slug: k, shows: [] }).shows.push(s);
+      });
+      if (s.venue) (VENUES[s.venueSlug] = VENUES[s.venueSlug] || { name: s.venue, slug: s.venueSlug, shows: [] }).shows.push(s);
+    });
+  }
+
+  var byViews = function (a, b) { return b.views - a.views; };
+  var byNewest = function (a, b) { return b.published - a.published; };
+  var byShowDate = function (a, b) { return (b.date || 0) - (a.date || 0); };
+  var sum = function (list) { return list.reduce(function (t, s) { return t + s.views; }, 0); };
+
+  // ---------- pieces ----------
+  function tile(s) {
+    var badges = '';
+    if (s.cam === '360') badges += '<span class="badge b360">360</span>';
+    else badges += '<span class="badge">' + esc(s.cam) + '</span>';
+    if (s.audio === 'SBD') badges += '<span class="badge sbd">Soundboard</span>';
+    var line = [s.venue, s.date ? fmtDate(s.date) : ''].filter(Boolean).join(', ');
+    return '<a class="tile" href="#/show/' + s.id + '">' +
+      '<div class="thumb"><img loading="lazy" src="' + thumb(s.id) + '" alt="" /><div class="badges">' + badges + '</div></div>' +
+      '<h3>' + esc(s.artistLabel) + '</h3>' +
+      '<p>' + esc(line) + (s.extra && !/^full show$/i.test(s.extra) ? '<br>' + esc(s.extra) : '') + '</p>' +
+      '<p class="views">' + views(s.views) + '</p></a>';
+  }
+
+  function row(title, sub, list, moreHref, big) {
+    if (!list.length) return '';
+    return '<section class="row"><div class="row-head"><h2>' + esc(title) + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') +
+      (moreHref ? '<a href="' + moreHref + '">See all</a>' : '') + '</div>' +
+      '<div class="track-wrap"><button class="nudge l" aria-label="Scroll left" tabindex="-1">' + ICON.left + '</button>' +
+      '<div class="track' + (big ? ' big' : '') + '">' + list.map(tile).join('') + '</div>' +
+      '<button class="nudge r" aria-label="Scroll right" tabindex="-1">' + ICON.right + '</button></div></section>';
+  }
+
+  function wireRows() {
+    main.querySelectorAll('.track-wrap').forEach(function (w) {
+      var t = w.querySelector('.track');
+      w.querySelectorAll('.nudge').forEach(function (b) {
+        b.addEventListener('click', function () { t.scrollBy({ left: (b.classList.contains('l') ? -1 : 1) * t.clientWidth * 0.85, behavior: 'smooth' }); });
+      });
+    });
+  }
+
+  function grid(list) {
+    return list.length ? '<div class="grid">' + list.map(tile).join('') + '</div>' : '<p class="empty">No shows match that. Try a band name, a venue or a year.</p>';
+  }
+
+  // ---------- pages ----------
+  function home() {
+    var f = BY_ID[FEATURED_ID] || SHOWS.slice().sort(byViews)[0];
+    var bands = Object.keys(ARTISTS).length;
+    var where = [f.venue, f.date ? fmtDate(f.date) : ''].filter(Boolean).join(', ');
+    var heroVideo = !reduceMotion && window.matchMedia('(min-width: 900px)').matches && !(navigator.connection && navigator.connection.saveData);
+    var fp = ARTISTS['front-porch'];
+    var winfield = VENUES['winfield'];
+
+    main.innerHTML =
+      '<section class="hero">' +
+        '<div class="hero-media"><img src="' + thumb(f.id, true) + '" alt="" />' +
+          (heroVideo ? '<iframe id="heroVid" tabindex="-1" aria-hidden="true" title="" allow="autoplay; encrypted-media" src="https://www.youtube-nocookie.com/embed/' + f.id + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + f.id + '&start=420&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1"></iframe>' : '') +
+        '</div>' +
+        '<div class="oil" aria-hidden="true"><i></i><i></i><i></i></div>' +
+        '<div class="hero-copy">' +
+          '<p class="hero-kicker">Featured show</p>' +
+          '<h1>' + esc(f.artistLabel) + '</h1>' +
+          '<p class="hero-where">Live at ' + esc(where) + '. ' + esc(f.cam === 'Multicam' ? 'Filmed on multiple 4k cameras' : 'Filmed in 4k') + (f.audio === 'SBD' ? ', mixed straight off the soundboard.' : '.') + '</p>' +
+          '<div class="btns"><a class="btn btn-play" href="#/show/' + f.id + '">' + ICON.play + 'Watch the full show</a>' +
+          '<a class="btn btn-ghost" href="#/artist/' + slug(f.artists[0]) + '">More ' + esc(f.artists[0]) + '</a></div>' +
+          '<p class="stats-line"><b>' + nf.format(SHOWS.length) + '</b> shows from <b>' + bands + '</b> bands, watched <b>' + nf.format(sum(SHOWS)) + '</b> times.</p>' +
+        '</div>' +
+      '</section>' +
+      '<div class="rows">' +
+        row('Most watched', '', SHOWS.slice().sort(byViews).slice(0, 16), '#/shows?s=views', true) +
+        row('Just added', '', SHOWS.slice().sort(byNewest).slice(0, 16), '#/shows?s=new') +
+        row('Full multicam shows', 'Every song, several angles', SHOWS.filter(function (s) { return s.cam === 'Multicam' && s.full; }).sort(byViews).slice(0, 20), '#/shows?f=multicam') +
+        (fp ? row('Front Porch', fp.shows.length + ' shows and counting', fp.shows.slice().sort(byShowDate).slice(0, 20), '#/artist/front-porch') : '') +
+        row('Look around in 360', 'Drag the video to look anywhere on stage', SHOWS.filter(function (s) { return s.cam === '360'; }).sort(byViews), '#/shows?f=360') +
+        (winfield ? row('Winfield, every stage', 'Walnut Valley Festival in Kansas', winfield.shows.slice().sort(byViews).slice(0, 20), '#/venue/winfield') : '') +
+        row('Single Cam', 'One camera, the whole set', SHOWS.filter(function (s) { return s.cam === 'Single Cam'; }).sort(byViews).slice(0, 20), '#/shows?f=single') +
+      '</div>';
+
+    wireRows();
+    if (heroVideo) {
+      var vid = document.getElementById('heroVid');
+      vid.addEventListener('load', function () { setTimeout(function () { vid.classList.add('live'); }, 2500); });
+    }
+  }
+
+  function showsPage(params) {
+    var f = params.get('f') || 'all', s = params.get('s') || 'views', q = (params.get('q') || '').trim();
+    var list = SHOWS.filter(function (x) {
+      if (f === 'multicam' && x.cam !== 'Multicam') return false;
+      if (f === 'single' && x.cam !== 'Single Cam') return false;
+      if (f === '360' && x.cam !== '360') return false;
+      if (q) {
+        var hay = (x.title + ' ' + x.venue + ' ' + (x.year || '')).toLowerCase();
+        return q.toLowerCase().split(/\s+/).every(function (w) { return hay.indexOf(w) > -1; });
+      }
+      return true;
+    });
+    list.sort(s === 'new' ? byNewest : s === 'date' ? byShowDate : byViews);
+    function link(nf_, ns) { var p = new URLSearchParams(); if (nf_ !== 'all') p.set('f', nf_); if (ns !== 'views') p.set('s', ns); if (q) p.set('q', q); var str = p.toString(); return '#/shows' + (str ? '?' + str : ''); }
+    function chip(label, on, href) { return '<a class="chip' + (on ? ' on' : '') + '" href="' + href + '"' + (on ? ' aria-current="true"' : '') + '>' + label + '</a>'; }
+    main.innerHTML = '<div class="page">' +
+      '<div class="page-head"><h1>' + (q ? 'Shows matching “' + esc(q) + '”' : 'Every show') + '</h1>' +
+      '<p><b>' + list.length + '</b> ' + (list.length === 1 ? 'show' : 'shows') + (q ? ' found.' : ', free to watch, start to finish.') + '</p></div>' +
+      '<div class="filters" role="group" aria-label="Camera">' + chip('All', f === 'all', link('all', s)) + chip('Multicam', f === 'multicam', link('multicam', s)) + chip('Single Cam', f === 'single', link('single', s)) + chip('360', f === '360', link('360', s)) + '</div>' +
+      '<div class="filters" role="group" aria-label="Sort">' + chip('Most watched', s === 'views', link(f, 'views')) + chip('Newest uploads', s === 'new', link(f, 'new')) + chip('Show date', s === 'date', link(f, 'date')) + '</div>' +
+      grid(list) + '</div>';
+  }
+
+  function wallPage(kind) {
+    var map = kind === 'artists' ? ARTISTS : VENUES;
+    var items = Object.keys(map).map(function (k) { return map[k]; });
+    items.sort(function (a, b) { return a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }); });
+    function size(n) { return n >= 20 ? 's5' : n >= 6 ? 's4' : n >= 3 ? 's3' : n >= 2 ? 's2' : 's1'; }
+    main.innerHTML = '<div class="page"><div class="page-head"><h1>' + (kind === 'artists' ? 'The bands' : 'The rooms') + '</h1>' +
+      '<p>' + (kind === 'artists' ? '<b>' + items.length + '</b> bands so far. The bigger the name, the more of their shows are here.' : '<b>' + items.length + '</b> venues and festivals, from clubs to festival fields.') + '</p></div>' +
+      '<div class="wall">' + items.map(function (i) {
+        return '<a class="' + size(i.shows.length) + '" href="#/' + (kind === 'artists' ? 'artist' : 'venue') + '/' + i.slug + '">' + esc(i.name) + '<sup>' + i.shows.length + '</sup></a>';
+      }).join('') + '</div></div>';
+  }
+
+  function onePage(kind, key) {
+    var map = kind === 'artist' ? ARTISTS : VENUES;
+    var it = map[key];
+    if (!it) return notFound();
+    var list = it.shows.slice().sort(byShowDate);
+    var years = list.map(function (s) { return s.year; }).filter(Boolean);
+    var span = years.length ? (Math.min.apply(null, years) === Math.max.apply(null, years) ? String(years[0]) : Math.min.apply(null, years) + ' to ' + Math.max.apply(null, years)) : '';
+    var other = {};
+    list.forEach(function (s) { (kind === 'artist' ? [s.venue] : s.artists).forEach(function (o) { if (o) other[o] = 1; }); });
+    var otherNames = Object.keys(other);
+    var sub = '<b>' + list.length + '</b> ' + (list.length === 1 ? 'show' : 'shows') + (span ? ' filmed ' + span : '') + ', watched <b>' + nf.format(sum(list)) + '</b> times.';
+    if (otherNames.length) {
+      var links = otherNames.slice(0, 8).map(function (n) { return '<a href="#/' + (kind === 'artist' ? 'venue' : 'artist') + '/' + slug(n) + '">' + esc(n) + '</a>'; }).join(', ');
+      sub += (kind === 'artist' ? ' Played at ' : ' Bands: ') + links + (otherNames.length > 8 ? ' and ' + (otherNames.length - 8) + ' more' : '') + '.';
+    }
+    main.innerHTML = '<div class="page"><div class="page-head"><h1>' + esc(it.name) + '</h1><p>' + sub + '</p></div>' + grid(list) + '</div>';
+    main.querySelectorAll('.page-head a').forEach(function (a) { a.style.color = 'var(--ring)'; a.style.textDecoration = 'none'; });
+  }
+
+  function showPage(id) {
+    var s = BY_ID[id];
+    if (!s) return notFound();
+    var audioLabel = { SBD: 'Soundboard feed', AUD: 'Audience mics', MTX: 'Soundboard and room mics blended', 'Cam Mic': 'Camera mics' }[s.audio] || '';
+    var artistLinks = s.artists.map(function (a) { return '<a href="#/artist/' + slug(a) + '">' + esc(a) + '</a>'; }).join(' with ');
+    var more = [];
+    s.artists.forEach(function (a) { var A = ARTISTS[slug(a)]; if (A) more = more.concat(A.shows); });
+    more = more.filter(function (x, i, arr) { return x.id !== s.id && arr.indexOf(x) === i; }).sort(byShowDate);
+    var V = VENUES[s.venueSlug];
+    var atVenue = V ? V.shows.filter(function (x) { return x.id !== s.id && more.indexOf(x) === -1; }).sort(byViews) : [];
+    var popular = SHOWS.filter(function (x) { return x.id !== s.id && more.indexOf(x) === -1 && atVenue.indexOf(x) === -1; }).sort(byViews).slice(0, 14);
+
+    main.innerHTML = '<div class="page"><div class="watch">' +
+      '<div class="player" id="player"><button id="playBtn" aria-label="Play ' + esc(s.artistLabel) + '"><img src="' + thumb(s.id, true) + '" alt="" onerror="this.src=\'' + thumb(s.id) + '\'" /><span class="big-play">' + ICON.play + '</span></button></div>' +
+      '<div class="show-info"><h1>' + s.artists.map(function (a) { return '<a href="#/artist/' + slug(a) + '">' + esc(a) + '</a>'; }).join(' <span style="opacity:.6">w/</span> ') + '</h1>' +
+        '<dl class="facts">' +
+          (s.venue ? '<dt>Where</dt><dd><a href="#/venue/' + s.venueSlug + '">' + esc(s.venue) + '</a></dd>' : '') +
+          (s.date ? '<dt>When</dt><dd>' + fmtDate(s.date) + '</dd>' : '') +
+          (s.extra ? '<dt>What</dt><dd>' + esc(s.extra) + '</dd>' : '') +
+          '<dt>Cameras</dt><dd>' + (s.cam === '360' ? '360 camera, drag to look around' : s.cam === 'Multicam' ? 'Multiple 4k cameras' : 'One camera') + '</dd>' +
+          (audioLabel ? '<dt>Audio</dt><dd>' + audioLabel + '</dd>' : '') +
+          '<dt>Views</dt><dd>' + nf.format(s.views) + '</dd>' +
+        '</dl>' +
+        '<div class="show-actions"><a class="btn btn-ghost" href="https://www.youtube.com/watch?v=' + s.id + '" target="_blank" rel="noopener">Open on YouTube</a>' +
+        '<button class="btn btn-ghost" id="copyBtn">Copy link</button></div>' +
+        (s.cam === '360' ? '<p class="note">360 works best in the YouTube app or Chrome. On a phone, open it on YouTube and move your phone around.</p>' : '') +
+      '</div></div></div>' +
+      '<div class="rows">' +
+        row('More ' + s.artists[0], '', more.slice(0, 20), more.length > 20 ? '#/artist/' + slug(s.artists[0]) : '') +
+        (s.venue ? row('Also at ' + s.venue, '', atVenue.slice(0, 20), atVenue.length > 20 ? '#/venue/' + s.venueSlug : '') : '') +
+        row('People also watch', '', popular, '#/shows') +
+      '</div>';
+    wireRows();
+
+    document.getElementById('playBtn').addEventListener('click', function () {
+      document.getElementById('player').innerHTML = '<iframe title="' + esc(s.artistLabel) + ' live" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + s.id + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1"></iframe>';
+    });
+    document.getElementById('copyBtn').addEventListener('click', function (e) {
+      var url = location.href;
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () {
+        e.target.textContent = 'Link copied'; e.target.classList.add('copied');
+      }, function () { prompt('Copy this link:', url); });
+    });
+    document.title = s.artistLabel + (s.venue ? ' at ' + s.venue : '') + ' - Taster Media';
+  }
+
+  function bookPage() {
+    var proof = SHOWS.filter(function (s) { return s.cam === 'Multicam'; }).sort(byViews).slice(0, 10);
+    main.innerHTML = '<div class="page"><div class="book">' +
+      '<div><h1>Get your whole set on camera</h1>' +
+        '<p class="lede">We film full shows in 4k from several angles, take the audio straight off the board, and edit the entire set into one video. Fans who missed it get to see it, and you get something worth sharing.</p>' +
+        '<ul class="gets">' +
+          '<li><b>Several 4k cameras</b><span>Wide shots of the stage plus close-ups on hands and faces, cut together so it feels like standing at the front.</span></li>' +
+          '<li><b>Audio from the soundboard</b><span>When the room allows it, we record the board mix, so it sounds like your show and not like a phone.</span></li>' +
+          '<li><b>The full show</b><span>Every song from the first tune to the encore, not a highlight reel.</span></li>' +
+          '<li><b>Posted where people watch</b><span>It goes up on the Taster Media YouTube channel and here, ready for you to share.</span></li>' +
+        '</ul>' +
+        '<div class="proof"><h2>Shows we have filmed</h2><div class="track-wrap"><div class="track">' + proof.map(tile).join('') + '</div></div></div>' +
+      '</div>' +
+      '<form class="form" id="bookForm" novalidate><h2>Tell us about the show</h2><p>Send the basics and we will get back to you about dates.</p>' +
+        '<div class="two"><div class="field"><label for="bName">Your name</label><input id="bName" required autocomplete="name" /></div>' +
+        '<div class="field"><label for="bEmail">Email</label><input id="bEmail" type="email" required autocomplete="email" /></div></div>' +
+        '<div class="field"><label for="bBand">Band or venue</label><input id="bBand" required /></div>' +
+        '<div class="two"><div class="field"><label for="bDate">Show date</label><input id="bDate" type="date" /></div>' +
+        '<div class="field"><label for="bWhere">Venue and city</label><input id="bWhere" placeholder="Knuckleheads, Kansas City" /></div></div>' +
+        '<div class="field"><label for="bMsg">Anything else</label><textarea id="bMsg" placeholder="Set length, number of players, what you want the video for"></textarea></div>' +
+        '<button class="btn btn-play" type="submit">Email this request</button>' +
+        '<p class="note">This opens your email app with everything filled in, addressed to ' + EMAIL + '.</p>' +
+        '<p class="form-done" id="formDone" role="status"></p>' +
+      '</form></div></div>';
+    wireRows();
+    document.getElementById('bookForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = function (id) { return document.getElementById(id).value.trim(); };
+      var missing = ['bName', 'bEmail', 'bBand'].filter(function (id) { return !v(id); });
+      var done = document.getElementById('formDone');
+      if (missing.length) { done.style.display = 'block'; done.style.color = 'var(--amber)'; done.textContent = 'Add your name, email and band or venue so we can reply.'; document.getElementById(missing[0]).focus(); return; }
+      var body = 'Name: ' + v('bName') + '\nEmail: ' + v('bEmail') + '\nBand or venue: ' + v('bBand') + '\nShow date: ' + (v('bDate') || 'not set') + '\nVenue and city: ' + (v('bWhere') || 'not set') + '\n\n' + v('bMsg');
+      location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Shoot request: ' + v('bBand') + (v('bDate') ? ' on ' + v('bDate') : '')) + '&body=' + encodeURIComponent(body);
+      done.style.display = 'block'; done.style.color = ''; done.textContent = 'Your email app should open now. If it does not, write to ' + EMAIL + '.';
+    });
+  }
+
+  function notFound() {
+    main.innerHTML = '<div class="page"><div class="page-head"><h1>Nothing here</h1><p>That show or page is not in the archive. <a style="color:var(--ring)" href="#/shows">Browse every show</a> or search above.</p></div></div>';
+  }
+
+  // ---------- router ----------
+  function route() {
+    var h = location.hash.replace(/^#/, '') || '/';
+    var qi = h.indexOf('?');
+    var path = qi > -1 ? h.slice(0, qi) : h;
+    var params = new URLSearchParams(qi > -1 ? h.slice(qi + 1) : '');
+    var parts = path.split('/').filter(Boolean);
+    document.title = 'Taster Media - full live shows, filmed right';
+    var nav = parts[0] === 'artist' ? 'artists' : parts[0] === 'venue' ? 'venues' : parts[0] === 'show' ? '' : (parts[0] || '');
+    document.querySelectorAll('[data-nav]').forEach(function (a) { a.classList.toggle('on', a.dataset.nav === nav); });
+
+    if (!parts.length) home();
+    else if (parts[0] === 'shows') showsPage(params);
+    else if (parts[0] === 'artists') wallPage('artists');
+    else if (parts[0] === 'venues') wallPage('venues');
+    else if (parts[0] === 'artist' && parts[1]) onePage('artist', parts[1]);
+    else if (parts[0] === 'venue' && parts[1]) onePage('venue', parts[1]);
+    else if (parts[0] === 'show' && parts[1]) showPage(parts[1]);
+    else if (parts[0] === 'book') bookPage();
+    else notFound();
+
+    var qBox = document.getElementById('q');
+    if (parts[0] !== 'shows') qBox.value = ''; else qBox.value = params.get('q') || '';
+    window.scrollTo(0, 0);
+    if (location.hash) main.focus({ preventScroll: true });
+    onScroll();
+  }
+
+  function onScroll() { bar.classList.toggle('solid', window.scrollY > 40 || !!(location.hash && location.hash !== '#/')); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('hashchange', route);
+  document.getElementById('searchForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = document.getElementById('q').value.trim();
+    location.hash = q ? '#/shows?q=' + encodeURIComponent(q) : '#/shows';
+  });
+
+  // Captions start off in every embedded player. Viewers can still turn them on.
+  window.addEventListener('message', function (e) {
+    var host = ''; try { host = new URL(e.origin).hostname; } catch (err) { return; }
+    if (!/(^|\.)youtube(-nocookie)?\.com$/.test(host) || !e.source) return;
+    var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+    if (d && (d.event === 'onReady' || d.event === 'initialDelivery' || d.event === 'onApiChange')) {
+      try { e.source.postMessage(JSON.stringify({ event: 'command', func: 'unloadModule', args: ['captions'] }), '*'); } catch (err) {}
+    }
+  });
+  document.addEventListener('load', function (ev) {
+    var f = ev.target;
+    if (f && f.tagName === 'IFRAME' && /youtube/.test(f.src || '') && f.contentWindow) {
+      try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'yt', channel: 'widget' }), '*'); } catch (e) {}
+    }
+  }, true);
+
+  main.innerHTML = '<div class="page"><p class="empty">Loading the archive...</p></div>';
+  fetch('../videos.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+    SHOWS = (d.videos || []).map(parse);
+    index();
+    route();
+  }).catch(function () {
+    main.innerHTML = '<div class="page"><div class="page-head"><h1>The archive did not load</h1><p>Check your connection and reload the page. Every show is also on <a style="color:var(--ring)" href="https://www.youtube.com/@taster_media">YouTube</a>.</p></div></div>';
+  });
+})();
