@@ -227,6 +227,126 @@ if static_ids_to_fetch:
             show_date, vid_type = STATIC_IDS[vid_id]
             videos.append({"id":vid_id,"title":title,"views":views,"published":published,"show_date":show_date,"type":vid_type})
 
+# ---------------------------------------------------------------------------
+# Collaborations: shows posted on another channel with Taster Media as collaborator.
+# YouTube's API has no "list my collabs" call, so we read the Collaborations row on
+# the channel page, remember every ID we have ever seen in collabs.json (so a page
+# change at YouTube never drops them), and pull real titles/views from the API.
+# Only full shows count (20+ minutes); song clips are left out like on our channel.
+# ---------------------------------------------------------------------------
+COLLABS_FILE = "collabs.json"
+MIN_COLLAB_SECONDS = 20 * 60
+
+# Known collab IDs (seed list; new ones are discovered automatically)
+COLLAB_SEED = {'yCIG7zZNjoo', 'wPTjROI30Bc', 'vF9HsSYUvT0', 'ZhDH-4re9bc', 'QxWf1CKgBPc',
+               'P5rHIonOfAY', 'TRdl35UgAvM', '8JWmEOXOWTA', 'EInnNDBYBA8'}
+
+# Other channels don't use our title format. Give a collab our-style title (and
+# show date) here so the site can read band, venue, date and audio from it.
+COLLAB_TITLES = {
+    'yCIG7zZNjoo': ("Leftover Salmon (live) from Arch Deluxe 2026 - Full Show - 4k Multicam - SBD", "2026-05-02T00:00:00+00:00"),
+}
+
+# When a collab is the public version of one of our own uploads, hide ours.
+COLLAB_REPLACES = {
+    'yCIG7zZNjoo': 'z7YT7XCMVaI',  # Leftover Salmon Arch Deluxe: show the collab, not our unlisted copy
+}
+
+def iso_seconds(d):
+    m = re.match(r'P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?', d or '')
+    if not m: return 0
+    dd, hh, mm, ss = (int(x or 0) for x in m.groups())
+    return ((dd * 24 + hh) * 60 + mm) * 60 + ss
+
+def discover_collabs():
+    """IDs in the channel page's Collaborations row. Returns a set; empty on any failure."""
+    found = set()
+    try:
+        req = urllib.request.Request(
+            "https://www.youtube.com/@taster_media/featured?hl=en&gl=US",
+            headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+                     "Accept-Language": "en-US,en;q=0.9", "Cookie": "CONSENT=YES+1; SOCS=CAI"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            html = r.read().decode("utf-8", "replace")
+        m = re.search(r'ytInitialData\s*=\s*(\{.*?\});\s*</script>', html, re.S)
+        if not m:
+            print("Collabs: channel page had no ytInitialData")
+            return found
+        raw = m.group(1)
+        i = raw.find('"Collaborations"')
+        if i < 0:
+            print("Collabs: no Collaborations row on the channel page")
+            return found
+        # The row's contents follow its title, up to the next section on the page.
+        nxt = len(raw)
+        for marker in ('"itemSectionRenderer"', '"shelfRenderer"', '"richSectionRenderer"'):
+            j = raw.find(marker, i + 20)
+            if j > 0: nxt = min(nxt, j)
+        chunk = raw[i:nxt]
+        found.update(re.findall(r'"videoId":"([\w-]{11})"', chunk))
+        found.update(re.findall(r'"contentId":"([\w-]{11})"', chunk))
+        # The row's "Play all" playlist lists every collab, not just the ones on screen.
+        for pl in set(re.findall(r'"playlistId":"([\w-]{10,})"', chunk)):
+            token = ""
+            for _ in range(10):
+                try:
+                    d = api(f"playlistItems?part=snippet&maxResults=50&playlistId={pl}" + (f"&pageToken={token}" if token else ""))
+                except Exception as e:
+                    print(f"Collabs: playlist {pl} not readable ({e})")
+                    break
+                for it in d.get("items", []):
+                    found.add(it["snippet"]["resourceId"]["videoId"])
+                token = d.get("nextPageToken", "")
+                if not token: break
+        print(f"Collabs: found {len(found)} on the channel page")
+    except Exception as e:
+        print(f"Collabs: could not read the channel page ({e}); using saved list")
+    return found
+
+try:
+    with open(COLLABS_FILE) as f:
+        known_collabs = set(json.load(f).get("ids", []))
+except Exception:
+    known_collabs = set()
+all_collabs = known_collabs | COLLAB_SEED | discover_collabs()
+with open(COLLABS_FILE, "w") as f:
+    json.dump({"ids": sorted(all_collabs)}, f, indent=2)
+
+own_ids = {v["id"] for v in videos}
+collab_candidates = [c for c in sorted(all_collabs) if c not in own_ids]
+added_collabs = []
+for i in range(0, len(collab_candidates), 50):
+    chunk = collab_candidates[i:i+50]
+    data = api(f"videos?part=snippet,statistics,contentDetails,status&id={','.join(chunk)}")
+    for item in data.get("items", []):
+        vid_id = item["id"]
+        sn = item["snippet"]
+        if sn.get("channelId") == channel_id:
+            continue  # one of ours; already handled above
+        if item.get("status", {}).get("privacyStatus") != "public":
+            continue
+        if iso_seconds(item.get("contentDetails", {}).get("duration")) < MIN_COLLAB_SECONDS and vid_id not in COLLAB_TITLES:
+            continue  # song clip, not a show
+        title, show_date = COLLAB_TITLES.get(vid_id, (sn["title"], None))
+        title = normalize_cam_terms(title)
+        published = sn["publishedAt"]
+        pub_dt = datetime.fromisoformat(published.replace("Z", "+00:00"))
+        if not show_date:
+            show_date = apply_title_overrides(title) or parse_show_date(sn.get("description", ""), pub_dt) or parse_show_date(title, pub_dt) or published
+        views = int(item["statistics"].get("viewCount", 0))
+        videos.append({"id": vid_id, "title": title, "views": views, "published": published,
+                       "show_date": show_date, "type": "360" if is_360(title) else "4k",
+                       "collab": sn.get("channelTitle", "")})
+        added_collabs.append(vid_id)
+        if vid_id not in COLLAB_TITLES:
+            print(f"Collabs: new collab {vid_id} '{sn['title']}' from {sn.get('channelTitle')}. "
+                  f"Add it to COLLAB_TITLES with our title format.")
+
+hide = {COLLAB_REPLACES[c] for c in added_collabs if c in COLLAB_REPLACES}
+if hide:
+    videos = [v for v in videos if v["id"] not in hide]
+print(f"Collabs: added {len(added_collabs)}, hid {len(hide)} of our own duplicate(s)")
+
 videos.sort(key=lambda v: v["show_date"], reverse=True)
 
 with open("videos.json","w") as f:

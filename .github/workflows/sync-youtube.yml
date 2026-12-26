@@ -32,7 +32,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add videos.json
+          git add videos.json collabs.json
           # Only commit if videos.json actually changed
           if git diff --cached --quiet; then
             echo "No changes to videos.json — skipping commit."
