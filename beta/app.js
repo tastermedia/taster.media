@@ -144,7 +144,7 @@
     if (next) next.addEventListener('click', function () {
       heroPos = (heroPos + 1) % heroOrder.length;
       showHero(heroOrder[heroPos], heroVideo, false);
-      var n = document.getElementById('heroNext'); if (n) n.focus();
+      var n = document.getElementById('heroNext'); if (n) n.focus({ preventScroll: true });
     });
   }
 

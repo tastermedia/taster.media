@@ -57,7 +57,7 @@ main{outline:none}
 @media (max-width:820px){.page{padding-top:132px}}
 
 /* ---------- hero ---------- */
-.hero{position:relative;min-height:min(88vh,900px);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+.hero{position:relative;min-height:min(88vh,900px);display:flex;align-items:flex-end;overflow:hidden;overflow:clip;isolation:isolate}
 .hero-media{position:absolute;inset:0;z-index:-3;background:#000}
 .hero-media img,.hero-media iframe{position:absolute;top:50%;left:50%;width:max(100%, calc(100vh * 16 / 9 * 1.1));height:max(100%, calc(100vw * 9 / 16 * 1.1));transform:translate(-50%,-50%);border:0;object-fit:cover}
 .hero-media img{animation:drift 40s ease-in-out infinite alternate}
