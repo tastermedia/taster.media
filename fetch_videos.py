@@ -126,7 +126,7 @@ TITLE_TEXT_OVERRIDES = {
     'hfY3F6Fh8YU': "free space (live) @ Griffin's - Audience Mic Audio",
     'z7YT7XCMVaI': "Leftover Salmon (live) from Arch Deluxe 2026 - Full Set - 4k Multi-cam - Soundboard Audio",
     'WuUsgJqPnu4': "brown whörnet (live) somewhere in Austin - Audience Mic Audio",
-    'eccWVQe5yAE': "Front Porch (live) from KC Backer Party - Set 2 in Fabulous 360!",
+    'eccWVQe5yAE': "Front Porch (live) from KC Backer Party - Set 2 in Fabulous 360! - AUD",
     'bCcbZOiq32w': "Front Porch (live) from KC Backer Party - Full Show - 4k Multi-cam - Soundboard Audio",
     'FWXeGa4ZEEo': "Chris Christie (live) from the Royal Frenchmen - Audience Mic Audio",
 }
@@ -182,6 +182,9 @@ def is_360(title):
 def normalize_cam_terms(title):
     title = re.sub(r'\b[Mm]ulti[\s_-]*[Cc]am\b', 'Multicam', title)
     title = re.sub(r'\b[Ss]ingle[\s_-]*[Cc]am\b', 'Single Cam', title)
+    # Audio tags use the short forms everywhere: SBD (soundboard) and AUD (audience/camera mics)
+    title = re.sub(r'\bSoundboard Audio\b', 'SBD', title, flags=re.I)
+    title = re.sub(r'\b(Audience Mic Audio|Cam Mic)\b', 'AUD', title, flags=re.I)
     return title
 
 videos = []
