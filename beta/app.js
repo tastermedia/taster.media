@@ -20,7 +20,24 @@
     'leftover-salmon': 'The Boulder band that invented Polyethnic Cajun Slamgrass in 1989 and helped start the whole jamgrass scene.',
     'shadowgrass': 'Five pickers who started jamming together at the Grayson County Fiddlers Convention in Elk Creek, Virginia, back in 2014. Fast picking, big harmonies and songs that reach well past the jam crowd.',
     'improvement-movement': 'An Atlanta prog-rock quartet that bills itself as a social betterment campaign and a non-denominational cult. Angular, jumpy and eccentric, held together by four-part harmony.',
-    'the-spooklights': 'Banjos and beats. Ozark string-band tradition run through homemade electronics.'
+    'the-spooklights': 'Banjos and beats. Ozark string-band tradition run through homemade electronics.',
+    'moonshroom': 'Kansas City Americana started by songwriters Lily B Moonflower and Jake Keegan. Bluegrass roots with cosmic grooves and rock and roll energy on top.',
+    'kansas-city-bear-fighters': 'Kansas City crooners since the winter of 2007. Speakeasy ragtime on tenor banjo and doghouse bass, usually in costume, sometimes with a bear on stage.',
+    'crying-uncle-bluegrass-band': 'Brothers Miles and Teo Quale out of Alameda, California, mixing bluegrass, Dawg music, jazz and their own tunes. IBMA Momentum Band of the Year in 2023.',
+    'kingongolo-kiniata': "Kinshasa street rumba with an Afro-punk edge. They build their own percussion out of scrap pulled from the city's streets.",
+    'old-sound': 'Three lifelong friends from Kansas City playing traditional and original folk. Campfire cozy one minute, way out exploring the next.',
+    'rapidgrass': 'A Golden, Colorado band since 2012, playing fast and pulling from gypsy jazz, bluegrass, swing and classical. RockyGrass band contest winners in 2015.',
+    'pert-near-sandstone': 'A Twin Cities string band named for the sandstone bluffs along the Mississippi. Old-time music played hard, with some city grit in it.',
+    'the-hillbenders': 'A Springfield, Missouri quintet that won the Telluride band contest in 2009, then turned The Who\'s Tommy into a bluegrass opera.',
+    'michael-cleveland': 'An Indiana fiddler who has won IBMA Fiddle Player of the Year again and again. Classic bluegrass on a five-string fiddle, with his band Flamekeeper.',
+    'the-matchsellers-and-friends': 'Kansas City bluegrass started by Andrew Morris and Julie Bates, who met teaching English in Germany. Their records run as far out as a bluegrass space opera.',
+    'mike-dillon-and-punkadelick': 'Percussionist Mike Dillon\'s punk-jazz vibraphone trio, with Brian Haas on keys and Nikki Glaspie on drums.',
+    'tall-tall-trees': 'Mike Savino\'s psychedelic electric banjo project out of Asheville, North Carolina. Loops, bows and mallets on a banjo.',
+    'magoo': 'Denver progressive bluegrass that calls itself bluegrass with lasers. Runners-up at the Telluride band contest, big on three-part harmony and long jams.',
+    'clusterpluck': 'A Southern Illinois string band from the St. Louis Metro East, throwing bluegrass, folk, rock and country into one big stew.',
+    'falling-fences': 'A St. Louis band of old friends with a long Sunday residency at McGurk\'s and an annual run of St. Patrick\'s Day shows.',
+    'silas-herman-and-the-tone-unit': 'Silas Herman\'s band out of Nederland, Colorado, mixing new acoustic, folk, bluegrass and a little psychedelia.',
+    'whiskey-for-the-lady': 'A six-piece from Platte County in the Kansas City area, playing what they call foot-stomping metal-grass. Fast, groovy and not too serious.'
   };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
