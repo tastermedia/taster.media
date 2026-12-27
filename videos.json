@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T01:00:55.173228+00:00",
+  "updated": "2026-12-27T01:02:34.648197+00:00",
   "channel": "UC4jtpyiA5WIQsObGh5E2oCg",
   "total": 109,
   "videos": [
@@ -31,7 +31,7 @@
     {
       "id": "e0eUi_m-p-Q",
       "title": "East Nash Grass (live) from Knuckleheads 2026 - Full Show - 4k Multicam - SBD",
-      "views": 6697,
+      "views": 6699,
       "published": "2026-08-12T20:11:45Z",
       "show_date": "2026-08-07T00:00:00+00:00",
       "type": "4k"
@@ -47,7 +47,7 @@
     {
       "id": "aHBdxN_CvzE",
       "title": "Henhouse Prowlers (live) from Rotterdam Bluegrass Festival 2026 - Full Show - 4k Multicam - AUD",
-      "views": 308,
+      "views": 307,
       "published": "2026-08-13T14:09:30Z",
       "show_date": "2026-07-05T00:00:00+00:00",
       "type": "4k"
@@ -77,15 +77,6 @@
       "type": "4k"
     },
     {
-      "id": "bOwWMZaIYQ0",
-      "title": "Mountain Grass Unit (live) from Arch Deluxe 2026 - Night 2 - Full Show - Single Cam - SBD",
-      "views": 3756,
-      "published": "2026-06-23T18:58:11Z",
-      "show_date": "2026-06-23T18:58:11Z",
-      "type": "4k",
-      "livestream": true
-    },
-    {
       "id": "CF1IaiufCgs",
       "title": "Jesco (live) from Clouso 2026 in Fabulous 360! - AUD",
       "views": 36,
@@ -110,6 +101,14 @@
       "type": "4k"
     },
     {
+      "id": "bOwWMZaIYQ0",
+      "title": "Mountain Grass Unit (live) from Arch Deluxe 2026 - Night 2 - Full Show - Single Cam - SBD",
+      "views": 3756,
+      "published": "2026-06-23T18:58:11Z",
+      "show_date": "2026-05-02T00:00:00+00:00",
+      "type": "4k"
+    },
+    {
       "id": "VxYDvN5VBnw",
       "title": "Falling Fences (live) from Arch Deluxe 2026 - Full Show - 4k Multicam - SBD",
       "views": 54,
@@ -120,7 +119,7 @@
     {
       "id": "yCIG7zZNjoo",
       "title": "Leftover Salmon (live) from Arch Deluxe 2026 - Full Show - 4k Multicam - SBD",
-      "views": 3558,
+      "views": 3557,
       "published": "2026-05-22T00:00:05Z",
       "show_date": "2026-05-02T00:00:00+00:00",
       "type": "4k",
@@ -129,7 +128,7 @@
     {
       "id": "k4TQR38P3xs",
       "title": "Mountain Grass Unit (live) from Arch Deluxe 2026 - Night 1 - Full Show - 4k Multicam - SBD",
-      "views": 4918,
+      "views": 4917,
       "published": "2026-08-06T00:31:57Z",
       "show_date": "2026-05-01T00:00:00+00:00",
       "type": "4k"
@@ -263,15 +262,6 @@
       "type": "4k"
     },
     {
-      "id": "vtv_MGe5LDc",
-      "title": "Front Porch (live) from Gold Hill Inn 2025 in Fabulous 360! - SBD",
-      "views": 153,
-      "published": "2025-10-17T18:50:33Z",
-      "show_date": "2025-10-17T18:50:33Z",
-      "type": "4k",
-      "livestream": true
-    },
-    {
       "id": "sbS3kh2ipkQ",
       "title": "John Henry And Friends (live) from Hillberry 2025 - 4k Single Cam - AUD",
       "views": 59,
@@ -374,6 +364,14 @@
       "published": "2025-09-05T05:14:01Z",
       "show_date": "2025-08-29T00:00:00+00:00",
       "type": "4k"
+    },
+    {
+      "id": "vtv_MGe5LDc",
+      "title": "Front Porch (live) from Gold Hill Inn 2025 in Fabulous 360! - SBD",
+      "views": 153,
+      "published": "2025-10-17T18:50:33Z",
+      "show_date": "2025-08-28T00:00:00+00:00",
+      "type": "360"
     },
     {
       "id": "osY-P8Vc9Bc",
