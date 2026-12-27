@@ -140,7 +140,18 @@
     if (heroVideo) {
       media.insertAdjacentHTML('beforeend', heroIframe(f));
       var vid = media.lastElementChild;
-      vid.addEventListener('load', function () { setTimeout(function () { vid.classList.add('live'); }, 4500); });
+      // Only fade the video in once it is really playing. If a phone blocks autoplay,
+      // the still picture (with its slow zoom) simply stays.
+      var onPlay = function (e) {
+        if (!vid.isConnected) { window.removeEventListener('message', onPlay); return; }
+        if (e.source !== vid.contentWindow) return;
+        var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+        if (d && d.info && d.info.playerState === 1) {
+          window.removeEventListener('message', onPlay);
+          setTimeout(function () { vid.classList.add('live'); }, 900); // let YouTube's title bar fade first
+        }
+      };
+      window.addEventListener('message', onPlay);
     }
     setTimeout(function () { old.forEach(function (n) { n.remove(); }); }, first ? 0 : 700);
     copy.classList.remove('swap'); void copy.offsetWidth; if (!first) copy.classList.add('swap');
@@ -154,7 +165,8 @@
   }
 
   function home() {
-    var heroVideo = !reduceMotion && window.matchMedia('(min-width: 900px)').matches && !(navigator.connection && navigator.connection.saveData);
+    // Background video on every screen size, phones included. Skipped for reduced motion or data saver.
+    var heroVideo = !reduceMotion && !(navigator.connection && navigator.connection.saveData);
     var fp = ARTISTS['front-porch'];
     var winfield = VENUES['winfield'];
     if (!heroOrder) { heroOrder = heroPool(); heroPos = 0; }
