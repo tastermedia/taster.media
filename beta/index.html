@@ -6,16 +6,22 @@
   <title>Taster Media - Live music, served whole.</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#1a0626" />
+  <meta name="description" content="Full live shows from bluegrass, Americana and jam bands, filmed on multiple 4k cameras with soundboard audio. Free to watch, start to finish." />
+  <meta property="og:title" content="Taster Media - Live music, served whole." />
+  <meta property="og:description" content="Full live shows filmed on multiple 4k cameras with soundboard audio. Free to watch, start to finish." />
+  <meta property="og:image" content="https://taster.media/images/logo.png" />
+  <meta property="og:type" content="website" />
+  <link rel="apple-touch-icon" href="../icon-192x192.png" />
   <link rel="icon" href="../images/logo.webp" type="image/webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet" />
   <link rel="preconnect" href="https://i.ytimg.com" />
-  <link rel="stylesheet" href="app.css?v=19" />
+  <link rel="stylesheet" href="app.css?v=20" />
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 31;
+      var BUILD = 32;
       try {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -45,7 +51,7 @@
     </a>
     <nav class="nav" aria-label="Main">
       <a href="#/shows" data-nav="shows">Shows</a>
-      <a href="#/artists" data-nav="artists">Artists</a>
+      <a href="#/artists" data-nav="artists">Bands</a>
       <a href="#/venues" data-nav="venues">Venues</a>
       <a href="#/book" data-nav="book" class="nav-book">Book Taster Media</a>
     </nav>
@@ -78,11 +84,11 @@
         <a href="mailto:taster@taster.media">taster@taster.media</a>
         <a href="#/book">Book Taster Media</a>
       </p>
-      <p class="foot-note">Preview build 31. Not linked from the live site.</p>
+      <p class="foot-note">Preview build 32. Not linked from the live site.</p>
     </div>
   </footer>
 
   <script src="pano.js?v=6"></script>
-  <script src="app.js?v=37"></script>
+  <script src="app.js?v=38"></script>
 </body>
 </html>

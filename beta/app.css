@@ -416,3 +416,30 @@ main:focus,main:focus-visible{outline:none}
 .book{max-width:none}
 .feature{grid-template-columns:minmax(0,520px) minmax(0,1fr);max-width:1040px}
 @media (max-width:760px){.feature{grid-template-columns:1fr}}
+
+/* ---------- polish pass 2 ---------- */
+html{scrollbar-gutter:stable}
+.nudge.gone{opacity:0!important;pointer-events:none}
+@media (hover:none){.tile:hover .thumb,.feature:hover .thumb{box-shadow:none}.tile:hover .thumb img,.feature:hover .thumb img{transform:none}}
+
+/* shows page: say which chip row is which */
+.chip-label{align-self:center;min-width:64px;color:var(--mute);font-size:.8rem;font-weight:700;letter-spacing:.02em}
+@media (max-width:760px){.chip-label{min-width:0;margin-right:2px}}
+
+/* band and venue pages grouped by year */
+.year{margin:0 0 38px}
+.year-head{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--plum);font-family:var(--display);font-weight:400;font-size:1.9rem;line-height:1}
+.year-head span{font-family:var(--body);font-size:.85rem;font-weight:700;color:var(--mute)}
+
+/* the other camera's cut of the same night */
+.twin{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;padding:9px 14px;border-radius:10px;background:rgba(25,227,210,.1);border:1px solid rgba(25,227,210,.45);color:var(--ring);font-weight:700;font-size:.92rem;text-decoration:none}
+.twin:hover{background:rgba(25,227,210,.18)}
+
+/* name wall: names never break mid-name, even rhythm, numbers clear of the italics */
+.wall{row-gap:10px;align-items:baseline}
+.wall a{white-space:nowrap;line-height:1;padding:4px 0}
+.wall a sup{margin-left:.18em}
+@media (max-width:760px){.wall{row-gap:6px}.wall a{white-space:normal;padding:6px 0}}
+
+/* footer links wrap as a set on phones */
+@media (max-width:760px){.foot-links a,.foot p a{display:inline-block;margin:0 14px 8px 0}}

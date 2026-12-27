@@ -216,7 +216,14 @@ for i in range(0, len(video_ids), 50):
             continue
         if is_stream:
             # Livestreams: date is when the stream started
-            show_date = item["liveStreamingDetails"].get("actualStartTime") or published
+            # Stream start is UTC; an evening show in Colorado lands on the next UTC day, so date it locally
+            start = item["liveStreamingDetails"].get("actualStartTime") or published
+            try:
+                from zoneinfo import ZoneInfo
+                local = datetime.fromisoformat(start.replace("Z", "+00:00")).astimezone(ZoneInfo("America/Denver"))
+                show_date = local.strftime("%Y-%m-%dT00:00:00+00:00")
+            except Exception:
+                show_date = start
             videos.append({"id":vid_id,"title":title,"views":views,"published":published,"show_date":show_date,"type":"4k","livestream":True})
             continue
         show_date = apply_title_overrides(title) or parse_show_date(desc, pub_dt) or parse_show_date(title, pub_dt) or published

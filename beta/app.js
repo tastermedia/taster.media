@@ -111,16 +111,16 @@
   var sum = function (list) { return list.reduce(function (t, s) { return t + s.views; }, 0); };
 
   // ---------- pieces ----------
-  function tile(s) {
+  function tile(s, byVenue) {
     var badges = '';
     if (s.live) badges += '<span class="badge blive">Livestream</span>';
     if (s.cam === '360') badges += '<span class="badge b360">360°</span>';
-    var line = [s.venue, s.shownDate ? fmtDate(s.shownDate) : ''].filter(Boolean).join(', ');
+    var line = [byVenue ? '' : s.venue, s.shownDate ? fmtDate(s.shownDate) : ''].filter(Boolean).join(', ');
     var collab = s.collab && s.artists.indexOf(s.collab) === -1 ? 'with ' + s.collab : '';
     var meta = [s.cam === '360' ? '360°' : s.cam, s.audio === 'SBD' ? 'SBD' : s.audio ? 'AUD' : '', collab].filter(Boolean).join(', ');
     return '<a class="tile" href="#/show/' + s.id + '">' +
       '<div class="thumb"><img loading="lazy" src="' + thumb(s.id) + '" alt="" onload="__coverFix(this)" onerror="this.dataset.failed=1;__coverFix(this)" />' + (badges ? '<div class="badges">' + badges + '</div>' : '') + '</div>' +
-      '<h3>' + esc(s.artistLabel) + '</h3>' +
+      '<h3>' + esc(byVenue ? (s.venue || s.artistLabel) : s.artistLabel) + '</h3>' +
       '<p class="meta">' + esc(meta) + '</p>' +
       '<p>' + esc(line) + (s.extra ? '<br>' + esc(s.extra) : '') + '</p>' +
       '</a>';
@@ -150,15 +150,30 @@
   function wireRows() {
     main.querySelectorAll('.track-wrap').forEach(function (w) {
       var t = w.querySelector('.track');
+      var l = w.querySelector('.nudge.l'), r = w.querySelector('.nudge.r');
+      var edge = function () {
+        if (l) l.classList.toggle('gone', t.scrollLeft < 8);
+        if (r) r.classList.toggle('gone', t.scrollLeft + t.clientWidth > t.scrollWidth - 8);
+      };
+      t.addEventListener('scroll', edge, { passive: true }); edge();
       w.querySelectorAll('.nudge').forEach(function (b) {
         b.addEventListener('click', function () { t.scrollBy({ left: (b.classList.contains('l') ? -1 : 1) * t.clientWidth * 0.85, behavior: 'smooth' }); });
       });
     });
   }
 
-  function grid(list) {
+  function grid(list, byVenue, byYear) {
+    if (!list.length) return '<p class="empty">No shows match that. Try a band name, a venue or a year.</p>';
     if (list.length === 1) return '<div class="feature-solo">' + feature(list[0]) + '</div>';
-    return list.length ? '<div class="grid">' + list.map(tile).join('') + '</div>' : '<p class="empty">No shows match that. Try a band name, a venue or a year.</p>';
+    var t = function (x) { return tile(x, byVenue); };
+    if (!byYear || list.length < 8) return '<div class="grid">' + list.map(t).join('') + '</div>';
+    var groups = [], cur = null;
+    list.forEach(function (x) {
+      var y = x.shownDate ? String(x.year) : 'Undated';
+      if (!cur || cur.y !== y) { cur = { y: y, items: [] }; groups.push(cur); }
+      cur.items.push(x);
+    });
+    return groups.map(function (g) { return '<section class="year"><h2 class="year-head">' + g.y + '<span>' + g.items.length + '</span></h2><div class="grid">' + g.items.map(t).join('') + '</div></section>'; }).join('');
   }
 
   // ---------- pages ----------
@@ -220,6 +235,27 @@
     });
   }
 
+  function homeRows(fp, winfield) {
+    var used = {};
+    function fresh(list, n, min) {
+      var keep = list.filter(function (x) { return !used[x.id]; });
+      if (keep.length < (min || 6)) keep = list; // too few new ones: allow repeats rather than a stub row
+      keep = keep.slice(0, n);
+      keep.forEach(function (x) { used[x.id] = 1; });
+      return keep;
+    }
+    var out = '';
+    out += row('Most watched', '', fresh(SHOWS.slice().sort(byViews), 12), '#/shows?s=views', true);
+    out += row('Just added', '', fresh(SHOWS.slice().sort(byNewest), 14), '#/shows?s=new');
+    if (SHOWS.some(function (s) { return s.live; })) out += row('Livestreams', '', fresh(SHOWS.filter(function (s) { return s.live; }).sort(byShowDate), 10, 1), '#/shows?f=live');
+    out += row('Full multicam shows', '', fresh(SHOWS.filter(function (s) { return s.cam === 'Multicam' && s.full; }).sort(byViews), 20), '#/shows?f=multicam');
+    if (fp) out += row('Front Porch', '', fresh(fp.shows.slice().sort(byShowDate), 20), '#/artist/front-porch');
+    out += row('Look around in 360', '', fresh(SHOWS.filter(function (s) { return s.cam === '360'; }).sort(byViews), 20), '#/shows?f=360');
+    if (winfield) out += row('Winfield, every stage', '', fresh(winfield.shows.slice().sort(byViews), 20), '#/venue/winfield');
+    out += row('Single Cam', '', fresh(SHOWS.filter(function (s) { return s.cam === 'Single Cam'; }).sort(byViews), 20), '#/shows?f=single');
+    return out;
+  }
+
   function home() {
     // Background video on every screen size, phones included. Skipped for reduced motion or data saver.
     var heroVideo = !reduceMotion && !(navigator.connection && navigator.connection.saveData);
@@ -233,15 +269,7 @@
         '<div class="oil" aria-hidden="true"><i></i><i></i><i></i></div>' +
         '<div class="hero-copy" id="heroCopy" aria-live="polite"></div>' +
       '</section>' +
-      '<div class="rows">' +
-        row('Most watched', '', SHOWS.slice().sort(byViews).slice(0, 16), '#/shows?s=views', true) +
-        row('Just added', '', SHOWS.slice().sort(byNewest).slice(0, 16), '#/shows?s=new') +
-        row('Full multicam shows', 'Every song, several angles', SHOWS.filter(function (s) { return s.cam === 'Multicam' && s.full; }).sort(byViews).slice(0, 20), '#/shows?f=multicam') +
-        (fp ? row('Front Porch', fp.shows.length + ' shows and counting', fp.shows.slice().sort(byShowDate).slice(0, 20), '#/artist/front-porch') : '') +
-        row('Look around in 360', 'Drag the video to look anywhere on stage', SHOWS.filter(function (s) { return s.cam === '360'; }).sort(byViews), '#/shows?f=360') +
-        (winfield ? row('Winfield, every stage', 'Walnut Valley Festival in Kansas', winfield.shows.slice().sort(byViews).slice(0, 20), '#/venue/winfield') : '') +
-        (SHOWS.some(function (s) { return s.live; }) ? row('Livestreams', 'Switched live and streamed as it happened', SHOWS.filter(function (s) { return s.live; }).sort(byShowDate), '#/shows?f=live') : '') +
-        row('Single Cam', 'One camera, the whole set', SHOWS.filter(function (s) { return s.cam === 'Single Cam'; }).sort(byViews).slice(0, 20), '#/shows?f=single') +
+      '<div class="rows">' + homeRows(fp, winfield) +
       '</div>';
 
     showHero(heroOrder[heroPos], heroVideo, true);
@@ -265,10 +293,10 @@
     function link(nf_, ns) { var p = new URLSearchParams(); if (nf_ !== 'all') p.set('f', nf_); if (ns !== 'views') p.set('s', ns); if (q) p.set('q', q); var str = p.toString(); return '#/shows' + (str ? '?' + str : ''); }
     function chip(label, on, href) { return '<a class="chip' + (on ? ' on' : '') + '" href="' + href + '"' + (on ? ' aria-current="true"' : '') + '>' + label + '</a>'; }
     main.innerHTML = '<div class="page">' +
-      '<div class="page-head"><h1>' + (q ? 'Shows matching “' + esc(q) + '”' : 'Every show') + '</h1>' +
+      '<div class="page-head"><h1>' + (q ? 'Shows matching “' + esc(q) + '”' : ({ multicam: 'Multicam shows', single: 'Single Cam shows', '360': 'Shows in 360°', live: 'Livestreams' }[f] || 'Every show')) + '</h1>' +
       '<p><b>' + list.length + '</b> ' + (list.length === 1 ? 'show' : 'shows') + (q ? ' found.' : ', free to watch, start to finish.') + '</p></div>' +
-      '<div class="filters" role="group" aria-label="Camera">' + chip('All', f === 'all', link('all', s)) + chip('Multicam', f === 'multicam', link('multicam', s)) + chip('Single Cam', f === 'single', link('single', s)) + chip('360', f === '360', link('360', s)) + (SHOWS.some(function (x) { return x.live; }) ? chip('Livestreams', f === 'live', link('live', s)) : '') + '</div>' +
-      '<div class="filters" role="group" aria-label="Sort">' + chip('Most watched', s === 'views', link(f, 'views')) + chip('Newest uploads', s === 'new', link(f, 'new')) + chip('Show date', s === 'date', link(f, 'date')) + '</div>' +
+      '<div class="filters" role="group" aria-label="Format"><span class="chip-label">Format</span>' + chip('All', f === 'all', link('all', s)) + chip('Multicam', f === 'multicam', link('multicam', s)) + chip('Single Cam', f === 'single', link('single', s)) + chip('360', f === '360', link('360', s)) + (SHOWS.some(function (x) { return x.live; }) ? chip('Livestreams', f === 'live', link('live', s)) : '') + '</div>' +
+      '<div class="filters" role="group" aria-label="Sort"><span class="chip-label">Sort</span>' + chip('Most watched', s === 'views', link(f, 'views')) + chip('Newest uploads', s === 'new', link(f, 'new')) + chip('Show date', s === 'date', link(f, 'date')) + '</div>' +
       grid(list) + '</div>';
   }
 
@@ -312,7 +340,8 @@
       sub += (kind === 'artist' ? ' Played at ' : ' Bands: ') + links + (otherNames.length > 8 ? ' and ' + (otherNames.length - 8) + ' more' : '') + '.';
     }
     var blurb = kind === 'artist' ? BLURBS[key] : '';
-    main.innerHTML = '<div class="page"><div class="page-head"><h1>' + esc(it.name) + '</h1>' + (blurb ? '<p class="page-blurb">' + esc(blurb) + '</p>' : '') + '<p>' + sub + '</p></div>' + grid(list) + '</div>';
+    document.title = it.name + ' - Taster Media';
+    main.innerHTML = '<div class="page"><div class="page-head"><h1>' + esc(it.name) + '</h1>' + (blurb ? '<p class="page-blurb">' + esc(blurb) + '</p>' : '') + '<p>' + sub + '</p></div>' + grid(list, kind === 'artist' && it.shows.every(function (x) { return x.artists.length === 1; }), true) + '</div>';
     main.querySelectorAll('.page-head a').forEach(function (a) { a.style.color = 'var(--ring)'; a.style.textDecoration = 'none'; });
   }
 
@@ -325,6 +354,8 @@
     s.artists.forEach(function (a) { var A = ARTISTS[slug(a)]; if (A) more = more.concat(A.shows); });
     more = more.filter(function (x, i, arr) { return x.id !== s.id && arr.indexOf(x) === i; }).sort(byShowDate);
     var V = VENUES[s.venueSlug];
+    // Same band, same room, same day, other camera: the 360 and multicam cuts of one night
+    var twin = s.shownDate ? SHOWS.filter(function (x) { return x.id !== s.id && x.artists[0] === s.artists[0] && x.venue === s.venue && x.shownDate && x.shownDate.toISOString().slice(0, 10) === s.shownDate.toISOString().slice(0, 10) && x.cam !== s.cam; })[0] : null;
     var atVenue = V ? V.shows.filter(function (x) { return x.id !== s.id && more.indexOf(x) === -1; }).sort(byViews) : [];
     var popular = SHOWS.filter(function (x) { return x.id !== s.id && more.indexOf(x) === -1 && atVenue.indexOf(x) === -1; }).sort(byViews).slice(0, 14);
 
@@ -340,6 +371,7 @@
           (audioLabel ? '<dt>Audio</dt><dd>' + audioLabel + '</dd>' : '') +
           (s.collab ? '<dt>Posted by</dt><dd>' + esc(s.collab) + ' on their channel, filmed by Taster Media</dd>' : '') +
         '</dl>' +
+        (twin ? '<a class="twin" href="#/show/' + twin.id + '">' + (twin.cam === '360' ? 'This night is also in 360°. Look around the stage' : 'Also filmed in ' + twin.cam + ' this night. Watch that cut') + '</a>' : '') +
         (BLURBS[slug(s.artists[0])] ? '<p class="show-blurb">' + esc(BLURBS[slug(s.artists[0])]) + '</p>' : '') +
         '<div class="show-actions"><a class="btn btn-ghost" href="https://www.youtube.com/watch?v=' + s.id + '" target="_blank" rel="noopener">Open on YouTube</a>' +
         '<button class="btn btn-ghost" id="copyBtn">Copy link</button></div>' +
