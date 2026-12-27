@@ -13,12 +13,13 @@
   // A line or two about each band, shown under the band name on featured shows.
   // Keyed by the band's page name (lowercase, dashes). Bands without a line show none.
   var BLURBS = {
-    'front-porch': 'High-energy bluegrass with an old-time mountain sound. In their own words, barn-burning bluegrass fusion that will have you jumping. All four of them write and sing.',
+    'front-porch': 'Old-time acid jazz punk rock barn-burning bluegrass fusion out of Eureka Springs, Arkansas. Clawhammer banjo, mandolin, guitar and fiddle, built to make you stomp.',
     'east-nash-grass': 'A band of Nashville ringers who came up playing Monday nights at a little East Nashville bar, then took home IBMA New Artist of the Year in 2024.',
     'mountain-grass-unit': 'Four young pickers out of Birmingham, Alabama, with razor-sharp picking, plenty of improvising and four-part harmony.',
     'henhouse-prowlers': "Chicago's bluegrass ambassadors. They have carried the music to more than 30 countries and pick up folk songs wherever they land.",
     'leftover-salmon': 'The Boulder band that invented Polyethnic Cajun Slamgrass in 1989 and helped start the whole jamgrass scene.',
-    'shadowgrass': 'Childhood friends from the Blue Ridge Mountains of Virginia and North Carolina, playing fast, fresh, forward-leaning bluegrass.',
+    'shadowgrass': 'Five pickers who started jamming together at the Grayson County Fiddlers Convention in Elk Creek, Virginia, back in 2014. Fast picking, big harmonies and songs that reach well past the jam crowd.',
+    'improvement-movement': 'An Atlanta prog-rock quartet that bills itself as a social betterment campaign and a non-denominational cult. Angular, jumpy and eccentric, held together by four-part harmony.',
     'the-spooklights': 'Banjos and beats. Ozark string-band tradition run through homemade electronics.'
   };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
