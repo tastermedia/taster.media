@@ -249,7 +249,7 @@
     var places = Object.keys(VENUES).map(function (k) { return VENUES[k]; }).sort(function (a, b) { return b.shows.length - a.shows.length; }).slice(0, 8);
     return '<section class="about" aria-labelledby="aboutHead">' +
       '<div class="about-copy"><h2 id="aboutHead">Who is behind the camera</h2>' +
-        '<p>Taster Media is a small crew with more than 20 years in television and live event production. We set up several cameras, take the feed straight off the board, cut the whole set together and post it free, so the show lives on after the lights come up.</p>' +
+        '<p>Taster Media is a small crew with more than 20 years in television and live event production. We set up several cameras, take the feed straight off the board, cut the whole set together and deliver a full show video that lives on after the lights come up.</p>' +
         '<div class="btns"><a class="btn btn-play" href="#/book">Book Taster Media</a><a class="btn btn-ghost" href="https://www.youtube.com/@taster_media?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a></div></div>' +
       '<div class="about-proof">' +
         '<ul class="proof-nums"><li><b>' + SHOWS.length + '</b>full shows</li><li><b>' + Object.keys(ARTISTS).length + '</b>bands</li><li><b>' + SHOWS.filter(function (x) { return x.audio === 'SBD'; }).length + '</b>with the board mix</li></ul>' +
@@ -272,7 +272,7 @@
         '<div class="intro-brand">' +
           '<p class="intro-kicker"><img src="/images/logo.webp" alt="" width="34" height="34" />Taster Media</p>' +
           '<h1 class="intro-title"><span class="mostly">(mostly)</span> 4k Multicam Soundboard Recordings</h1>' +
-          '<p class="intro-pitch">Full live sets, start to finish, free on YouTube.</p>' +
+          '<p class="intro-pitch">Full live sets, start to finish.</p>' +
           '<div class="btns"><a class="btn btn-play" href="#/shows">Browse ' + SHOWS.length + ' shows</a><a class="btn btn-ghost" href="#/book">Book Taster Media</a></div>' +
         '</div>' +
         '<div class="intro-feature" role="group" aria-label="Featured show"><div class="caption" id="heroCopy" aria-live="polite"></div></div>' +
@@ -301,7 +301,7 @@
     function chip(label, on, href) { return '<a class="chip' + (on ? ' on' : '') + '" href="' + href + '"' + (on ? ' aria-current="true"' : '') + '>' + label + '</a>'; }
     main.innerHTML = '<div class="page">' +
       '<div class="page-head"><h1>' + (q ? 'Shows matching “' + esc(q) + '”' : ({ multicam: 'Multicam shows', single: 'Single Cam shows', '360': 'Shows in 360°', live: 'Livestreams' }[f] || 'Every show')) + '</h1>' +
-      '<p><b>' + list.length + '</b> ' + (list.length === 1 ? 'show' : 'shows') + (q ? ' found.' : ', free to watch, start to finish.') + '</p></div>' +
+      '<p><b>' + list.length + '</b> ' + (list.length === 1 ? 'show' : 'shows') + (q ? ' found.' : ', start to finish.') + '</p></div>' +
       '<div class="filters" role="group" aria-label="Format"><span class="chip-label">Format</span>' + chip('All', f === 'all', link('all', s)) + chip('Multicam', f === 'multicam', link('multicam', s)) + chip('Single Cam', f === 'single', link('single', s)) + chip('360', f === '360', link('360', s)) + (SHOWS.some(function (x) { return x.live; }) ? chip('Livestreams', f === 'live', link('live', s)) : '') + '</div>' +
       '<div class="filters" role="group" aria-label="Sort"><span class="chip-label">Sort</span>' + chip('Most watched', s === 'views', link(f, 'views')) + chip('Newest uploads', s === 'new', link(f, 'new')) + chip('Show date', s === 'date', link(f, 'date')) + '</div>' +
       grid(list) + '</div>';
