@@ -338,7 +338,6 @@
   }
 
   function bookPage() {
-    var proof = SHOWS.filter(function (s) { return s.cam === 'Multicam'; }).sort(byViews).slice(0, 10);
     main.innerHTML = '<div class="page"><div class="book">' +
       '<div><h1>Get your whole set on camera</h1>' +
         '<p class="lede">We film full shows in 4k from several angles, take the audio straight off the board, and edit the entire set into one video, or stream it live. Fans who missed it get to see it, and you get something worth sharing.</p>' +
@@ -349,7 +348,6 @@
           '<li><b>Livestreams too</b><span>We can switch the cameras live and stream the show as it happens, with the board mix, then post the full stream afterward.</span></li>' +
           '<li><b>Posted where people watch</b><span>It goes up on the Taster Media YouTube channel and here, ready for you to share.</span></li>' +
         '</ul>' +
-        '<div class="proof"><h2>Shows we have filmed</h2><div class="track-wrap"><div class="track">' + proof.map(tile).join('') + '</div></div></div>' +
       '</div>' +
       '<form class="form" id="bookForm" novalidate><h2>Tell us about the show</h2><p>Send the basics and we will get back to you about dates.</p>' +
         '<div class="two"><div class="field"><label for="bName">Your name</label><input id="bName" required autocomplete="name" /></div>' +
