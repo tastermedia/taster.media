@@ -1,4 +1,4 @@
-// v27
+// v28
 // Start every embedded YouTube player with captions off. Viewers can still turn them on with the CC button.
 (function () {
   var done = new WeakSet();
@@ -183,7 +183,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // View count + date badge
       var metaEl=document.createElement("div"); metaEl.className="video-meta";
       var showDate=video.show_date||video.published||'';
-      if(showDate){var sd=new Date(showDate);metaEl.textContent=sd.toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});}
+      if(showDate&&!video.date_unknown){var sd=new Date(showDate);metaEl.textContent=sd.toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});}
       info.appendChild(ae); info.appendChild(ve); info.appendChild(metaEl); info.appendChild(te);
       card.appendChild(info); grid.appendChild(card);
     });

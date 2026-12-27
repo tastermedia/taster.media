@@ -347,6 +347,12 @@ print(f"Collabs: added {len(added_collabs)}, hid {len(hide)} of our own duplicat
 
 videos.sort(key=lambda v: v["show_date"], reverse=True)
 
+# Shows with no known date: keep show_date for sorting, but tell the sites not to display it
+DATE_UNKNOWN = {'WuUsgJqPnu4', 'ta83THTWpk0', 'nea9eAZVHdw', 'IUkZdhqDu7g'}
+for v in videos:
+    if v["id"] in DATE_UNKNOWN:
+        v["date_unknown"] = True
+
 with open("videos.json","w") as f:
     json.dump({"updated":datetime.now(timezone.utc).isoformat(),"channel":channel_id,"total":len(videos),"videos":videos},f,indent=2)
 

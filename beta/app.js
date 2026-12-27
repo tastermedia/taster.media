@@ -89,7 +89,7 @@
       id: v.id, title: t, views: v.views || 0, published: new Date(v.published), date: date,
       year: date ? date.getUTCFullYear() : null,
       artists: artists, artistLabel: artistRaw, venue: venue, venueSlug: slug(venue),
-      cam: cam, audio: audio, extra: extra, full: /full show/i.test(t), collab: v.collab || ''
+      cam: cam, audio: audio, extra: extra, full: /full show/i.test(t), collab: v.collab || '', shownDate: v.date_unknown ? null : date
     };
   }
 
@@ -116,7 +116,7 @@
     else badges += '<span class="badge">' + esc(s.cam) + '</span>';
     if (s.audio) badges += '<span class="badge ' + (s.audio === 'SBD' ? 'sbd' : 'aud') + '">' + (s.audio === 'SBD' ? 'SBD' : s.audio === 'MTX' ? 'MTX' : 'AUD') + '</span>';
     if (s.collab) badges += '<span class="badge">With ' + esc(s.collab) + '</span>';
-    var line = [s.venue, s.date ? fmtDate(s.date) : ''].filter(Boolean).join(', ');
+    var line = [s.venue, s.shownDate ? fmtDate(s.shownDate) : ''].filter(Boolean).join(', ');
     return '<a class="tile" href="#/show/' + s.id + '">' +
       '<div class="thumb"><img loading="lazy" src="' + thumb(s.id) + '" alt="" /><div class="badges">' + badges + '</div></div>' +
       '<h3>' + esc(s.artistLabel) + '</h3>' +
@@ -157,7 +157,7 @@
     return pool;
   }
   function heroCopy(f) {
-    var where = [f.venue, f.date ? fmtDate(f.date) : ''].filter(Boolean).join(', ');
+    var where = [f.venue, f.shownDate ? fmtDate(f.shownDate) : ''].filter(Boolean).join(', ');
     var what = f.cam === 'Multicam' ? 'Filmed on multiple 4k cameras' : 'Filmed in 4k';
     var count = heroOrder.length > 1 ? '<span class="hero-count">' + (heroPos + 1) + ' of ' + heroOrder.length + '</span>' : '';
     return '<p class="hero-tag"><span class="live-dot" aria-hidden="true"></span>Featured show' + count + '</p>' +
@@ -304,7 +304,7 @@
       '<div class="show-info"><h1>' + s.artists.map(function (a) { return '<a href="#/artist/' + slug(a) + '">' + esc(a) + '</a>'; }).join(' <span style="opacity:.6">w/</span> ') + '</h1>' +
         '<dl class="facts">' +
           (s.venue ? '<dt>Where</dt><dd><a href="#/venue/' + s.venueSlug + '">' + esc(s.venue) + '</a></dd>' : '') +
-          (s.date ? '<dt>When</dt><dd>' + fmtDate(s.date) + '</dd>' : '') +
+          (s.shownDate ? '<dt>When</dt><dd>' + fmtDate(s.shownDate) + '</dd>' : '') +
           (s.extra ? '<dt>What</dt><dd>' + esc(s.extra) + '</dd>' : '') +
           '<dt>Cameras</dt><dd>' + (s.cam === '360' ? '360 camera' : s.cam === 'Multicam' ? 'Multiple 4k cameras' : 'One camera') + '</dd>' +
           (audioLabel ? '<dt>Audio</dt><dd>' + audioLabel + '</dd>' : '') +
