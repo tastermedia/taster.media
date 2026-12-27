@@ -82,7 +82,7 @@
       '<h3>' + esc(s.artistLabel) + '</h3>' +
       '<p class="meta">' + esc([s.cam === '360' ? '' : s.cam, s.audio === 'SBD' ? 'SBD' : s.audio ? 'AUD' : '', s.collab ? 'with ' + s.collab : ''].filter(Boolean).join(', ')) + '</p>' +
       '<p>' + esc(line) + (s.extra && !/^full show$/i.test(s.extra) ? '<br>' + esc(s.extra) : '') + '</p>' +
-      '<p class="views">' + views(s.views) + '</p></a>';
+      '</a>';
   }
 
   function row(title, sub, list, moreHref, big) {
@@ -154,7 +154,7 @@
     }
     setTimeout(function () { old.forEach(function (n) { n.remove(); }); }, first ? 0 : 700);
     copy.classList.remove('swap'); void copy.offsetWidth; if (!first) copy.classList.add('swap');
-    copy.innerHTML = heroCopy(f) + '<p class="stats-line"><b>' + nf.format(SHOWS.length) + '</b> shows from <b>' + Object.keys(ARTISTS).length + '</b> bands, watched <b>' + nf.format(sum(SHOWS)) + '</b> times.</p>';
+    copy.innerHTML = heroCopy(f) + '<p class="stats-line"><b>' + nf.format(SHOWS.length) + '</b> shows from <b>' + Object.keys(ARTISTS).length + '</b> bands.</p>';
     var next = document.getElementById('heroNext');
     if (next) next.addEventListener('click', function () {
       heroPos = (heroPos + 1) % heroOrder.length;
@@ -235,7 +235,7 @@
     var other = {};
     list.forEach(function (s) { (kind === 'artist' ? [s.venue] : s.artists).forEach(function (o) { if (o) other[o] = 1; }); });
     var otherNames = Object.keys(other);
-    var sub = '<b>' + list.length + '</b> ' + (list.length === 1 ? 'show' : 'shows') + (span ? ' filmed ' + span : '') + ', watched <b>' + nf.format(sum(list)) + '</b> times.';
+    var sub = '<b>' + list.length + '</b> ' + (list.length === 1 ? 'show' : 'shows') + (span ? ' filmed ' + span : '') + '.';
     if (otherNames.length) {
       var links = otherNames.slice(0, 8).map(function (n) { return '<a href="#/' + (kind === 'artist' ? 'venue' : 'artist') + '/' + slug(n) + '">' + esc(n) + '</a>'; }).join(', ');
       sub += (kind === 'artist' ? ' Played at ' : ' Bands: ') + links + (otherNames.length > 8 ? ' and ' + (otherNames.length - 8) + ' more' : '') + '.';
@@ -265,7 +265,6 @@
           (s.extra ? '<dt>What</dt><dd>' + esc(s.extra) + '</dd>' : '') +
           '<dt>Cameras</dt><dd>' + (s.cam === '360' ? '360 camera' : s.cam === 'Multicam' ? 'Multiple 4k cameras' : 'One camera') + '</dd>' +
           (audioLabel ? '<dt>Audio</dt><dd>' + audioLabel + '</dd>' : '') +
-          '<dt>Views</dt><dd>' + nf.format(s.views) + '</dd>' +
           (s.collab ? '<dt>Posted by</dt><dd>' + esc(s.collab) + ' on their channel, filmed by Taster Media</dd>' : '') +
         '</dl>' +
         '<div class="show-actions"><a class="btn btn-ghost" href="https://www.youtube.com/watch?v=' + s.id + '" target="_blank" rel="noopener">Open on YouTube</a>' +
