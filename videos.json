@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T01:02:34.648197+00:00",
+  "updated": "2026-12-27T03:35:08.051066+00:00",
   "channel": "UC4jtpyiA5WIQsObGh5E2oCg",
   "total": 109,
   "videos": [
@@ -8,7 +8,7 @@
       "title": "Jingle Jam (live) from Roots Music Project 2026 - Livestream - Multicam - SBD",
       "views": 925,
       "published": "2026-12-19T07:32:57Z",
-      "show_date": "2026-12-19T00:45:23Z",
+      "show_date": "2026-12-18T00:00:00+00:00",
       "type": "4k",
       "livestream": true
     },
@@ -47,7 +47,7 @@
     {
       "id": "aHBdxN_CvzE",
       "title": "Henhouse Prowlers (live) from Rotterdam Bluegrass Festival 2026 - Full Show - 4k Multicam - AUD",
-      "views": 307,
+      "views": 308,
       "published": "2026-08-13T14:09:30Z",
       "show_date": "2026-07-05T00:00:00+00:00",
       "type": "4k"
@@ -55,7 +55,7 @@
     {
       "id": "JXIAqsCxSOo",
       "title": "Kin'Gongolo Kiniata (live) from Rotterdam Bluegrass Festival 2026 - Full Show - 4k Multicam - AUD",
-      "views": 168,
+      "views": 169,
       "published": "2026-08-17T15:41:58Z",
       "show_date": "2026-07-04T00:00:00+00:00",
       "type": "4k"
@@ -119,7 +119,7 @@
     {
       "id": "yCIG7zZNjoo",
       "title": "Leftover Salmon (live) from Arch Deluxe 2026 - Full Show - 4k Multicam - SBD",
-      "views": 3557,
+      "views": 3558,
       "published": "2026-05-22T00:00:05Z",
       "show_date": "2026-05-02T00:00:00+00:00",
       "type": "4k",
@@ -128,7 +128,7 @@
     {
       "id": "k4TQR38P3xs",
       "title": "Mountain Grass Unit (live) from Arch Deluxe 2026 - Night 1 - Full Show - 4k Multicam - SBD",
-      "views": 4917,
+      "views": 4918,
       "published": "2026-08-06T00:31:57Z",
       "show_date": "2026-05-01T00:00:00+00:00",
       "type": "4k"
@@ -184,7 +184,7 @@
     {
       "id": "3BvZP4Znq94",
       "title": "The HooDoo Soul Band (live) from Rumba Cafe 2026 - Full Show - 4k Multicam - SBD",
-      "views": 957,
+      "views": 958,
       "published": "2026-01-22T00:47:39Z",
       "show_date": "2026-01-18T00:00:00+00:00",
       "type": "4k"
@@ -280,7 +280,7 @@
     {
       "id": "Pc_lSdrv3H0",
       "title": "Mountain Grass Unit (live) from Hillberry 2025 - Full Show - 4k Multicam - SBD",
-      "views": 8305,
+      "views": 8306,
       "published": "2026-02-10T20:45:38Z",
       "show_date": "2025-10-10T00:00:00+00:00",
       "type": "4k"
@@ -296,7 +296,7 @@
     {
       "id": "12sPE1oDkH4",
       "title": "Front Porch (live) from Hillberry 2025 - Full Show - 4k Multicam - SBD",
-      "views": 6010,
+      "views": 6013,
       "published": "2025-11-04T16:49:04Z",
       "show_date": "2025-10-09T00:00:00+00:00",
       "type": "4k"
@@ -312,7 +312,7 @@
     {
       "id": "dEpxVoaqbP8",
       "title": "Pert Near Sandstone (live) from Knuckleheads 2025 - Full Show - 4k Multicam - AUD",
-      "views": 153,
+      "views": 154,
       "published": "2025-10-08T13:55:36Z",
       "show_date": "2025-10-04T00:00:00+00:00",
       "type": "4k"
@@ -464,7 +464,7 @@
     {
       "id": "P6anEkCEDDQ",
       "title": "East Nash Grass (live) from Lucia 2025 - Full Show - 4k Multicam - SBD",
-      "views": 13986,
+      "views": 13990,
       "published": "2025-07-29T21:36:04Z",
       "show_date": "2025-07-23T00:00:00+00:00",
       "type": "4k"
@@ -632,7 +632,7 @@
     {
       "id": "gCblBvhoF_M",
       "title": "Mike Dillon & Punkadelick (live) from The Brick 2024 - (almost) Full Show - 4k Multicam - AUD",
-      "views": 288,
+      "views": 290,
       "published": "2025-12-27T22:09:53Z",
       "show_date": "2024-11-27T00:00:00+00:00",
       "type": "4k"
@@ -648,7 +648,7 @@
     {
       "id": "asVojYYSmyA",
       "title": "Danny Spain Gang (live) from Hillberry 2024 - Full Show - 4k Multicam - AUD",
-      "views": 277,
+      "views": 278,
       "published": "2024-10-11T15:29:31Z",
       "show_date": "2024-10-04T00:00:00+00:00",
       "type": "4k"
