@@ -17,6 +17,16 @@
   function fmtDate(d) { return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : ''; }
   function views(n) { return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'K views' : n + ' views'; }
   function thumb(id, big) { return 'https://i.ytimg.com/vi/' + id + '/' + (big ? 'maxresdefault' : 'hqdefault') + '.jpg'; }
+  // Big covers: try the full-HD cover, then the standard one, then the always-there small one.
+  // YouTube answers a missing cover with a 120x90 grey "no picture" image instead of an error,
+  // so check the size that actually arrived.
+  window.__coverFix = function (img) {
+    var steps = ['maxresdefault', 'sddefault', 'hqdefault'];
+    var cur = steps.findIndex(function (k) { return img.src.indexOf('/' + k + '.jpg') > -1; });
+    if (cur > -1 && cur < steps.length - 1 && (img.naturalWidth <= 120 || img.dataset.failed)) {
+      img.src = img.src.replace('/' + steps[cur] + '.jpg', '/' + steps[cur + 1] + '.jpg');
+    }
+  };
   var ICON = {
     play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
     left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -131,8 +141,10 @@
   }
   function showHero(f, heroVideo, first) {
     var media = document.getElementById('heroMedia'), copy = document.getElementById('heroCopy');
-    var img = new Image(); img.alt = ''; img.src = thumb(f.id, true);
-    img.onerror = function () { img.onerror = null; img.src = thumb(f.id); };
+    var img = new Image(); img.alt = '';
+    img.onload = function () { window.__coverFix(img); };
+    img.onerror = function () { img.dataset.failed = '1'; window.__coverFix(img); };
+    img.src = thumb(f.id, true);
     var old = Array.prototype.slice.call(media.children);
     media.appendChild(img);
     if (!first) { img.style.opacity = 0; requestAnimationFrame(function () { img.style.transition = 'opacity .6s'; img.style.opacity = 1; }); }
@@ -257,7 +269,7 @@
     var popular = SHOWS.filter(function (x) { return x.id !== s.id && more.indexOf(x) === -1 && atVenue.indexOf(x) === -1; }).sort(byViews).slice(0, 14);
 
     main.innerHTML = '<div class="page"><div class="watch">' +
-      '<div class="player-col">' + '<div class="player" id="player"><button id="playBtn" aria-label="Play ' + esc(s.artistLabel) + '"><img src="' + thumb(s.id, true) + '" alt="" onerror="this.src=\'' + thumb(s.id) + '\'" /><span class="big-play">' + ICON.play + '</span></button></div>' + '</div>' +
+      '<div class="player-col">' + '<div class="player" id="player"><button id="playBtn" aria-label="Play ' + esc(s.artistLabel) + '"><img src="' + thumb(s.id, true) + '" alt="" onload="__coverFix(this)" onerror="this.dataset.failed=1;__coverFix(this)" /><span class="big-play">' + ICON.play + '</span></button></div>' + '</div>' +
       '<div class="show-info"><h1>' + s.artists.map(function (a) { return '<a href="#/artist/' + slug(a) + '">' + esc(a) + '</a>'; }).join(' <span style="opacity:.6">w/</span> ') + '</h1>' +
         '<dl class="facts">' +
           (s.venue ? '<dt>Where</dt><dd><a href="#/venue/' + s.venueSlug + '">' + esc(s.venue) + '</a></dd>' : '') +
