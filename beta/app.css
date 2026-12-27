@@ -503,3 +503,8 @@ html{scrollbar-gutter:stable}
 /* show page credit */
 .credit{margin:0 0 18px;color:var(--mute);font-size:.92rem;line-height:1.5}
 .credit b{color:var(--paper)}
+@media (max-width:760px){
+  .caption .btn-next svg{width:20px;height:20px}
+  .about .btns{flex-direction:column}
+  .about .btn{justify-content:center;white-space:nowrap}
+}
