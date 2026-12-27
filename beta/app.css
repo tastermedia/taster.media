@@ -247,7 +247,6 @@ html.pano-lock,html.pano-lock body{overflow:hidden}
 
 /* ---------- phones ---------- */
 .search-toggle,.tabbar{display:none}
-.tile .meta{display:none}
 @media (max-width:760px){
   html{font-size:16px}
   /* one slim top bar: logo, name, search icon */
@@ -348,3 +347,67 @@ html.pano-lock,html.pano-lock body{overflow:hidden}
 
 .hero-blurb{font-size:clamp(1.05rem,1.5vw,1.3rem);line-height:1.45;max-width:46ch;margin:-8px 0 24px;color:var(--paper);text-shadow:0 2px 12px rgba(0,0,0,.6)}
 @media (max-width:760px){.hero-blurb{font-size:1rem;margin:-6px 0 18px}}
+
+/* ---------- polish pass 1 ---------- */
+/* details line under every tile (was phone only): camera and audio, art left clean */
+.tile .meta{display:block;margin:3px 0 0;color:var(--amber);font-size:.8rem;font-weight:700;letter-spacing:.01em}
+.badge.b360{font-weight:800}
+
+/* hero: the still behind the title is a YouTube cover with its own lettering,
+   so it sits back (soft and dim) until the real video fades in over it */
+.hero-media img{filter:blur(10px) saturate(1.15) brightness(.72);scale:1.08}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:linear-gradient(90deg,rgba(26,6,38,.78) 0%,rgba(26,6,38,.45) 38%,rgba(26,6,38,0) 70%)}
+@media (max-width:760px){.hero::before{background:linear-gradient(0deg,rgba(26,6,38,.55),rgba(26,6,38,0) 70%)}}
+
+/* top bar: once scrolled, fully solid so tiles never show through the search pill */
+.bar.solid{background:rgba(22,5,33,.985);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+
+/* one-show rows become a single wide card */
+.feature-wrap{padding:6px var(--gutter) 16px}
+.feature{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:center;text-decoration:none;max-width:1100px}
+.feature .thumb{border-radius:12px}
+.feature .thumb img{transition:transform .35s ease}
+.feature:hover .thumb img,.feature:focus-visible .thumb img{transform:scale(1.04)}
+.feature:hover .thumb,.feature:focus-visible .thumb{box-shadow:0 0 0 2px var(--ink),0 12px 40px rgba(255,43,214,.3)}
+.feature-play{position:absolute;right:14px;bottom:14px;width:52px;height:52px;border-radius:50%;background:var(--ink);display:grid;place-items:center;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.feature-play svg{width:22px;height:22px;margin-left:3px}
+.feature-copy .meta{margin:0 0 6px;color:var(--amber);font-size:.85rem;font-weight:700}
+.feature-copy h3{font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,3.2vw,2.8rem);line-height:.98;margin:0 0 8px}
+.feature-copy p{margin:0;color:var(--mute)}
+.feature-copy .feature-blurb{color:var(--paper);margin-top:14px;max-width:46ch;line-height:1.45}
+@media (max-width:760px){
+  .feature-wrap{padding:4px 16px 8px}
+  .feature{grid-template-columns:1fr;gap:12px}
+  .feature-copy h3{font-size:1.7rem}
+}
+
+/* band line on show and band pages */
+.show-blurb{margin:0 0 22px;line-height:1.5;color:var(--paper);max-width:44ch}
+.page-blurb{font-size:clamp(1.1rem,1.6vw,1.35rem)!important;color:var(--paper)!important;line-height:1.45;margin:0 0 12px!important;max-width:52ch!important}
+
+/* name wall: a little color so it reads as a poster, not a list */
+.wall a.s5,.wall a.s4{color:var(--paper)}
+.wall a.s3{color:#ffd9f5}
+.wall a.s1,.wall a.s2{color:#e4d3f5}
+.wall-peek{position:fixed;z-index:40;width:260px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;pointer-events:none;opacity:0;transform:translate(-50%,-115%) scale(.96);transition:opacity .15s,transform .15s;box-shadow:0 0 0 2px var(--ink),0 18px 50px rgba(0,0,0,.55);background:var(--dusk)}
+.wall-peek.on{opacity:1;transform:translate(-50%,-115%) scale(1)}
+.wall-peek img{width:100%;height:100%;object-fit:cover}
+@media (hover:none),(max-width:760px){.wall-peek{display:none}}
+
+/* form controls match the dark page */
+.field select{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bda9d1' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;background-size:18px}
+.field input[type=date]{color-scheme:dark}
+.form{max-width:560px;justify-self:end;width:100%}
+@media (max-width:980px){.form{justify-self:stretch;max-width:none}}
+
+/* loading: hold the page open so the footer never jumps up */
+.loading{min-height:100vh}
+.sk-hero{height:min(88vh,900px);background:linear-gradient(0deg,var(--night),var(--dusk))}
+.sk-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:10px var(--gutter)}
+.sk-row i{aspect-ratio:16/9;border-radius:10px;background:var(--dusk);animation:skp 1.4s ease-in-out infinite alternate}
+@keyframes skp{from{opacity:.55}to{opacity:1}}
+@media (max-width:760px){.sk-hero{height:74svh}.sk-row{grid-template-columns:72vw 72vw;overflow:hidden}}
+@media (prefers-reduced-motion:reduce){.sk-row i{animation:none}}
+.wall-peek.below{transform:translate(-50%,28px) scale(.96)}.wall-peek.below.on{transform:translate(-50%,28px) scale(1)}

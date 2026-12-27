@@ -112,22 +112,33 @@
   // ---------- pieces ----------
   function tile(s) {
     var badges = '';
-    if (s.cam === '360') badges += '<span class="badge b360">360</span>';
-    else badges += '<span class="badge">' + esc(s.cam) + '</span>';
-    if (s.audio) badges += '<span class="badge ' + (s.audio === 'SBD' ? 'sbd' : 'aud') + '">' + (s.audio === 'SBD' ? 'SBD' : s.audio === 'MTX' ? 'MTX' : 'AUD') + '</span>';
-    if (s.live) badges = '<span class="badge blive">Livestream</span>' + badges;
-    if (s.collab) badges += '<span class="badge">With ' + esc(s.collab) + '</span>';
+    if (s.live) badges += '<span class="badge blive">Livestream</span>';
+    if (s.cam === '360') badges += '<span class="badge b360">360°</span>';
     var line = [s.venue, s.shownDate ? fmtDate(s.shownDate) : ''].filter(Boolean).join(', ');
+    var collab = s.collab && s.artists.indexOf(s.collab) === -1 ? 'with ' + s.collab : '';
+    var meta = [s.cam === '360' ? '360°' : s.cam, s.audio === 'SBD' ? 'SBD' : s.audio ? 'AUD' : '', collab].filter(Boolean).join(', ');
     return '<a class="tile" href="#/show/' + s.id + '">' +
-      '<div class="thumb"><img loading="lazy" src="' + thumb(s.id) + '" alt="" /><div class="badges">' + badges + '</div></div>' +
+      '<div class="thumb"><img loading="lazy" src="' + thumb(s.id) + '" alt="" onload="__coverFix(this)" onerror="this.dataset.failed=1;__coverFix(this)" />' + (badges ? '<div class="badges">' + badges + '</div>' : '') + '</div>' +
       '<h3>' + esc(s.artistLabel) + '</h3>' +
-      '<p class="meta">' + esc([s.live ? 'Livestream' : '', s.cam === '360' ? '360°' : s.cam, s.audio === 'SBD' ? 'SBD' : s.audio ? 'AUD' : '', s.collab ? 'with ' + s.collab : ''].filter(Boolean).join(', ')) + '</p>' +
-      '<p>' + esc(line) + (s.extra && !/^full show$/i.test(s.extra) ? '<br>' + esc(s.extra) : '') + '</p>' +
+      '<p class="meta">' + esc(meta) + '</p>' +
+      '<p>' + esc(line) + (s.extra ? '<br>' + esc(s.extra) : '') + '</p>' +
       '</a>';
+  }
+
+  // A row with a single show reads as a mistake, so it becomes one wide card instead.
+  function feature(s) {
+    var blurb = BLURBS[slug(s.artists[0])] || '';
+    var line = [s.venue, s.shownDate ? fmtDate(s.shownDate) : ''].filter(Boolean).join(', ');
+    return '<a class="feature" href="#/show/' + s.id + '">' +
+      '<div class="thumb"><img loading="lazy" src="' + thumb(s.id, true) + '" alt="" onload="__coverFix(this)" onerror="this.dataset.failed=1;__coverFix(this)" /><span class="feature-play">' + ICON.play + '</span></div>' +
+      '<div class="feature-copy"><p class="meta">' + esc([s.live ? 'Livestream' : '', s.cam === '360' ? '360°' : s.cam, s.audio].filter(Boolean).join(', ')) + '</p>' +
+      '<h3>' + esc(s.artistLabel) + '</h3><p>' + esc(line) + (s.extra ? ', ' + esc(s.extra) : '') + '</p>' +
+      (blurb ? '<p class="feature-blurb">' + esc(blurb) + '</p>' : '') + '</div></a>';
   }
 
   function row(title, sub, list, moreHref, big) {
     if (!list.length) return '';
+    if (list.length === 1) return '<section class="row"><div class="row-head"><h2>' + esc(title) + '</h2></div><div class="feature-wrap">' + feature(list[0]) + '</div></section>';
     return '<section class="row"><div class="row-head"><h2>' + esc(title) + '</h2>' + 
       (moreHref ? '<a href="' + moreHref + '">See all</a>' : '') + '</div>' +
       '<div class="track-wrap"><button class="nudge l" aria-label="Scroll left" tabindex="-1">' + ICON.left + '</button>' +
@@ -267,8 +278,20 @@
     main.innerHTML = '<div class="page"><div class="page-head"><h1>' + (kind === 'artists' ? 'The bands' : 'The rooms') + '</h1>' +
       '<p>' + (kind === 'artists' ? '<b>' + items.length + '</b> bands and counting.' : '<b>' + items.length + '</b> venues and counting.') + '</p></div>' +
       '<div class="wall">' + items.map(function (i) {
-        return '<a class="' + size(i.shows.length) + '" href="#/' + (kind === 'artists' ? 'artist' : 'venue') + '/' + i.slug + '">' + esc(i.name) + '<sup>' + i.shows.length + '</sup></a>';
+        var top = i.shows.slice().sort(byViews)[0];
+        return '<a class="' + size(i.shows.length) + '" data-peek="' + top.id + '" href="#/' + (kind === 'artists' ? 'artist' : 'venue') + '/' + i.slug + '">' + esc(i.name) + '<sup>' + i.shows.length + '</sup></a>';
       }).join('') + '</div></div>';
+    // Desktop: hovering a name floats a still from their most watched show
+    if (window.matchMedia('(hover:hover) and (min-width:761px)').matches) {
+      var peek = document.createElement('div'); peek.className = 'wall-peek'; peek.innerHTML = '<img alt="" />';
+      main.querySelector('.page').appendChild(peek);
+      var pimg = peek.firstChild;
+      main.querySelectorAll('.wall a').forEach(function (a) {
+        a.addEventListener('mouseenter', function () { pimg.src = thumb(a.dataset.peek); peek.classList.add('on'); });
+        a.addEventListener('mousemove', function (e) { peek.style.left = Math.min(Math.max(e.clientX, 140), innerWidth - 140) + 'px'; peek.style.top = e.clientY + 'px'; peek.classList.toggle('below', e.clientY < 200); });
+        a.addEventListener('mouseleave', function () { peek.classList.remove('on'); });
+      });
+    }
   }
 
   function onePage(kind, key) {
@@ -286,7 +309,8 @@
       var links = otherNames.slice(0, 8).map(function (n) { return '<a href="#/' + (kind === 'artist' ? 'venue' : 'artist') + '/' + slug(n) + '">' + esc(n) + '</a>'; }).join(', ');
       sub += (kind === 'artist' ? ' Played at ' : ' Bands: ') + links + (otherNames.length > 8 ? ' and ' + (otherNames.length - 8) + ' more' : '') + '.';
     }
-    main.innerHTML = '<div class="page"><div class="page-head"><h1>' + esc(it.name) + '</h1><p>' + sub + '</p></div>' + grid(list) + '</div>';
+    var blurb = kind === 'artist' ? BLURBS[key] : '';
+    main.innerHTML = '<div class="page"><div class="page-head"><h1>' + esc(it.name) + '</h1>' + (blurb ? '<p class="page-blurb">' + esc(blurb) + '</p>' : '') + '<p>' + sub + '</p></div>' + grid(list) + '</div>';
     main.querySelectorAll('.page-head a').forEach(function (a) { a.style.color = 'var(--ring)'; a.style.textDecoration = 'none'; });
   }
 
@@ -313,6 +337,7 @@
           (audioLabel ? '<dt>Audio</dt><dd>' + audioLabel + '</dd>' : '') +
           (s.collab ? '<dt>Posted by</dt><dd>' + esc(s.collab) + ' on their channel, filmed by Taster Media</dd>' : '') +
         '</dl>' +
+        (BLURBS[slug(s.artists[0])] ? '<p class="show-blurb">' + esc(BLURBS[slug(s.artists[0])]) + '</p>' : '') +
         '<div class="show-actions"><a class="btn btn-ghost" href="https://www.youtube.com/watch?v=' + s.id + '" target="_blank" rel="noopener">Open on YouTube</a>' +
         '<button class="btn btn-ghost" id="copyBtn">Copy link</button></div>' +
         (s.cam === '360' ? '<p class="note">Press play, then drag the picture or use the buttons under the video to look around.</p>' : '') +
@@ -469,7 +494,7 @@
     }
   }, true);
 
-  main.innerHTML = '<div class="page"><p class="empty">Loading the archive...</p></div>';
+  main.innerHTML = '<div class="loading" aria-busy="true"><span class="sr">Loading the archive</span><div class="sk-hero"></div><div class="sk-row"><i></i><i></i><i></i><i></i></div></div>';
   fetch('../videos.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
     SHOWS = (d.videos || []).map(parse);
     index();
