@@ -1,6 +1,6 @@
 // Taster Media service worker: network-first for pages and videos.json,
 // stale-while-revalidate for other static assets.
-const VERSION = 'v10';
+const VERSION = 'v11';
 const STATIC_CACHE = `taster-static-${VERSION}`;
 const DATA_CACHE = `taster-data-${VERSION}`;
 
@@ -39,6 +39,9 @@ self.addEventListener('fetch', (event) => {
 
   // Never cache cross-origin requests (YouTube iframe, fonts, CDN scripts)
   if (url.origin !== self.location.origin) return;
+
+  // Build check for /beta: always straight from the network
+  if (url.pathname.endsWith('/version.json')) return;
 
   // videos.json: network-first so new uploads appear immediately, cache as fallback
   if (url.pathname.endsWith('/videos.json')) {
