@@ -508,3 +508,24 @@ html{scrollbar-gutter:stable}
   .about .btns{flex-direction:column}
   .about .btn{justify-content:center;white-space:nowrap}
 }
+
+/* home, take 2: full-bleed video behind everything, brand on the left, featured show caption bottom right */
+.hero.hero-split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px clamp(28px,4vw,64px);align-items:end;padding:0 var(--gutter) clamp(40px,7vh,80px)}
+.hero-split .intro-title{font-size:clamp(2.8rem,5.4vw,5.6rem);max-width:13ch;margin-bottom:18px}
+.hero-split .mostly{display:block;font-size:.42em;line-height:1.2;color:var(--amber);text-shadow:none;letter-spacing:0}
+.hero-split .intro-pitch{margin-bottom:24px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.hero-split .intro-feature{justify-self:end;max-width:460px;width:100%}
+.hero-split .caption{margin:0;flex-direction:column;align-items:flex-start;gap:14px;padding:18px 20px;border-radius:16px;background:rgba(26,6,38,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(246,236,255,.12)}
+.hero-split .cap-name{text-shadow:0 2px 12px rgba(0,0,0,.6)}
+@media (max-width:980px){
+  .hero.hero-split{grid-template-columns:1fr}
+  .hero-split .intro-feature{justify-self:stretch;max-width:none}
+}
+@media (max-width:760px){
+  .hero.hero-split{padding:0 16px 26px;gap:18px}
+  .hero-split .intro-kicker{display:none}
+  .hero-split .intro-title{font-size:clamp(2.2rem,10.5vw,3.2rem);margin-bottom:12px}
+  .hero-split .intro-pitch{margin-bottom:16px}
+  .hero-split .caption{padding:14px 16px;gap:12px}
+  .hero-split .caption .btns{width:100%}
+}

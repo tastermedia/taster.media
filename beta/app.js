@@ -225,7 +225,6 @@
     setTimeout(function () { old.forEach(function (n) { n.remove(); }); }, first ? 0 : 700);
     copy.classList.remove('swap'); void copy.offsetWidth; if (!first) copy.classList.add('swap');
     copy.innerHTML = heroCopy(f);
-    var intro = document.getElementById('intro'); if (intro) intro.style.setProperty('--glow', 'url("' + thumb(f.id, true) + '")');
     var next = document.getElementById('heroNext');
     if (next) next.addEventListener('click', function () {
       heroPos = (heroPos + 1) % heroOrder.length;
@@ -267,18 +266,16 @@
 
     var nBands = Object.keys(ARTISTS).length, nVenues = Object.keys(VENUES).length;
     main.innerHTML =
-      '<section class="intro" id="intro">' +
+      '<section class="hero hero-split">' +
+        '<div class="hero-media" id="heroMedia"></div>' +
+        '<div class="oil" aria-hidden="true"><i></i><i></i><i></i></div>' +
         '<div class="intro-brand">' +
           '<p class="intro-kicker"><img src="/images/logo.webp" alt="" width="34" height="34" />Taster Media</p>' +
-          '<h1 class="intro-title">Live music, served whole.</h1>' +
-          '<p class="intro-pitch">We film full live shows in 4k, on several cameras with the soundboard mix whenever the room allows, and put every set online free, start to finish.</p>' +
+          '<h1 class="intro-title"><span class="mostly">(mostly)</span> 4k Multicam Soundboard Recordings</h1>' +
+          '<p class="intro-pitch">Full live sets, start to finish, free on YouTube.</p>' +
           '<div class="btns"><a class="btn btn-play" href="#/shows">Browse ' + SHOWS.length + ' shows</a><a class="btn btn-ghost" href="#/book">Book Taster Media</a></div>' +
-          '<p class="intro-facts"><b>' + SHOWS.length + '</b> shows, <b>' + nBands + '</b> bands, <b>' + nVenues + '</b> venues and festivals</p>' +
         '</div>' +
-        '<figure class="intro-feature" aria-label="Featured show">' +
-          '<div class="frame" id="heroMedia"></div>' +
-          '<figcaption class="caption" id="heroCopy" aria-live="polite"></figcaption>' +
-        '</figure>' +
+        '<div class="intro-feature" role="group" aria-label="Featured show"><div class="caption" id="heroCopy" aria-live="polite"></div></div>' +
       '</section>' +
       '<div class="rows">' + homeRows(fp, winfield) + '</div>';
 
