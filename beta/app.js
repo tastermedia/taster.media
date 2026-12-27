@@ -87,7 +87,7 @@
 
   function row(title, sub, list, moreHref, big) {
     if (!list.length) return '';
-    return '<section class="row"><div class="row-head"><h2>' + esc(title) + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') +
+    return '<section class="row"><div class="row-head"><h2>' + esc(title) + '</h2>' + 
       (moreHref ? '<a href="' + moreHref + '">See all</a>' : '') + '</div>' +
       '<div class="track-wrap"><button class="nudge l" aria-label="Scroll left" tabindex="-1">' + ICON.left + '</button>' +
       '<div class="track' + (big ? ' big' : '') + '">' + list.map(tile).join('') + '</div>' +
