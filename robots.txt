@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /beta/
+Disallow: /beta-b28/
 
 Sitemap: https://taster.media/sitemap.xml
