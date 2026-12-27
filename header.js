@@ -14,7 +14,7 @@
   }
 
   function setupHeader() {
-    var page = (location.pathname.split('/').pop() || 'index.html').replace('.html', '') || 'index';
+    var page = (location.pathname.replace(/\/+$/, '').split('/').pop() || 'index.html').replace('.html', '') || 'index';
     if (page !== 'index') {
       // Hide both control rows (Type and Sort both use .header-sort)
       document.querySelectorAll('.header-sort').forEach(function (row) {
@@ -24,7 +24,7 @@
       var sw = document.querySelector('.header-search-wrap');
       if (sw) {
         var lnk = document.createElement('a');
-        lnk.href = 'index.html';
+        lnk.href = '/';
         lnk.className = 'nav-back-search';
         lnk.textContent = '🔎 Browse videos';
         sw.parentNode.replaceChild(lnk, sw);
@@ -33,13 +33,13 @@
       var nav = document.querySelector('.nav-contact');
       if (nav) {
         nav.textContent = '← Videos';
-        nav.href = 'index.html';
+        nav.href = '/';
       }
     }
     document.dispatchEvent(new Event('headerReady'));
   }
 
-  fetch('header.html?d=' + Math.floor(Date.now() / 86400000))
+  fetch('/header.html?d=' + Math.floor(Date.now() / 86400000))
     .then(function (r) { return r.text(); })
     .then(function (h) {
       var ph = document.getElementById('header-placeholder');
