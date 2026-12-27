@@ -121,7 +121,7 @@
     return '<a class="tile" href="#/show/' + s.id + '">' +
       '<div class="thumb"><img loading="lazy" src="' + thumb(s.id) + '" alt="" /><div class="badges">' + badges + '</div></div>' +
       '<h3>' + esc(s.artistLabel) + '</h3>' +
-      '<p class="meta">' + esc([s.live ? 'Livestream' : '', s.cam === '360' ? '' : s.cam, s.audio === 'SBD' ? 'SBD' : s.audio ? 'AUD' : '', s.collab ? 'with ' + s.collab : ''].filter(Boolean).join(', ')) + '</p>' +
+      '<p class="meta">' + esc([s.live ? 'Livestream' : '', s.cam === '360' ? '360°' : s.cam, s.audio === 'SBD' ? 'SBD' : s.audio ? 'AUD' : '', s.collab ? 'with ' + s.collab : ''].filter(Boolean).join(', ')) + '</p>' +
       '<p>' + esc(line) + (s.extra && !/^full show$/i.test(s.extra) ? '<br>' + esc(s.extra) : '') + '</p>' +
       '</a>';
   }
