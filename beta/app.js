@@ -273,7 +273,7 @@
     var it = map[key];
     if (!it) return notFound();
     var list = it.shows.slice().sort(byShowDate);
-    var years = list.map(function (s) { return s.year; }).filter(Boolean);
+    var years = list.map(function (s) { return s.shownDate ? s.year : null; }).filter(Boolean);
     var span = years.length ? (Math.min.apply(null, years) === Math.max.apply(null, years) ? String(years[0]) : Math.min.apply(null, years) + ' to ' + Math.max.apply(null, years)) : '';
     var other = {};
     list.forEach(function (s) { (kind === 'artist' ? [s.venue] : s.artists).forEach(function (o) { if (o) other[o] = 1; }); });
