@@ -120,6 +120,8 @@ ID_DATE_OVERRIDES = {
 }
 
 
+LIVESTREAM_IDS = {'Ky_QZWsHwsI'}  # Jingle Jam 2026 at Roots Music Project
+
 # Title text overrides — corrected display titles keyed by video ID
 TITLE_TEXT_OVERRIDES = {
     'Ky_QZWsHwsI': "Jingle Jam (live) from Roots Music Project 2026 - Livestream - Multicam - SBD",
@@ -195,7 +197,10 @@ for i in range(0, len(video_ids), 50):
         title = TITLE_TEXT_OVERRIDES.get(item["id"], item["snippet"]["title"])
         title = normalize_cam_terms(title)
         vid_id = item["id"]
-        is_stream = "liveStreamingDetails" in item and vid_id not in EXCLUDE_IDS
+        # Livestreams are listed by ID (premieres also report liveStreamingDetails, so no auto-detect).
+        is_stream = vid_id in LIVESTREAM_IDS
+        if "liveStreamingDetails" in item and not is_stream and "(live)" not in item["snippet"]["title"].lower():
+            print(f"NOTE: possible new livestream {vid_id}: {item['snippet']['title']} (add to LIVESTREAM_IDS)")
         if "(live)" not in title.lower() and vid_id not in LIVE_EXCEPTIONS and not is_stream:
             skipped_not_live.append((vid_id, title))
             continue
