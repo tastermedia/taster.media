@@ -122,8 +122,6 @@ ID_DATE_OVERRIDES = {
 
 # Title text overrides — corrected display titles keyed by video ID
 TITLE_TEXT_OVERRIDES = {
-    'ta83THTWpk0': "dim (live) from The Newport - Audience Mic Audio",
-    'hfY3F6Fh8YU': "free space (live) @ Griffin's - Audience Mic Audio",
     'z7YT7XCMVaI': "Leftover Salmon (live) from Arch Deluxe 2026 - Full Set - 4k Multi-cam - Soundboard Audio",
     'WuUsgJqPnu4': "brown whörnet (live) somewhere in Austin - Single Cam - AUD",
     'eccWVQe5yAE': "Front Porch (live) from KC Backer Party - Set 2 in Fabulous 360! - AUD",
