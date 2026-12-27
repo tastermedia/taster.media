@@ -21,6 +21,7 @@
     'shadowgrass': "Virginia bluegrass that picks fast, sings big and writes songs you'll hum on the way home.",
     'improvement-movement': 'An Atlanta prog-rock quartet that bills itself as a social betterment campaign and a non-denominational cult. Angular, jumpy and eccentric, held together by four-part harmony.',
     'the-spooklights': 'Banjos and beats. Ozark string-band tradition run through homemade electronics.',
+    'jingle-jam': 'The Front Range holiday party: more than 50 Americana players sharing one stage, with every ticket going to Sister Carmen.',
     'moonshroom': 'Kansas City Americana started by songwriters Lily B Moonflower and Jake Keegan. Bluegrass roots with cosmic grooves and rock and roll energy on top.',
     'kansas-city-bear-fighters': 'Kansas City crooners since the winter of 2007. Speakeasy ragtime on tenor banjo and doghouse bass, usually in costume, sometimes with a bear on stage.',
     'crying-uncle-bluegrass-band': 'Brothers Miles and Teo Quale out of Alameda, California, mixing bluegrass, Dawg music, jazz and their own tunes. IBMA Momentum Band of the Year in 2023.',
@@ -334,6 +335,7 @@
           (s.venue ? '<dt>Where</dt><dd><a href="#/venue/' + s.venueSlug + '">' + esc(s.venue) + '</a></dd>' : '') +
           (s.shownDate ? '<dt>When</dt><dd>' + fmtDate(s.shownDate) + '</dd>' : '') +
           (s.extra ? '<dt>What</dt><dd>' + esc(s.extra) + '</dd>' : '') +
+          (s.live ? '<dt>Format</dt><dd>Streamed live, switched on the fly</dd>' : '') +
           '<dt>Cameras</dt><dd>' + (s.cam === '360' ? '360 camera' : s.cam === 'Multicam' ? 'Multiple 4k cameras' : 'One camera') + '</dd>' +
           (audioLabel ? '<dt>Audio</dt><dd>' + audioLabel + '</dd>' : '') +
           (s.collab ? '<dt>Posted by</dt><dd>' + esc(s.collab) + ' on their channel, filmed by Taster Media</dd>' : '') +

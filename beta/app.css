@@ -414,3 +414,5 @@ html.pano-lock,html.pano-lock body{overflow:hidden}
 .feature-solo{margin-top:8px}
 main:focus,main:focus-visible{outline:none}
 .book{max-width:none}
+.feature{grid-template-columns:minmax(0,520px) minmax(0,1fr);max-width:1040px}
+@media (max-width:760px){.feature{grid-template-columns:1fr}}
