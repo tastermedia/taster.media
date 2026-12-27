@@ -1,6 +1,6 @@
 // Taster Media service worker: network-first for pages and videos.json,
 // stale-while-revalidate for other static assets.
-const VERSION = 'v11';
+const VERSION = 'v12';
 const STATIC_CACHE = `taster-static-${VERSION}`;
 const DATA_CACHE = `taster-data-${VERSION}`;
 

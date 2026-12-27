@@ -458,6 +458,8 @@
   // ---------- router ----------
   function route() {
     var h = location.hash.replace(/^#/, '') || '/';
+    var old = h.match(/^v=([\w-]+)/); // links from the old site: #v=VIDEO
+    if (old) { location.replace('#/show/' + old[1]); return; }
     var qi = h.indexOf('?');
     var path = qi > -1 ? h.slice(0, qi) : h;
     var params = new URLSearchParams(qi > -1 ? h.slice(qi + 1) : '');
