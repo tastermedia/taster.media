@@ -265,7 +265,7 @@
     items.sort(function (a, b) { return a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }); });
     function size(n) { return n >= 20 ? 's5' : n >= 6 ? 's4' : n >= 3 ? 's3' : n >= 2 ? 's2' : 's1'; }
     main.innerHTML = '<div class="page"><div class="page-head"><h1>' + (kind === 'artists' ? 'The bands' : 'The rooms') + '</h1>' +
-      '<p>' + (kind === 'artists' ? '<b>' + items.length + '</b> bands and counting.' : '<b>' + items.length + '</b> venues and festivals, from clubs to festival fields.') + '</p></div>' +
+      '<p>' + (kind === 'artists' ? '<b>' + items.length + '</b> bands and counting.' : '<b>' + items.length + '</b> venues and counting.') + '</p></div>' +
       '<div class="wall">' + items.map(function (i) {
         return '<a class="' + size(i.shows.length) + '" href="#/' + (kind === 'artists' ? 'artist' : 'venue') + '/' + i.slug + '">' + esc(i.name) + '<sup>' + i.shows.length + '</sup></a>';
       }).join('') + '</div></div>';
