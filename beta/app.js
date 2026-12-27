@@ -9,6 +9,18 @@
   var bar = document.getElementById('bar');
   var nf = new Intl.NumberFormat('en-US');
   var SHOWS = [], BY_ID = {}, ARTISTS = {}, VENUES = {};
+
+  // A line or two about each band, shown under the band name on featured shows.
+  // Keyed by the band's page name (lowercase, dashes). Bands without a line show none.
+  var BLURBS = {
+    'front-porch': 'High-energy bluegrass with an old-time mountain sound. In their own words, barn-burning bluegrass fusion that will have you jumping. All four of them write and sing.',
+    'east-nash-grass': 'A band of Nashville ringers who came up playing Monday nights at a little East Nashville bar, then took home IBMA New Artist of the Year in 2024.',
+    'mountain-grass-unit': 'Four young pickers out of Birmingham, Alabama, with razor-sharp picking, plenty of improvising and four-part harmony.',
+    'henhouse-prowlers': "Chicago's bluegrass ambassadors. They have carried the music to more than 30 countries and pick up folk songs wherever they land.",
+    'leftover-salmon': 'The Boulder band that invented Polyethnic Cajun Slamgrass in 1989 and helped start the whole jamgrass scene.',
+    'shadowgrass': 'Childhood friends from the Blue Ridge Mountains of Virginia and North Carolina, playing fast, fresh, forward-leaning bluegrass.',
+    'the-spooklights': 'Banjos and beats. Ozark string-band tradition run through homemade electronics.'
+  };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- small helpers ----------
@@ -132,6 +144,7 @@
     var count = heroOrder.length > 1 ? '<span class="hero-count">' + (heroPos + 1) + ' of ' + heroOrder.length + '</span>' : '';
     return '<p class="hero-tag"><span class="live-dot" aria-hidden="true"></span>Featured show' + count + '</p>' +
       '<h1><a href="#/artist/' + slug(f.artists[0]) + '">' + esc(f.artistLabel) + '</a></h1>' +
+      (BLURBS[slug(f.artists[0])] ? '<p class="hero-blurb">' + esc(BLURBS[slug(f.artists[0])]) + '</p>' : '') +
       '<div class="btns"><a class="btn btn-play" href="#/show/' + f.id + '">' + ICON.play + 'Watch the full show</a>' +
       '<a class="btn btn-ghost btn-more" href="#/artist/' + slug(f.artists[0]) + '">More from ' + esc(f.artists[0]) + '</a>' +
       (heroOrder.length > 1 ? '<button class="btn btn-ghost btn-next" id="heroNext" type="button" aria-label="Next featured show"><span>Next show</span>' + ICON.right + '</button>' : '') + '</div>';

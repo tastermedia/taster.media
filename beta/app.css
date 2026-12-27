@@ -344,3 +344,6 @@ html.pano-lock,html.pano-lock body{overflow:hidden}
 .foot .foot-tag{font-family:var(--display);font-size:1.6rem;color:var(--paper);margin-bottom:14px}
 .hero h1{margin-bottom:24px}
 @media (max-width:760px){.hero h1{margin-bottom:18px}}
+
+.hero-blurb{font-size:clamp(1.05rem,1.5vw,1.3rem);line-height:1.45;max-width:46ch;margin:-8px 0 24px;color:var(--paper);text-shadow:0 2px 12px rgba(0,0,0,.6)}
+@media (max-width:760px){.hero-blurb{font-size:1rem;margin:-6px 0 18px}}
