@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T00:52:34.534292+00:00",
+  "updated": "2026-12-27T00:56:18.915880+00:00",
   "channel": "UC4jtpyiA5WIQsObGh5E2oCg",
   "total": 108,
   "videos": [
@@ -834,7 +834,8 @@
       "views": 90,
       "published": "2022-01-24T17:19:28Z",
       "show_date": "2004-01-01T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "date_unknown": true
     },
     {
       "id": "ta83THTWpk0",
@@ -842,7 +843,8 @@
       "views": 60,
       "published": "2022-01-21T15:39:28Z",
       "show_date": "2004-01-01T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "date_unknown": true
     },
     {
       "id": "hfY3F6Fh8YU",
@@ -858,7 +860,8 @@
       "views": 11,
       "published": "2022-01-24T17:47:46Z",
       "show_date": "2002-01-01T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "date_unknown": true
     },
     {
       "id": "IUkZdhqDu7g",
@@ -866,7 +869,8 @@
       "views": 23,
       "published": "2022-01-24T17:39:12Z",
       "show_date": "2002-01-01T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "date_unknown": true
     }
   ]
 }
