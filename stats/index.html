@@ -4,136 +4,178 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Stats - Taster Media</title>
-  <meta name="robots" content="noindex" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#1a0626" />
   <link rel="icon" href="/images/logo.webp" type="image/webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=43" />
-  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ef2f5e083de545cfacd74a6c761ea8fe"}'></script>
+  <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet" />
+  <!-- No analytics beacon on this page on purpose: checking your stats should not count as traffic. -->
   <style>
-    .stats-wrap{max-width:1120px;margin:0 auto;padding:34px 20px 100px;}
-    .stats-hero{text-align:center;margin-bottom:44px;}
-    .stats-title{margin:0 0 8px;}
-    .stats-sub{opacity:.65;font-size:.9rem;margin:0 auto 12px;max-width:640px;letter-spacing:.05em;line-height:1.6;}
-    .stats-updated{font-family:'Rajdhani',sans-serif;font-size:.72rem;letter-spacing:.14em;color:#666;text-transform:uppercase;}
-    .stats-updated span{color:#cc88ff;}
-
-    /* Metric cards */
-    .metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:56px;}
-    .metric-card{background:linear-gradient(180deg,rgba(128,0,255,.10),rgba(255,0,255,.03));border:1px solid rgba(128,0,255,.28);border-radius:16px;padding:24px 18px;text-align:center;box-shadow:0 4px 24px rgba(128,0,255,.10);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s;}
-    .metric-card:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(128,0,255,.25);border-color:rgba(204,136,255,.5);}
-    .metric-card::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at top,rgba(128,0,255,.15),transparent 70%);pointer-events:none;}
-    .metric-value{font-family:'Rajdhani',sans-serif;font-size:2.4rem;font-weight:700;line-height:1;background:linear-gradient(135deg,#cc88ff,#ff66ff);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.02em;position:relative;}
-    .metric-label{font-family:'Rajdhani',sans-serif;font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#8000ff;margin-top:8px;position:relative;}
-    .metric-hint{font-family:'Josefin Sans',sans-serif;font-size:.68rem;color:#666;margin-top:4px;letter-spacing:.03em;position:relative;}
-
-    /* Sections */
-    .stats-section{margin-bottom:52px;position:relative;}
-    .stats-section-header{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid rgba(128,0,255,.2);}
-    .stats-section h3{font-family:'Rajdhani',sans-serif;font-size:.92rem;letter-spacing:.16em;text-transform:uppercase;color:#cc88ff;font-weight:700;margin:0;}
-    .stats-section-emoji{font-size:1.2rem;filter:drop-shadow(0 0 6px rgba(128,0,255,.4));}
-    .stats-section-note{margin-left:auto;font-family:'Josefin Sans',sans-serif;font-size:.75rem;color:#555;letter-spacing:.02em;}
-
-    /* Two-column grid */
-    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:44px;}
-
-    /* Bar rows */
-    .bar-row{display:grid;grid-template-columns:180px 1fr auto;align-items:center;gap:14px;padding:8px 0;font-family:'Josefin Sans',sans-serif;font-size:.86rem;}
-    .bar-label{color:#ccc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;}
-    .bar-track{background:rgba(128,0,255,.08);border-radius:999px;height:10px;overflow:hidden;position:relative;}
-    .bar-fill{height:100%;background:linear-gradient(90deg,#8000ff,#ff00ff);border-radius:999px;width:0;transition:width 1.2s cubic-bezier(0.22,1,0.36,1);box-shadow:0 0 8px rgba(128,0,255,.4);}
-    .bar-value{font-family:'Rajdhani',sans-serif;font-size:.85rem;font-weight:600;color:#cc88ff;letter-spacing:.03em;min-width:70px;text-align:right;}
-
-    /* Column bars (for videos-per-year etc.) */
-    .col-chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:12px;align-items:end;padding:16px 0;min-height:180px;}
-    .col{display:flex;flex-direction:column;align-items:center;gap:6px;}
-    .col-bar{width:100%;max-width:64px;background:linear-gradient(180deg,#ff66ff,#8000ff);border-radius:8px 8px 0 0;height:0;transition:height 1s cubic-bezier(0.22,1,0.36,1);box-shadow:0 -4px 12px rgba(255,102,255,.2);position:relative;}
-    .col-bar::after{content:attr(data-count);position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-family:'Rajdhani',sans-serif;font-size:.85rem;font-weight:700;color:#fff;letter-spacing:.03em;white-space:nowrap;}
-    .col-label{font-family:'Rajdhani',sans-serif;font-size:.75rem;color:#888;letter-spacing:.06em;text-transform:uppercase;}
-
-    /* Top videos list */
-    .top-videos{list-style:none;padding:0;margin:0;}
-    .top-videos li{display:grid;grid-template-columns:40px 1fr auto;gap:16px;align-items:center;padding:12px;border-radius:10px;transition:background .15s,transform .15s;border-bottom:1px solid rgba(128,0,255,.08);}
-    .top-videos li:last-child{border-bottom:none;}
-    .top-videos li:hover{background:rgba(128,0,255,.06);transform:translateX(2px);}
-    .rank{font-family:'Rajdhani',sans-serif;font-size:1.35rem;font-weight:700;color:#8000ff;text-align:center;letter-spacing:.02em;}
-    .rank-1{color:#ffcf40;text-shadow:0 0 10px rgba(255,207,64,.5);}
-    .rank-2{color:#dcdcdc;text-shadow:0 0 8px rgba(220,220,220,.3);}
-    .rank-3{color:#cd9762;text-shadow:0 0 8px rgba(205,151,98,.35);}
-    .top-title{text-align:left;font-size:.9rem;line-height:1.4;min-width:0;}
-    .top-title-artist{font-family:'Rajdhani',sans-serif;font-weight:700;color:#cc88ff;letter-spacing:.03em;font-size:1rem;}
-    .top-title-venue{color:#888;font-size:.75rem;margin-top:3px;letter-spacing:.02em;}
-    .top-title-tags{margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;}
-    .tag{display:inline-block;font-family:'Rajdhani',sans-serif;font-size:.62rem;padding:2px 8px;border-radius:999px;border:1px solid rgba(128,0,255,.35);color:#8000ff;letter-spacing:.08em;text-transform:uppercase;background:rgba(128,0,255,.05);}
-    .tag.type-360{border-color:rgba(255,0,255,.5);color:#ff66ff;background:rgba(255,0,255,.06);}
-    .top-views{font-family:'Rajdhani',sans-serif;font-size:1.15rem;font-weight:700;color:#fff;letter-spacing:.03em;white-space:nowrap;}
-    .top-views-label{font-size:.62rem;color:#666;letter-spacing:.14em;text-transform:uppercase;margin-top:2px;text-align:right;}
-
-    /* Type cards */
-    .types-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;}
-    .type-card{background:rgba(128,0,255,.04);border:1px solid rgba(128,0,255,.18);border-radius:14px;padding:20px;transition:border-color .15s,background .15s;}
-    .type-card:hover{border-color:rgba(204,136,255,.35);background:rgba(128,0,255,.07);}
-    .type-card-name{font-family:'Rajdhani',sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8000ff;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
-    .type-count{font-family:'Rajdhani',sans-serif;font-size:1.9rem;font-weight:700;color:#fff;line-height:1;}
-    .type-count-unit{font-size:.85rem;color:#888;font-weight:400;margin-left:6px;}
-    .type-sub{font-size:.78rem;color:#aaa;margin-top:6px;font-family:'Josefin Sans',sans-serif;letter-spacing:.02em;}
-    .type-avg{font-family:'Rajdhani',sans-serif;font-size:.72rem;color:#cc88ff;margin-top:4px;letter-spacing:.06em;}
-
-    /* Latest / Origin cards */
-    .compact-list{list-style:none;padding:0;margin:0;}
-    .compact-list li{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:baseline;padding:10px 4px;border-bottom:1px solid rgba(128,0,255,.08);font-size:.88rem;}
-    .compact-list li:last-child{border-bottom:none;}
-    .compact-artist{font-family:'Rajdhani',sans-serif;font-weight:600;color:#cc88ff;letter-spacing:.02em;}
-    .compact-venue{color:#888;font-size:.75rem;font-family:'Josefin Sans',sans-serif;}
-    .compact-date{font-family:'Rajdhani',sans-serif;font-size:.78rem;color:#888;letter-spacing:.04em;white-space:nowrap;}
-
-    /* YouTube channel card */
-    .yt-card{background:linear-gradient(135deg,rgba(255,0,0,.08),rgba(128,0,255,.06));border:1px solid rgba(255,0,0,.25);border-radius:16px;padding:24px;display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;transition:border-color .2s,box-shadow .2s;text-decoration:none;color:inherit;}
-    .yt-card:hover{border-color:rgba(255,80,80,.5);box-shadow:0 8px 32px rgba(255,0,0,.15);}
-    .yt-icon{width:56px;height:56px;background:#ff0000;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#fff;box-shadow:0 4px 12px rgba(255,0,0,.3);}
-    .yt-text{text-align:left;}
-    .yt-handle{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.05rem;color:#fff;letter-spacing:.02em;}
-    .yt-sub{color:#aaa;font-size:.82rem;margin-top:2px;font-family:'Josefin Sans',sans-serif;}
-    .yt-arrow{font-family:'Rajdhani',sans-serif;font-size:.78rem;color:#cc88ff;letter-spacing:.1em;text-transform:uppercase;font-weight:600;white-space:nowrap;}
-
-    /* Split section */
-    .split-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;}
-
-    /* Loading */
-    .loading{text-align:center;padding:60px 20px;color:#666;font-family:'Rajdhani',sans-serif;letter-spacing:.1em;}
-
-    /* Fade-in on scroll */
-    .stats-section{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease;}
-    .stats-section.visible{opacity:1;transform:translateY(0);}
-    .metric-card{opacity:0;transform:translateY(10px);transition:opacity .4s ease,transform .4s ease;}
-    .metric-card.visible{opacity:1;transform:translateY(0);}
-
-    @media(max-width:640px){
-      .two-col{grid-template-columns:1fr;gap:32px;}
-      .bar-row{grid-template-columns:130px 1fr auto;gap:10px;font-size:.82rem;}
-      .top-videos li{grid-template-columns:32px 1fr auto;gap:10px;padding:10px 6px;}
-      .metric-value{font-size:2rem;}
-      .yt-card{grid-template-columns:auto 1fr;text-align:left;}
-      .yt-arrow{grid-column:1/-1;text-align:center;}
-    }
+    :root{--night:#1a0626;--dusk:#2b0c3d;--plum:#4a1765;--ink:#ff2bd6;--ring:#19e3d2;--amber:#ffb347;--paper:#f6ecff;--mute:#bda9d1;
+      --display:'Shrikhand','Bricolage Grotesque',serif;--body:'Bricolage Grotesque',system-ui,sans-serif;--gutter:clamp(16px,4vw,56px)}
+    *{box-sizing:border-box}
+    html{background:var(--night);color:var(--paper);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;scrollbar-gutter:stable}
+    body{margin:0;overflow-x:clip;background:radial-gradient(1200px 600px at 80% -10%,rgba(255,43,214,.10),transparent 60%),var(--night);min-height:100vh}
+    a{color:var(--ring)}
+    button{font:inherit}
+    :focus-visible{outline:2px solid var(--ring);outline-offset:3px}
+    .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:12px var(--gutter);background:rgba(22,5,33,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--plum)}
+    .brand{display:flex;align-items:center;gap:12px;color:var(--paper);text-decoration:none;font-family:var(--display);font-size:1.35rem}
+    .brand img{width:40px;height:40px;border-radius:50%}
+    .back{margin-left:auto;color:var(--mute);text-decoration:none;font-weight:700;font-size:.92rem}
+    .back:hover{color:var(--paper)}
+    main{padding:34px var(--gutter) 90px;max-width:1240px;margin:0 auto}
+    h1{font-family:var(--display);font-weight:400;font-size:clamp(2.6rem,6vw,4.6rem);line-height:.95;margin:0 0 6px}
+    .sub{color:var(--mute);margin:0 0 22px;font-size:.95rem}
+    .sub button{background:none;border:0;color:var(--ring);cursor:pointer;padding:0;margin-left:10px;font-weight:700}
+    .views{display:flex;gap:6px;margin:6px 0 28px;padding:4px;border-radius:999px;background:var(--dusk);width:max-content;border:1px solid var(--plum)}
+    .views button{background:none;border:0;color:var(--mute);font-weight:800;padding:10px 22px;border-radius:999px;cursor:pointer;font-size:1rem}
+    .views button.on{background:var(--paper);color:var(--night)}
+    .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin:0 0 22px}
+    .head h2{margin:0;font-size:1.4rem}
+    .ns-tabs{display:flex;flex-wrap:wrap;gap:8px}
+    .ns-tabs button{background:none;border:1px solid var(--plum);color:var(--mute);font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer;font-size:.88rem}
+    .ns-tabs button:hover{color:var(--paper);border-color:var(--mute)}
+    .ns-tabs button.on{background:var(--paper);border-color:var(--paper);color:var(--night)}
+    [hidden]{display:none!important}
+    .metrics-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,44%),1fr));gap:12px;margin:0 0 34px}
+    .metric-card{background:var(--dusk);border:1px solid var(--plum);border-radius:14px;padding:18px 18px 16px}
+    .metric-value{font-family:var(--display);font-size:2.3rem;line-height:1;color:var(--paper)}
+    .metric-label{margin-top:10px;font-weight:800;font-size:.92rem;color:var(--paper)}
+    .metric-hint{color:var(--mute);font-size:.82rem;margin-top:2px}
+    .delta{display:inline-block;margin-top:8px;font-weight:800;font-size:.8rem;padding:2px 9px;border-radius:999px}
+    .delta.up{color:#7dffb0;background:rgba(0,255,120,.09)}
+    .delta.down{color:#ff9a9a;background:rgba(255,80,80,.09)}
+    .delta.flat{color:var(--mute);background:rgba(255,255,255,.05)}
+    .stats-section,.ns-section{margin:0 0 38px}
+    .stats-section-header{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--plum)}
+    .stats-section-emoji{display:none}
+    .stats-section h3,.ns-section h3,.ns-chart h3{margin:0;font-size:1.15rem;font-weight:800}
+    .ns-section h3{padding-bottom:8px;margin-bottom:14px;border-bottom:1px solid var(--plum)}
+    .stats-section-note{color:var(--mute);font-size:.85rem}
+    .two-col,.ns-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+    @media (max-width:760px){.two-col,.ns-cols{grid-template-columns:1fr}.metric-value{font-size:1.9rem}.bar-row{grid-template-columns:110px 1fr auto}}
+    .bar-row{display:grid;grid-template-columns:minmax(110px,220px) 1fr auto;align-items:center;gap:14px;padding:6px 0;font-size:.92rem}
+    .bar-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .bar-track{background:rgba(189,169,209,.12);border-radius:999px;height:9px;overflow:hidden}
+    .bar-fill{height:100%;width:0;background:linear-gradient(90deg,#7a2bd6,var(--ink));border-radius:999px;transition:width .7s ease}
+    .bar-value{font-weight:800;color:var(--paper);min-width:84px;text-align:right;font-variant-numeric:tabular-nums}
+    .bar-value small,.bar-value span{color:var(--mute)!important;font-weight:600;margin-left:6px;font-size:.78rem!important}
+    .types-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,44%),1fr));gap:12px}
+    .type-card{background:var(--dusk);border:1px solid var(--plum);border-radius:14px;padding:16px 18px}
+    .type-card-name{color:var(--amber);font-weight:800;font-size:.9rem}
+    .type-count{font-family:var(--display);font-size:2rem;line-height:1.1;margin:6px 0 2px}
+    .type-count-unit{font-family:var(--body);font-size:.85rem;color:var(--mute);margin-left:8px;font-weight:600}
+    .type-sub,.type-avg{color:var(--mute);font-size:.85rem}
+    .col-chart{display:flex;align-items:flex-end;gap:10px;height:200px;padding-top:24px}
+    .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+    .col-bar{width:100%;max-width:64px;height:0;background:linear-gradient(180deg,var(--ink),#7a2bd6);border-radius:8px 8px 3px 3px;position:relative;transition:height .7s ease}
+    .col-bar::after{content:attr(data-count);position:absolute;top:-22px;left:0;right:0;text-align:center;font-weight:800;font-size:.85rem}
+    .col-label{margin-top:8px;color:var(--mute);font-size:.82rem;font-weight:700}
+    .top-videos{list-style:none;margin:0;padding:0}
+    .top-videos li{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(74,23,101,.6)}
+    .rank{font-family:var(--display);font-size:1.5rem;color:var(--mute);text-align:center}
+    .rank-1,.rank-2,.rank-3{color:var(--amber)}
+    .top-title-artist{font-weight:800}
+    .top-title-venue{color:var(--mute);font-size:.88rem}
+    .top-title-tags{display:flex;gap:8px;margin-top:4px}
+    .tag{font-size:.75rem;font-weight:800;color:var(--amber)}
+    .tag.type-360{color:var(--ring)}
+    .top-views{font-family:var(--display);font-size:1.3rem;text-align:right}
+    .top-views-label{color:var(--mute);font-size:.78rem;text-align:right}
+    .compact-list{list-style:none;margin:0;padding:0}
+    .compact-list li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(74,23,101,.6)}
+    .compact-artist{font-weight:800}
+    .compact-venue{color:var(--mute);font-size:.88rem}
+    .compact-date{color:var(--mute);font-size:.88rem;white-space:nowrap}
+    .stats-updated{color:var(--mute);font-size:.9rem;margin:0 0 22px}
+    .stats-updated span{color:var(--paper);font-weight:700}
+    .ns-chart{background:var(--dusk);border:1px solid var(--plum);border-radius:14px;padding:18px 18px 10px;margin:0 0 38px;position:relative}
+    .ns-chart h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .ns-chart h3 span{color:var(--mute);font-weight:600;font-size:.85rem}
+    .ns-chart svg{width:100%;height:240px;display:block;overflow:visible}
+    .ns-chart .bar{fill:url(#barGrad)}
+    .ns-tip{position:absolute;pointer-events:none;background:var(--night);border:1px solid var(--ink);border-radius:8px;padding:7px 10px;font-size:.82rem;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:5}
+    .ns-tip b{color:var(--ink)}
+    .ns-empty,.loading,.ns-loading{color:var(--mute);padding:30px 0}
+    .ns-error{background:rgba(255,80,80,.08);border:1px solid rgba(255,80,80,.4);color:#ffb0b0;padding:18px;border-radius:12px;white-space:pre-wrap}
+    .ns-busy{opacity:.55;transition:opacity .2s}
+    .ns-note{color:var(--mute);font-size:.8rem;line-height:1.6;max-width:70ch}
+    .ns-login{max-width:380px;margin:40px 0;background:var(--dusk);border:1px solid var(--plum);border-radius:18px;padding:30px 28px}
+    .ns-login h2{font-family:var(--display);font-weight:400;font-size:1.9rem;margin:0 0 6px;line-height:1}
+    .ns-login p{color:var(--mute);margin:0 0 18px;font-size:.92rem}
+    .ns-login input{width:100%;background:var(--night);border:1px solid var(--plum);color:var(--paper);font:inherit;padding:12px 14px;border-radius:10px;margin-bottom:12px}
+    .ns-login input:focus{border-color:var(--ring);outline:none}
+    .ns-login button{width:100%;background:var(--ink);color:#fff;border:0;font-weight:800;padding:12px;border-radius:999px;cursor:pointer;font-size:1rem}
+    .ns-login .err{color:#ffb0b0;font-size:.88rem;margin-bottom:12px}
+    @media (prefers-reduced-motion:reduce){.bar-fill,.col-bar{transition:none}}
   </style>
 </head>
 <body>
-  <div id="header-placeholder"></div>
-  <script src="/header.js?v=2"></script>
+  <header class="bar">
+    <a class="brand" href="/" aria-label="Taster Media home"><img src="/images/logo.webp" alt="" width="40" height="40" /><span>Taster Media</span></a>
+    <a class="back" href="/">Back to the site</a>
+  </header>
   <main>
-    <div class="stats-wrap">
-      <div class="stats-hero">
-        <h2 class="stats-title glow-text">Stats</h2>
-        <p class="stats-sub">A living snapshot of the Taster Media archive — every number computed live from the catalog. Refreshes daily with the YouTube sync.</p>
-        <div class="stats-updated" id="stats-updated"></div>
-      </div>
-      <div id="stats-content" class="loading">Loading catalog…</div>
+    <h1>Stats</h1>
+    <div class="views" id="views" role="tablist" aria-label="Stats" hidden>
+      <button role="tab" data-v="videos">Videos</button>
+      <button role="tab" data-v="traffic">Site traffic</button>
     </div>
+    <section id="panelVideos" hidden>
+      <p class="stats-updated" id="stats-updated"></p>
+      <div id="stats-content"><div class="loading">Loading the catalog...</div></div>
+    </section>
+    <section id="panelTraffic">
+      <div class="head" id="trafficHead" hidden>
+        <div><h2>Visitors to taster.media</h2><p class="sub" id="status" style="margin:4px 0 0"></p></div>
+        <div class="ns-tabs" id="tabs">
+          <button data-r="24h">24 hours</button>
+          <button data-r="week">7 days</button>
+          <button data-r="30d">30 days</button>
+          <button data-r="90d">90 days</button>
+          <button data-r="all">All time</button>
+        </div>
+      </div>
+      <div id="content"><div class="ns-loading">Loading...</div></div>
+      <p class="ns-note" id="trafficNote" hidden>
+        From Cloudflare Web Analytics. It uses no cookies, so a visit is one browsing session, not a unique person.
+        Longer ranges are sampled by Cloudflare, so big numbers are close estimates, and Cloudflare keeps about 6 months of history.
+        Times are in your time zone. Refreshes every minute.
+      </p>
+    </section>
   </main>
-  <footer><div class="footer-inner"><p class="footer-copy">© <span class="footer-year">2026</span> Taster Media</p></div></footer>
   <script>
+    // One password covers the whole page. The traffic request checks it with the stats Worker,
+    // and the video numbers only appear after that check passes.
+    var views = document.getElementById('views'), pV = document.getElementById('panelVideos'), pT = document.getElementById('panelTraffic');
+    var videosStarted = false, unlocked = false;
+    function show(which){
+      if (!unlocked) return;
+      views.querySelectorAll('button').forEach(function (b) { var on = b.dataset.v === which; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+      pV.hidden = which !== 'videos'; pT.hidden = which !== 'traffic';
+      try { localStorage.setItem('stats.view', which); } catch (e) {}
+      if (history.replaceState) history.replaceState(null, '', which === 'traffic' ? '#traffic' : '#videos');
+    }
+    window.onAuthed = function () {
+      document.getElementById('trafficHead').hidden = false;
+      document.getElementById('trafficNote').hidden = false;
+      if (unlocked) return;
+      unlocked = true; views.hidden = false;
+      if (!videosStarted) { videosStarted = true; window.startVideos(); }
+      var saved = null; try { saved = localStorage.getItem('stats.view'); } catch (e) {}
+      show(location.hash === '#traffic' ? 'traffic' : location.hash === '#videos' ? 'videos' : (saved || 'videos'));
+    };
+    window.onLocked = function () {
+      unlocked = false; views.hidden = true; pV.hidden = true; pT.hidden = false;
+      document.getElementById('trafficHead').hidden = true;
+      document.getElementById('trafficNote').hidden = true;
+    };
+    views.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(b.dataset.v); });
+  </script>
+  <script>
+    window.startVideos = function () {
     // parseTitle (mirrors scripts.js)
     function parseTitle(raw) {
       var artist='', venue='';
@@ -154,8 +196,8 @@
     function getType(v){
       if(v.type==='360') return '360°';
       var t=(v.title||'').toLowerCase();
-      if(/single[\s-]?cam/.test(t)) return 'Single-cam';
-      return 'Multi-cam';
+      if(/single[\s-]?cam/.test(t)) return 'Single Cam';
+      return v.livestream ? 'Livestream' : 'Multicam';
     }
     function getAudio(v){
       var t=(v.title||'');
@@ -269,13 +311,13 @@
         // Metric cards
         html += '<div class="metrics-grid">';
         html += '<div class="metric-card"><div class="metric-value" data-count="'+videos.length+'">0</div><div class="metric-label">Videos</div><div class="metric-hint">in the archive</div></div>';
-        html += '<div class="metric-card"><div class="metric-value" data-count="'+totalViews+'">0</div><div class="metric-label">Total Views</div><div class="metric-hint">across all videos</div></div>';
-        html += '<div class="metric-card"><div class="metric-value" data-count="'+Math.round(avgViews)+'">0</div><div class="metric-label">Avg Views</div><div class="metric-hint">per video</div></div>';
-        html += '<div class="metric-card"><div class="metric-value" data-count="'+Object.keys(byArtist).length+'">0</div><div class="metric-label">Artists</div><div class="metric-hint">unique acts filmed</div></div>';
+        html += '<div class="metric-card"><div class="metric-value" data-count="'+totalViews+'">0</div><div class="metric-label">Total views</div><div class="metric-hint">across all videos</div></div>';
+        html += '<div class="metric-card"><div class="metric-value" data-count="'+Math.round(avgViews)+'">0</div><div class="metric-label">Average views</div><div class="metric-hint">per video</div></div>';
+        html += '<div class="metric-card"><div class="metric-value" data-count="'+Object.keys(byArtist).length+'">0</div><div class="metric-label">Bands</div><div class="metric-hint">different acts filmed</div></div>';
         html += '<div class="metric-card"><div class="metric-value" data-count="'+Object.keys(byVenue).length+'">0</div><div class="metric-label">Venues</div><div class="metric-hint">where shows were shot</div></div>';
         html += '<div class="metric-card"><div class="metric-value" data-count="'+Object.keys(byFest).length+'">0</div><div class="metric-label">Festivals</div><div class="metric-hint">covered end-to-end</div></div>';
-        html += '<div class="metric-card"><div class="metric-value" data-count="'+archiveDays+'">0</div><div class="metric-label">Days of History</div><div class="metric-hint">oldest → newest show</div></div>';
-        html += '<div class="metric-card"><div class="metric-value" data-count="'+daysSinceUpload+'">0</div><div class="metric-label">Days Ago</div><div class="metric-hint">since last upload</div></div>';
+        html += '<div class="metric-card"><div class="metric-value" data-count="'+archiveDays+'">0</div><div class="metric-label">Days of history</div><div class="metric-hint">from oldest to newest show</div></div>';
+        html += '<div class="metric-card"><div class="metric-value" data-count="'+daysSinceUpload+'">0</div><div class="metric-label">Days since</div><div class="metric-hint">since last upload</div></div>';
         html += '</div>';
 
         // Content type
@@ -285,7 +327,7 @@
           typeBody += '<div class="type-card"><div class="type-card-name">'+t+'</div><div class="type-count">'+byType[t].count+'<span class="type-count-unit">videos</span></div><div class="type-sub">'+fmt(byType[t].views)+' views</div><div class="type-avg">avg '+fmt(avg)+' views/video</div></div>';
         });
         typeBody += '</div>';
-        html += section('Content Type', '🎬', videos.length + ' total', typeBody);
+        html += section('Format', '🎬', videos.length + ' total', typeBody);
 
         // Recording quality
         var audioBody = '<div class="types-row">';
@@ -296,7 +338,7 @@
           audioBody += '<div class="type-card"><div class="type-card-name">'+k+'</div><div class="type-count">'+byAudio[k].count+'<span class="type-count-unit">videos</span></div><div class="type-sub">'+pct+'% of catalog</div><div class="type-avg">'+fmt(byAudio[k].views)+' total views</div></div>';
         });
         audioBody += '</div>';
-        html += section('Recording Quality', '🎙️', 'source of the audio mix', audioBody);
+        html += section('Audio', '🎙️', 'source of the audio mix', audioBody);
 
         // Videos per year (column chart)
         var yearBody = '<div class="col-chart">';
@@ -305,14 +347,14 @@
           yearBody += '<div class="col"><div class="col-bar" data-height="'+pct+'" data-count="'+byYear[y].count+'"></div><div class="col-label">'+y+'</div></div>';
         });
         yearBody += '</div>';
-        html += section('Shows per Year', '📅', 'by show date, not upload date', yearBody);
+        html += section('Shows per year', '📅', 'by show date, not upload date', yearBody);
 
         // Views by year (bar chart)
         var vbyy = '';
         years.slice().reverse().forEach(function(y){
           vbyy += bar(y, byYear[y].views, yearViewMax, fmt(byYear[y].views)+' <span style="color:#666;font-size:.72rem;">('+byYear[y].count+' vids)</span>');
         });
-        html += section('Views by Year', '👁', 'aggregate viewership per show year', vbyy);
+        html += section('Views by show year', '👁', 'aggregate viewership per show year', vbyy);
 
         // Top 10 videos
         var tvBody = '<ol class="top-videos">';
@@ -330,7 +372,7 @@
           tvBody += '<div><div class="top-views">'+fmt(v.views||0)+'</div><div class="top-views-label">views</div></div></li>';
         });
         tvBody += '</ol>';
-        html += section('Most-Watched Videos', '🏆', 'the top 10 by view count', tvBody);
+        html += section('Most watched', '🏆', 'the top 10 by view count', tvBody);
 
         // Festival leaderboard
         if (topFestivals.length) {
@@ -338,17 +380,17 @@
           topFestivals.forEach(function(row){
             festBody += bar(row[0], row[1].views, festMax, fmt(row[1].views)+' <span style="color:#666;font-size:.72rem;">('+row[1].count+' vids)</span>');
           });
-          html += section('Festival Leaderboard', '🎪', 'multi-day events covered end-to-end', festBody);
+          html += section('Festivals', '🎪', 'multi-day events covered end-to-end', festBody);
         }
 
         // Top artists + venues
         var twoCol = '<div class="two-col">';
-        twoCol += '<section class="stats-section" style="opacity:1;transform:none;margin-bottom:0;"><div class="stats-section-header"><span class="stats-section-emoji">🎤</span><h3>Top Artists</h3><span class="stats-section-note">by total views</span></div>';
+        twoCol += '<section class="stats-section" style="opacity:1;transform:none;margin-bottom:0;"><div class="stats-section-header"><span class="stats-section-emoji">🎤</span><h3>Top bands</h3><span class="stats-section-note">by total views</span></div>';
         topArtists.forEach(function(row){
           twoCol += bar(row[0], row[1].views, artistMax, fmt(row[1].views)+' <span style="color:#666;font-size:.72rem;">('+row[1].count+' vids)</span>');
         });
         twoCol += '</section>';
-        twoCol += '<section class="stats-section" style="opacity:1;transform:none;margin-bottom:0;"><div class="stats-section-header"><span class="stats-section-emoji">📍</span><h3>Top Venues</h3><span class="stats-section-note">by total views</span></div>';
+        twoCol += '<section class="stats-section" style="opacity:1;transform:none;margin-bottom:0;"><div class="stats-section-header"><span class="stats-section-emoji">📍</span><h3>Top venues</h3><span class="stats-section-note">by total views</span></div>';
         topVenues.forEach(function(row){
           twoCol += bar(row[0], row[1].views, venueMax, fmt(row[1].views)+' <span style="color:#666;font-size:.72rem;">('+row[1].count+' vids)</span>');
         });
@@ -358,7 +400,7 @@
 
         // Latest + Origin
         var splitBody = '<div class="two-col">';
-        splitBody += '<section class="stats-section" style="opacity:1;transform:none;margin-bottom:0;"><div class="stats-section-header"><span class="stats-section-emoji">🆕</span><h3>Latest Additions</h3><span class="stats-section-note">by upload date</span></div><ul class="compact-list">';
+        splitBody += '<section class="stats-section" style="opacity:1;transform:none;margin-bottom:0;"><div class="stats-section-header"><span class="stats-section-emoji">🆕</span><h3>Latest uploads</h3><span class="stats-section-note">by upload date</span></div><ul class="compact-list">';
         latestUploads.forEach(function(v){
           var pt = parseTitle(v.title||'');
           var date = new Date(v.published);
@@ -366,7 +408,7 @@
         });
         splitBody += '</ul></section>';
 
-        splitBody += '<section class="stats-section" style="opacity:1;transform:none;margin-bottom:0;"><div class="stats-section-header"><span class="stats-section-emoji">🎞️</span><h3>Archive Origin</h3><span class="stats-section-note">oldest shows in the catalog</span></div><ul class="compact-list">';
+        splitBody += '<section class="stats-section" style="opacity:1;transform:none;margin-bottom:0;"><div class="stats-section-header"><span class="stats-section-emoji">🎞️</span><h3>Oldest shows</h3><span class="stats-section-note">oldest shows in the catalog</span></div><ul class="compact-list">';
         oldestShows.forEach(function(v){
           var pt = parseTitle(v.title||'');
           var date = new Date(v.show_date);
@@ -383,16 +425,8 @@
           lagBody += '<div class="type-card"><div class="type-card-name">Fastest Turnaround</div><div class="type-count">'+Math.min.apply(null,lags)+'<span class="type-count-unit">days</span></div><div class="type-sub">same-day or next-day drop</div></div>';
           lagBody += '<div class="type-card"><div class="type-card-name">Slowest Turnaround</div><div class="type-count">'+Math.max.apply(null,lags)+'<span class="type-count-unit">days</span></div><div class="type-sub">from show to upload</div></div>';
           lagBody += '</div>';
-          html += section('Upload Cadence', '⏱️', 'catalog turnaround times', lagBody);
+          html += section('Turnaround', '⏱️', 'catalog turnaround times', lagBody);
         }
-
-        // YouTube channel card
-        html += '<section class="stats-section"><div class="stats-section-header"><span class="stats-section-emoji">📺</span><h3>YouTube Channel</h3></div>';
-        html += '<a class="yt-card" href="https://www.youtube.com/@taster_media" target="_blank" rel="noopener">';
-        html += '<div class="yt-icon">▶</div>';
-        html += '<div class="yt-text"><div class="yt-handle">@taster_media</div><div class="yt-sub">Source of every video in this archive — subscribe on YouTube for uploads as they land.</div></div>';
-        html += '<div class="yt-arrow">Open on YouTube ↗</div>';
-        html += '</a></section>';
 
         var el = document.getElementById('stats-content');
         el.className = '';
@@ -432,7 +466,307 @@
         el.className = 'loading';
         el.textContent = 'Could not load catalog: ' + err.message;
       });
+    };
   </script>
-  <script>(function(){var y=document.querySelector('.footer-year');if(y)y.textContent=new Date().getFullYear();})();</script>
+  <script>
+    const API_BASE = 'https://delicate-rain-06f0taster-netstats-api.tastermedia.workers.dev';
+    const CREDS_KEY = 'webstats.creds';
+    const RANGE_KEY = 'webstats.range';
+    const RANGE_LABEL = { '24h': 'the previous 24 hours', week: 'the previous 7 days', '30d': 'the previous 30 days', '90d': 'the previous 90 days' };
+
+    const contentEl = document.getElementById('content');
+    const statusEl = document.getElementById('status');
+    const tabsEl = document.getElementById('tabs');
+    const nf = new Intl.NumberFormat('en-US');
+    const regionNames = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
+
+    let range = localStorage.getItem(RANGE_KEY) || 'week';
+    if (!tabsEl.querySelector(`[data-r="${range}"]`)) range = 'week';
+    let lastData = null, lastLoaded = 0, inflight = null;
+
+    function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    // ---------- label helpers ----------
+    function flag(cc){
+      if (!/^[A-Z]{2}$/.test(cc||'')) return '';
+      return String.fromCodePoint(...[...cc].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) + ' ';
+    }
+    function countryLabel(cc){
+      if (!cc) return 'Unknown';
+      let name = cc;
+      try { name = (regionNames && regionNames.of(cc)) || cc; } catch (e) {}
+      if (cc === 'US') name = 'United States';
+      return flag(cc) + name;
+    }
+    function referrerLabel(r){
+      if (!r) return 'Direct / bookmark / app';
+      const h = r.replace(/^www\./,'').replace(/^m\./,'');
+      const known = { 'youtube.com':'YouTube', 'youtu.be':'YouTube', 'google.com':'Google', 'facebook.com':'Facebook', 'l.facebook.com':'Facebook', 'lm.facebook.com':'Facebook', 'instagram.com':'Instagram', 'l.instagram.com':'Instagram', 't.co':'X / Twitter', 'x.com':'X / Twitter', 'reddit.com':'Reddit', 'old.reddit.com':'Reddit', 'bing.com':'Bing', 'duckduckgo.com':'DuckDuckGo', 'linkedin.com':'LinkedIn', 'lnkd.in':'LinkedIn' };
+      return known[h] || h;
+    }
+    const PRETTY = {
+      ChromeMobile:'Chrome (mobile)', MobileSafari:'Safari (iPhone/iPad)', Safari:'Safari', FirefoxMobile:'Firefox (mobile)',
+      SamsungBrowser:'Samsung Internet', SamsungInternet:'Samsung Internet', Firefox:'Firefox', Chrome:'Chrome', Edge:'Edge', EdgeMobile:'Edge (mobile)', Opera:'Opera',
+      MacOSX:'macOS', iOS:'iOS', Android:'Android', Windows:'Windows', Linux:'Linux', ChromeOS:'ChromeOS',
+      desktop:'Desktop', mobile:'Phone', tablet:'Tablet', Unknown:'Unknown', '':'Unknown',
+    };
+    const pretty = v => PRETTY[v] != null ? PRETTY[v] : (v || 'Unknown');
+
+    // Merge rows whose labels end up the same (e.g. youtube.com + m.youtube.com), drop self-referrals.
+    function groupRows(rows, keyField, labelFn, dropFn){
+      const m = new Map();
+      for (const r of rows || []) {
+        if (dropFn && dropFn(r[keyField])) continue;
+        const label = labelFn(r[keyField]);
+        const cur = m.get(label) || { label, visits: 0, pageviews: 0 };
+        cur.visits += r.visits || 0; cur.pageviews += r.pageviews || 0;
+        m.set(label, cur);
+      }
+      return [...m.values()].sort((a,b) => b.visits - a.visits || b.pageviews - a.pageviews);
+    }
+
+    function barBlock(rows, max){
+      rows = rows.filter(r => r.visits > 0);
+      if (!rows.length) return '<div class="ns-empty">No data for this range.</div>';
+      const total = rows.reduce((s,r)=>s+r.visits,0) || 1;
+      const top = Math.max(...rows.map(r=>r.visits), 1);
+      return rows.slice(0, max || 10).map(r => {
+        const pct = Math.max(2, r.visits/top*100);
+        const share = Math.round(r.visits/total*100);
+        return `<div class="bar-row"><div class="bar-label" title="${esc(r.label)}">${esc(r.label)}</div><div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%"></div></div><div class="bar-value">${nf.format(r.visits)}<small>${share}%</small></div></div>`;
+      }).join('');
+    }
+
+    // ---------- time series ----------
+    // Fill empty hours/days with zeros so the chart is a real timeline.
+    function buildBuckets(data){
+      const hourly = data.granularity === 'hour';
+      const map = new Map((data.series||[]).map(p => [hourly ? new Date(p.ts).toISOString() : p.ts, p]));
+      const out = [];
+      const until = new Date(data.window.until);
+      if (hourly) {
+        const step = 3600000;
+        let t = Math.floor(new Date(data.window.since).getTime()/step)*step + step;
+        const end = Math.floor(until.getTime()/step)*step;
+        for (; t <= end; t += step) {
+          const k = new Date(t).toISOString(); const p = map.get(k);
+          out.push({ t, visits: p ? p.visits : 0, pageviews: p ? p.pageviews : 0 });
+        }
+      } else {
+        let since = data.window.since.slice(0,10);
+        if (data.range === 'all' && data.series && data.series.length) since = data.series[0].ts; // start at first data
+        const d = new Date(since + 'T00:00:00Z');
+        const endKey = until.toISOString().slice(0,10);
+        for (; d.toISOString().slice(0,10) <= endKey; d.setUTCDate(d.getUTCDate()+1)) {
+          const k = d.toISOString().slice(0,10); const p = map.get(k);
+          out.push({ t: d.getTime(), day: k, visits: p ? p.visits : 0, pageviews: p ? p.pageviews : 0 });
+        }
+      }
+      // 7 days of single hours is too sparse to read, so roll hours up into your local days.
+      if (hourly && data.range === 'week') {
+        const days = new Map();
+        for (const b of out) {
+          const d = new Date(b.t);
+          const k = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+          const cur = days.get(k) || { t: b.t, day: k, visits: 0, pageviews: 0 };
+          cur.visits += b.visits; cur.pageviews += b.pageviews;
+          days.set(k, cur);
+        }
+        return { hourly: false, buckets: [...days.values()] };
+      }
+      return { hourly, buckets: out };
+    }
+
+    function fmtBucket(b, hourly, long){
+      if (hourly) {
+        const d = new Date(b.t);
+        return d.toLocaleString('en-US', long ? { weekday:'short', month:'short', day:'numeric', hour:'numeric' } : { hour:'numeric' });
+      }
+      const d = new Date(b.day + 'T12:00:00Z');
+      return d.toLocaleDateString('en-US', long ? { weekday:'short', month:'short', day:'numeric', year:'numeric', timeZone:'UTC' } : { month:'short', day:'numeric', timeZone:'UTC' });
+    }
+
+    function axisLabel(b, hourly, r){
+      if (!hourly) return fmtBucket(b, false, false);
+      const d = new Date(b.t);
+      return d.toLocaleString('en-US', r === '24h' ? { hour:'numeric' } : { weekday:'short', hour:'numeric' });
+    }
+
+    function chart(data){
+      const { hourly, buckets } = buildBuckets(data);
+      if (!buckets.length) return '<div class="ns-empty">No data for this range.</div>';
+      const W = 1000, H = 240, padL = 34, padB = 24, padT = 8;
+      const max = Math.max(...buckets.map(b=>b.visits), 1);
+      // Round the axis to steps of 1, 2 or 5 (x10^n) so gridlines land on clean numbers.
+      const raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+      const step = Math.max(1, [1, 2, 5, 10].map(m => m * mag).find(v => v >= raw) || 10 * mag);
+      const niceMax = Math.ceil(max / step) * step;
+      const n = buckets.length, slot = (W - padL) / n, bw = Math.max(1, slot * 0.72);
+      const y = v => padT + (H - padT - padB) * (1 - v/niceMax);
+      let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" id="chartSvg"><defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff2bd6"/><stop offset="100%" stop-color="#7a2bd6"/></linearGradient></defs>`;
+      // gridlines
+      for (let v = 0; v <= niceMax; v += step) {
+        const yy = y(v);
+        s += `<line x1="${padL}" x2="${W}" y1="${yy}" y2="${yy}" stroke="rgba(189,169,209,.14)" stroke-width="1"/>`;
+        s += `<text x="${padL-6}" y="${yy+4}" fill="#777" font-size="11" text-anchor="end" font-family="monospace">${v}</text>`;
+      }
+      // bars
+      buckets.forEach((b, i) => {
+        const x = padL + i*slot + (slot-bw)/2, top = y(b.visits);
+        s += `<rect class="bar" x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, H-padB-top).toFixed(1)}" rx="${Math.min(3,bw/3).toFixed(1)}"/>`;
+        s += `<rect data-i="${i}" x="${(padL+i*slot).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${H-padB}" fill="transparent"/>`;
+      });
+      // x labels: about 6 evenly spaced
+      const every = Math.max(1, Math.ceil(n / 6));
+      for (let i = 0; i < n; i += every) {
+        const x = padL + i*slot + slot/2;
+        s += `<text x="${x.toFixed(1)}" y="${H-6}" fill="#888" font-size="11" text-anchor="middle" font-family="monospace">${esc(axisLabel(buckets[i], hourly, data.range))}</text>`;
+      }
+      s += '</svg><div class="ns-tip" id="tip"></div>';
+      chart._buckets = buckets; chart._hourly = hourly;
+      return s;
+    }
+
+    function wireChart(){
+      const svg = document.getElementById('chartSvg'), tip = document.getElementById('tip');
+      if (!svg) return;
+      const box = svg.parentElement;
+      svg.addEventListener('mousemove', e => {
+        const i = e.target.getAttribute && e.target.getAttribute('data-i');
+        if (i == null) { tip.style.display = 'none'; return; }
+        const b = chart._buckets[+i];
+        tip.innerHTML = `${esc(fmtBucket(b, chart._hourly, true))}<br><b>${nf.format(b.visits)}</b> visits, ${nf.format(b.pageviews)} pageviews`;
+        const r = box.getBoundingClientRect();
+        tip.style.left = (e.clientX - r.left) + 'px';
+        tip.style.top = (e.clientY - r.top) + 'px';
+        tip.style.display = 'block';
+      });
+      svg.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+    }
+
+    // ---------- cards ----------
+    function delta(cur, prev, prevText){
+      if (prev == null) return '';
+      if (!prev) return cur ? '<span class="delta up">new</span>' : '<span class="delta flat">no change</span>';
+      const pct = Math.round((cur - prev) / prev * 100);
+      if (pct === 0) return '<span class="delta flat">no change</span>';
+      return `<span class="delta ${pct > 0 ? 'up' : 'down'}" title="vs ${esc(RANGE_LABEL[range] || 'previous period')} (${esc(prevText != null ? prevText : nf.format(prev))})">${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}%</span>`;
+    }
+
+    function render(data){
+      const t = data.totals || {}, p = data.previous;
+      const { hourly, buckets } = buildBuckets(data);
+      const peak = buckets.reduce((a,b) => b.visits > (a ? a.visits : -1) ? b : a, null);
+      const days = Math.max(1, data.range === 'all' ? buckets.length : (new Date(data.window.until) - new Date(data.window.since)) / 864e5);
+      const perDay = t.visits / days;
+      const ppv = t.visits ? t.pageviews / t.visits : 0;
+      const prevPpv = p && p.visits ? p.pageviews / p.visits : null;
+
+      const referrers = groupRows(data.referrers, 'referrer', referrerLabel, r => /(^|\.)taster\.media$/.test(r||''));
+      const countries = groupRows(data.countries, 'country', countryLabel);
+      const devices = groupRows(data.devices, 'device', pretty);
+      const browsers = groupRows(data.browsers, 'browser', pretty);
+      const os = groupRows(data.os, 'os', pretty);
+      const pages = groupRows(data.pages, 'path', v => (!v || v === '/index.html') ? '/' : v.replace(/\.html$/, ''));
+
+      contentEl.innerHTML = `
+        <div class="metrics-grid">
+          <div class="metric-card"><div class="metric-value">${nf.format(t.visits||0)}</div><div class="metric-label">Visits</div>${delta(t.visits||0, p && p.visits)}</div>
+          <div class="metric-card"><div class="metric-value">${nf.format(t.pageviews||0)}</div><div class="metric-label">Pageviews</div>${delta(t.pageviews||0, p && p.pageviews)}</div>
+          <div class="metric-card"><div class="metric-value">${perDay >= 10 ? nf.format(Math.round(perDay)) : perDay.toFixed(1)}</div><div class="metric-label">Visits per day</div></div>
+          <div class="metric-card"><div class="metric-value">${ppv.toFixed(2)}</div><div class="metric-label">Pages per visit</div>${prevPpv != null ? delta(Math.round(ppv*100), Math.round(prevPpv*100), prevPpv.toFixed(2)) : ''}</div>
+        </div>
+
+        <div class="ns-chart">
+          <h3>Visits ${hourly ? 'per hour' : 'per day'}${peak && peak.visits ? `<span>Busiest: ${esc(fmtBucket(peak, hourly, true))} (${nf.format(peak.visits)})</span>` : ''}</h3>
+          ${chart(data)}
+        </div>
+
+        <div class="ns-cols">
+          <div class="ns-section"><h3>Where visitors came from</h3>${barBlock(referrers, 10)}</div>
+          <div class="ns-section"><h3>Countries</h3>${barBlock(countries, 10)}</div>
+          <div class="ns-section"><h3>Devices</h3>${barBlock(devices, 5)}</div>
+          <div class="ns-section"><h3>Browsers</h3>${barBlock(browsers, 8)}</div>
+          <div class="ns-section"><h3>Operating systems</h3>${barBlock(os, 8)}</div>
+          ${pages.length > 1 ? `<div class="ns-section"><h3>Pages</h3>${barBlock(pages, 10)}</div>` : ''}
+        </div>
+      `;
+      wireChart();
+      if (window.onAuthed) window.onAuthed();
+    }
+
+    // ---------- loading ----------
+    function setTabs(){ tabsEl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.r === range)); }
+
+    function updateStatus(){
+      if (!localStorage.getItem(CREDS_KEY)) { statusEl.textContent = 'Visitors to taster.media'; return; }
+      const ago = lastLoaded ? Math.round((Date.now() - lastLoaded) / 1000) : null;
+      const when = ago == null ? '' : ago < 10 ? 'Updated just now' : ago < 60 ? `Updated ${ago}s ago` : `Updated ${Math.round(ago/60)}m ago`;
+      let since = '';
+      if (lastData && lastData.range === 'all' && lastData.series && lastData.series.length) {
+        since = ' · since ' + new Date(lastData.series[0].ts + 'T12:00:00Z').toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric', timeZone:'UTC' });
+      }
+      statusEl.innerHTML = `${esc(when)}${esc(since.replace(' · ', ', '))} <button id="refreshBtn">Refresh</button> <button id="logoutBtn">Sign out</button>`;
+      document.getElementById('refreshBtn').onclick = () => load(true);
+      document.getElementById('logoutBtn').onclick = () => { localStorage.removeItem(CREDS_KEY); lastData = null; showLogin(); updateStatus(); };
+    }
+
+    async function load(quiet){
+      const creds = localStorage.getItem(CREDS_KEY);
+      if (!creds) { showLogin(); return; }
+      const want = range;
+      if (lastData && quiet) contentEl.classList.add('ns-busy');
+      else contentEl.innerHTML = '<div class="ns-loading">Loading stats...</div>';
+      const req = inflight = fetch(`${API_BASE}/query?range=${encodeURIComponent(want)}`, { headers: { 'Authorization': 'Basic ' + creds }, cache: 'no-store' });
+      try {
+        const resp = await req;
+        if (req !== inflight) return; // a newer request replaced this one
+        if (resp.status === 401) { localStorage.removeItem(CREDS_KEY); showLogin('Wrong password. Try again.'); return; }
+        const body = await resp.json().catch(() => null);
+        if (!resp.ok || !body || body.error) {
+          throw new Error((body && (body.message || body.hint || body.error)) || ('HTTP ' + resp.status));
+        }
+        lastData = body; lastLoaded = Date.now();
+        render(body);
+      } catch (e) {
+        if (req !== inflight) return;
+        if (lastData && quiet) { statusEl.textContent = 'Refresh failed, showing last numbers: ' + e.message; return; }
+        contentEl.innerHTML = `<div class="ns-error">Couldn't load stats.\n\n${esc(e.message)}</div>`;
+      } finally {
+        if (req === inflight) { contentEl.classList.remove('ns-busy'); updateStatus(); }
+      }
+    }
+
+    function showLogin(err){
+      if (window.onLocked) window.onLocked();
+      contentEl.innerHTML = `
+        <div class="ns-login">
+          <h2>Stats are private</h2><p>Enter the password to see video and traffic numbers.</p>
+          ${err ? `<div class="err">${esc(err)}</div>` : ''}
+          <input type="password" id="pw" placeholder="Password" autocomplete="current-password" autofocus />
+          <button id="loginBtn">Enter</button>
+        </div>`;
+      const pw = document.getElementById('pw');
+      const submit = () => {
+        const val = pw.value || '';
+        if (!val) return;
+        localStorage.setItem(CREDS_KEY, btoa('admin:' + val)); // Basic auth; username is ignored
+        load();
+      };
+      document.getElementById('loginBtn').addEventListener('click', submit);
+      pw.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+    }
+
+    tabsEl.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      range = b.dataset.r; localStorage.setItem(RANGE_KEY, range); setTabs(); load();
+    });
+    setInterval(() => { if (!document.hidden && lastData) load(true); }, 60000);
+    setInterval(updateStatus, 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && lastData && Date.now() - lastLoaded > 60000) load(true); });
+
+    setTabs();
+    load();
+  </script>
 </body>
 </html>
