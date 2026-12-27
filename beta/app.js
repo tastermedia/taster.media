@@ -143,7 +143,7 @@
     return '<section class="row"><div class="row-head"><h2>' + esc(title) + '</h2>' + 
       (moreHref ? '<a href="' + moreHref + '">See all</a>' : '') + '</div>' +
       '<div class="track-wrap"><button class="nudge l" aria-label="Scroll left" tabindex="-1">' + ICON.left + '</button>' +
-      '<div class="track' + (big ? ' big' : '') + '">' + list.map(tile).join('') + '</div>' +
+      '<div class="track' + (big ? ' big' : '') + '">' + list.map(function (x) { return tile(x); }).join('') + '</div>' +
       '<button class="nudge r" aria-label="Scroll right" tabindex="-1">' + ICON.right + '</button></div></section>';
   }
 
