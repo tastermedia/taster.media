@@ -126,6 +126,7 @@ main{outline:none}
 .badges{position:absolute;left:8px;top:8px;display:flex;gap:6px}
 .badge{background:rgba(26,6,38,.82);color:var(--paper);font-size:.74rem;font-weight:700;padding:3px 8px;border-radius:6px;backdrop-filter:blur(4px)}
 .badge.b360{background:var(--ring);color:var(--night)}
+.badge.blive{background:var(--ink);color:#fff}
 .badge.sbd{color:var(--amber)}
 .badge.aud{color:var(--ring)}
 .tile h3{margin:10px 0 0;font-size:1.02rem;font-weight:700;line-height:1.25}
@@ -300,7 +301,7 @@ html.pano-lock,html.pano-lock body{overflow:hidden}
 
   /* tiles: badges off the picture, one quiet line of details instead */
   .badges .badge{display:none}
-  .badges .badge.b360{display:inline-block}
+  .badges .badge.b360,.badges .badge.blive{display:inline-block}
   .tile .meta{display:block;color:var(--amber);font-size:.8rem;font-weight:600;margin-top:1px}
   .tile h3{font-size:.98rem;margin-top:8px}
   .tile p{font-size:.84rem}

@@ -82,14 +82,14 @@
     var audio = (t.match(/\b(SBD|AUD|MTX|Cam Mic)\b/) || [])[1] || '';
     if (!audio && /soundboard audio/i.test(t)) audio = 'SBD';
     if (!audio && /audience mic audio/i.test(t)) audio = 'AUD';
-    var parts = t.split(' - ').slice(1).filter(function (p) { return !/4k|multicam|single cam|^(SBD|AUD|MTX|Cam Mic)$|soundboard audio|audience mic audio/i.test(p); });
+    var parts = t.split(' - ').slice(1).filter(function (p) { return !/4k|multicam|single cam|^livestream$|^(SBD|AUD|MTX|Cam Mic)$|soundboard audio|audience mic audio/i.test(p); });
     var extra = parts.join(', ').replace(/\s+in Fabulous 360!?/i, '');
     var date = v.show_date ? new Date(v.show_date) : null;
     return {
       id: v.id, title: t, views: v.views || 0, published: new Date(v.published), date: date,
       year: date ? date.getUTCFullYear() : null,
       artists: artists, artistLabel: artistRaw, venue: venue, venueSlug: slug(venue),
-      cam: cam, audio: audio, extra: extra, full: /full show/i.test(t), collab: v.collab || '', shownDate: v.date_unknown ? null : date
+      cam: cam, audio: audio, extra: extra, full: /full show/i.test(t), collab: v.collab || '', live: !!v.livestream, shownDate: v.date_unknown ? null : date
     };
   }
 
@@ -115,12 +115,13 @@
     if (s.cam === '360') badges += '<span class="badge b360">360</span>';
     else badges += '<span class="badge">' + esc(s.cam) + '</span>';
     if (s.audio) badges += '<span class="badge ' + (s.audio === 'SBD' ? 'sbd' : 'aud') + '">' + (s.audio === 'SBD' ? 'SBD' : s.audio === 'MTX' ? 'MTX' : 'AUD') + '</span>';
+    if (s.live) badges = '<span class="badge blive">Livestream</span>' + badges;
     if (s.collab) badges += '<span class="badge">With ' + esc(s.collab) + '</span>';
     var line = [s.venue, s.shownDate ? fmtDate(s.shownDate) : ''].filter(Boolean).join(', ');
     return '<a class="tile" href="#/show/' + s.id + '">' +
       '<div class="thumb"><img loading="lazy" src="' + thumb(s.id) + '" alt="" /><div class="badges">' + badges + '</div></div>' +
       '<h3>' + esc(s.artistLabel) + '</h3>' +
-      '<p class="meta">' + esc([s.cam === '360' ? '' : s.cam, s.audio === 'SBD' ? 'SBD' : s.audio ? 'AUD' : '', s.collab ? 'with ' + s.collab : ''].filter(Boolean).join(', ')) + '</p>' +
+      '<p class="meta">' + esc([s.live ? 'Livestream' : '', s.cam === '360' ? '' : s.cam, s.audio === 'SBD' ? 'SBD' : s.audio ? 'AUD' : '', s.collab ? 'with ' + s.collab : ''].filter(Boolean).join(', ')) + '</p>' +
       '<p>' + esc(line) + (s.extra && !/^full show$/i.test(s.extra) ? '<br>' + esc(s.extra) : '') + '</p>' +
       '</a>';
   }
@@ -226,6 +227,7 @@
         (fp ? row('Front Porch', fp.shows.length + ' shows and counting', fp.shows.slice().sort(byShowDate).slice(0, 20), '#/artist/front-porch') : '') +
         row('Look around in 360', 'Drag the video to look anywhere on stage', SHOWS.filter(function (s) { return s.cam === '360'; }).sort(byViews), '#/shows?f=360') +
         (winfield ? row('Winfield, every stage', 'Walnut Valley Festival in Kansas', winfield.shows.slice().sort(byViews).slice(0, 20), '#/venue/winfield') : '') +
+        (SHOWS.some(function (s) { return s.live; }) ? row('Livestreams', 'Switched live and streamed as it happened', SHOWS.filter(function (s) { return s.live; }).sort(byShowDate), '#/shows?f=live') : '') +
         row('Single Cam', 'One camera, the whole set', SHOWS.filter(function (s) { return s.cam === 'Single Cam'; }).sort(byViews).slice(0, 20), '#/shows?f=single') +
       '</div>';
 
@@ -239,6 +241,7 @@
       if (f === 'multicam' && x.cam !== 'Multicam') return false;
       if (f === 'single' && x.cam !== 'Single Cam') return false;
       if (f === '360' && x.cam !== '360') return false;
+      if (f === 'live' && !x.live) return false;
       if (q) {
         var hay = (x.title + ' ' + x.venue + ' ' + (x.year || '')).toLowerCase();
         return q.toLowerCase().split(/\s+/).every(function (w) { return hay.indexOf(w) > -1; });
@@ -251,7 +254,7 @@
     main.innerHTML = '<div class="page">' +
       '<div class="page-head"><h1>' + (q ? 'Shows matching “' + esc(q) + '”' : 'Every show') + '</h1>' +
       '<p><b>' + list.length + '</b> ' + (list.length === 1 ? 'show' : 'shows') + (q ? ' found.' : ', free to watch, start to finish.') + '</p></div>' +
-      '<div class="filters" role="group" aria-label="Camera">' + chip('All', f === 'all', link('all', s)) + chip('Multicam', f === 'multicam', link('multicam', s)) + chip('Single Cam', f === 'single', link('single', s)) + chip('360', f === '360', link('360', s)) + '</div>' +
+      '<div class="filters" role="group" aria-label="Camera">' + chip('All', f === 'all', link('all', s)) + chip('Multicam', f === 'multicam', link('multicam', s)) + chip('Single Cam', f === 'single', link('single', s)) + chip('360', f === '360', link('360', s)) + (SHOWS.some(function (x) { return x.live; }) ? chip('Livestreams', f === 'live', link('live', s)) : '') + '</div>' +
       '<div class="filters" role="group" aria-label="Sort">' + chip('Most watched', s === 'views', link(f, 'views')) + chip('Newest uploads', s === 'new', link(f, 'new')) + chip('Show date', s === 'date', link(f, 'date')) + '</div>' +
       grid(list) + '</div>';
   }
@@ -338,11 +341,12 @@
     var proof = SHOWS.filter(function (s) { return s.cam === 'Multicam'; }).sort(byViews).slice(0, 10);
     main.innerHTML = '<div class="page"><div class="book">' +
       '<div><h1>Get your whole set on camera</h1>' +
-        '<p class="lede">We film full shows in 4k from several angles, take the audio straight off the board, and edit the entire set into one video. Fans who missed it get to see it, and you get something worth sharing.</p>' +
+        '<p class="lede">We film full shows in 4k from several angles, take the audio straight off the board, and edit the entire set into one video, or stream it live. Fans who missed it get to see it, and you get something worth sharing.</p>' +
         '<ul class="gets">' +
           '<li><b>Several 4k cameras</b><span>Wide shots of the stage plus close-ups on hands and faces, cut together so it feels like standing at the front.</span></li>' +
           '<li><b>Audio from the soundboard</b><span>When the room allows it, we record the board mix, so it sounds like your show and not like a phone.</span></li>' +
           '<li><b>The full show</b><span>Every song from the first tune to the encore, not a highlight reel.</span></li>' +
+          '<li><b>Livestreams too</b><span>We can switch the cameras live and stream the show as it happens, with the board mix, then post the full stream afterward.</span></li>' +
           '<li><b>Posted where people watch</b><span>It goes up on the Taster Media YouTube channel and here, ready for you to share.</span></li>' +
         '</ul>' +
         '<div class="proof"><h2>Shows we have filmed</h2><div class="track-wrap"><div class="track">' + proof.map(tile).join('') + '</div></div></div>' +
@@ -351,6 +355,7 @@
         '<div class="two"><div class="field"><label for="bName">Your name</label><input id="bName" required autocomplete="name" /></div>' +
         '<div class="field"><label for="bEmail">Email</label><input id="bEmail" type="email" required autocomplete="email" /></div></div>' +
         '<div class="field"><label for="bBand">Band or venue</label><input id="bBand" required /></div>' +
+        '<div class="field"><label for="bWhat">What you need</label><select id="bWhat"><option>Filmed show</option><option>Livestream</option><option>Both</option><option>Not sure yet</option></select></div>' +
         '<div class="two"><div class="field"><label for="bDate">Show date</label><input id="bDate" type="date" /></div>' +
         '<div class="field"><label for="bWhere">Venue and city</label><input id="bWhere" placeholder="Knuckleheads, Kansas City" /></div></div>' +
         '<div class="field"><label for="bMsg">Anything else</label><textarea id="bMsg" placeholder="Set length, number of players, what you want the video for"></textarea></div>' +
@@ -366,12 +371,12 @@
       var missing = ['bName', 'bEmail', 'bBand'].filter(function (id) { return !v(id); });
       var done = document.getElementById('formDone');
       if (missing.length) { done.style.display = 'block'; done.style.color = 'var(--amber)'; done.textContent = 'Add your name, email and band or venue so we can reply.'; document.getElementById(missing[0]).focus(); return; }
-      var subject = 'Shoot request: ' + v('bBand') + (v('bDate') ? ' on ' + v('bDate') : '');
+      var subject = (v('bWhat') === 'Livestream' ? 'Livestream request: ' : 'Shoot request: ') + v('bBand') + (v('bDate') ? ' on ' + v('bDate') : '');
       var btn = e.target.querySelector('button[type=submit]');
       if (document.getElementById('bHoney').value) return; // bots fill the hidden field
       btn.disabled = true; btn.textContent = 'Sending...';
       done.style.display = 'none';
-      var body = 'Name: ' + v('bName') + '\nEmail: ' + v('bEmail') + '\nBand or venue: ' + v('bBand') + '\nShow date: ' + (v('bDate') || 'not set') + '\nVenue and city: ' + (v('bWhere') || 'not set') + '\n\n' + v('bMsg');
+      var body = 'Name: ' + v('bName') + '\nEmail: ' + v('bEmail') + '\nBand or venue: ' + v('bBand') + '\nWhat they need: ' + v('bWhat') + '\nShow date: ' + (v('bDate') || 'not set') + '\nVenue and city: ' + (v('bWhere') || 'not set') + '\n\n' + v('bMsg');
       var mail = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
       if (!FORM_KEY) { location.href = mail; btn.disabled = false; btn.textContent = 'Send request'; done.style.display = 'block'; done.style.color = ''; done.textContent = 'Your email app should open with everything filled in. If it does not, write to ' + EMAIL + '.'; return; }
       var ctl = window.AbortController ? new AbortController() : null;
@@ -381,7 +386,7 @@
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
           access_key: FORM_KEY, subject: subject, from_name: 'taster.media booking form', replyto: v('bEmail'),
-          name: v('bName'), email: v('bEmail'), 'band or venue': v('bBand'),
+          name: v('bName'), email: v('bEmail'), 'band or venue': v('bBand'), 'what they need': v('bWhat'),
           'show date': v('bDate') || 'not set', 'venue and city': v('bWhere') || 'not set', message: v('bMsg') || '(none)'
         })
       }).then(function (r) { clearTimeout(timer); return r; }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {

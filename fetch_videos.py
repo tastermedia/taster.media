@@ -122,6 +122,7 @@ ID_DATE_OVERRIDES = {
 
 # Title text overrides — corrected display titles keyed by video ID
 TITLE_TEXT_OVERRIDES = {
+    'Ky_QZWsHwsI': "Jingle Jam (live) from Roots Music Project 2026 - Livestream - Multicam - SBD",
     'z7YT7XCMVaI': "Leftover Salmon (live) from Arch Deluxe 2026 - Full Set - 4k Multi-cam - Soundboard Audio",
     'WuUsgJqPnu4': "brown whörnet (live) somewhere in Austin - Single Cam - AUD",
     'eccWVQe5yAE': "Front Porch (live) from KC Backer Party - Set 2 in Fabulous 360! - AUD",
@@ -189,12 +190,13 @@ videos = []
 skipped_not_live = []
 for i in range(0, len(video_ids), 50):
     batch = ",".join(video_ids[i:i+50])
-    data = api(f"videos?part=snippet,statistics&id={batch}")
+    data = api(f"videos?part=snippet,statistics,liveStreamingDetails&id={batch}")
     for item in data["items"]:
         title = TITLE_TEXT_OVERRIDES.get(item["id"], item["snippet"]["title"])
         title = normalize_cam_terms(title)
         vid_id = item["id"]
-        if "(live)" not in title.lower() and vid_id not in LIVE_EXCEPTIONS:
+        is_stream = "liveStreamingDetails" in item and vid_id not in EXCLUDE_IDS
+        if "(live)" not in title.lower() and vid_id not in LIVE_EXCEPTIONS and not is_stream:
             skipped_not_live.append((vid_id, title))
             continue
         if vid_id in EXCLUDE_IDS:
@@ -206,6 +208,11 @@ for i in range(0, len(video_ids), 50):
         if vid_id in ID_DATE_OVERRIDES:
             id_date, id_type = ID_DATE_OVERRIDES[vid_id]
             videos.append({"id":vid_id,"title":title,"views":views,"published":published,"show_date":id_date,"type":id_type})
+            continue
+        if is_stream:
+            # Livestreams: date is when the stream started
+            show_date = item["liveStreamingDetails"].get("actualStartTime") or published
+            videos.append({"id":vid_id,"title":title,"views":views,"published":published,"show_date":show_date,"type":"4k","livestream":True})
             continue
         show_date = apply_title_overrides(title) or parse_show_date(desc, pub_dt) or parse_show_date(title, pub_dt) or published
         videos.append({"id":vid_id,"title":title,"views":views,"published":published,"show_date":show_date,"type":"360" if is_360(title) else "4k"})
