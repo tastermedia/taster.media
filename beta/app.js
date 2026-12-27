@@ -82,7 +82,7 @@
     var audio = (t.match(/\b(SBD|AUD|MTX|Cam Mic)\b/) || [])[1] || '';
     if (!audio && /soundboard audio/i.test(t)) audio = 'SBD';
     if (!audio && /audience mic audio/i.test(t)) audio = 'AUD';
-    var parts = t.split(' - ').slice(1).filter(function (p) { return !/4k|multicam|single cam|^livestream$|^(SBD|AUD|MTX|Cam Mic)$|soundboard audio|audience mic audio/i.test(p); });
+    var parts = t.split(' - ').slice(1).filter(function (p) { return !/4k|multicam|single cam|^livestream$|^full (show|set)$|^(SBD|AUD|MTX|Cam Mic)$|soundboard audio|audience mic audio/i.test(p); });
     var extra = parts.join(', ').replace(/\s+in Fabulous 360!?/i, '');
     var date = v.show_date ? new Date(v.show_date) : null;
     return {
