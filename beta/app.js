@@ -156,6 +156,7 @@
   }
 
   function grid(list) {
+    if (list.length === 1) return '<div class="feature-solo">' + feature(list[0]) + '</div>';
     return list.length ? '<div class="grid">' + list.map(tile).join('') + '</div>' : '<p class="empty">No shows match that. Try a band name, a venue or a year.</p>';
   }
 

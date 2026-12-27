@@ -411,3 +411,6 @@ html.pano-lock,html.pano-lock body{overflow:hidden}
 @media (max-width:760px){.sk-hero{height:74svh}.sk-row{grid-template-columns:72vw 72vw;overflow:hidden}}
 @media (prefers-reduced-motion:reduce){.sk-row i{animation:none}}
 .wall-peek.below{transform:translate(-50%,28px) scale(.96)}.wall-peek.below.on{transform:translate(-50%,28px) scale(1)}
+.feature-solo{margin-top:8px}
+main:focus,main:focus-visible{outline:none}
+.book{max-width:none}
