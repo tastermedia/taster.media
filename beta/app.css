@@ -340,3 +340,7 @@ html.pano-lock,html.pano-lock body{overflow:hidden}
 
   .foot-in{padding:26px 16px 20px}
 }
+
+.foot .foot-tag{font-family:var(--display);font-size:1.6rem;color:var(--paper);margin-bottom:14px}
+.hero h1{margin-bottom:24px}
+@media (max-width:760px){.hero h1{margin-bottom:18px}}

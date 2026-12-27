@@ -122,7 +122,6 @@
     var count = heroOrder.length > 1 ? '<span class="hero-count">' + (heroPos + 1) + ' of ' + heroOrder.length + '</span>' : '';
     return '<p class="hero-tag"><span class="live-dot" aria-hidden="true"></span>Featured show' + count + '</p>' +
       '<h1><a href="#/artist/' + slug(f.artists[0]) + '">' + esc(f.artistLabel) + '</a></h1>' +
-      '<p class="hero-where">Live at ' + esc(where) + '. ' + what + (f.audio === 'SBD' ? ', mixed straight off the soundboard.' : '.') + '</p>' +
       '<div class="btns"><a class="btn btn-play" href="#/show/' + f.id + '">' + ICON.play + 'Watch the full show</a>' +
       '<a class="btn btn-ghost btn-more" href="#/artist/' + slug(f.artists[0]) + '">More from ' + esc(f.artists[0]) + '</a>' +
       (heroOrder.length > 1 ? '<button class="btn btn-ghost btn-next" id="heroNext" type="button" aria-label="Next featured show"><span>Next show</span>' + ICON.right + '</button>' : '') + '</div>';
@@ -368,7 +367,7 @@
     var path = qi > -1 ? h.slice(0, qi) : h;
     var params = new URLSearchParams(qi > -1 ? h.slice(qi + 1) : '');
     var parts = path.split('/').filter(Boolean);
-    document.title = 'Taster Media - full live shows, filmed right';
+    document.title = 'Taster Media - Live music, served whole.';
     var nav = parts[0] === 'artist' ? 'artists' : parts[0] === 'venue' ? 'venues' : parts[0] === 'show' ? 'shows' : (parts[0] || '');
     document.querySelectorAll('[data-nav]').forEach(function (a) { a.classList.toggle('on', a.dataset.nav === nav); });
 
