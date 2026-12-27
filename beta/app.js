@@ -18,7 +18,7 @@
     'mountain-grass-unit': 'Four young pickers out of Birmingham, Alabama, with razor-sharp picking, plenty of improvising and four-part harmony.',
     'henhouse-prowlers': "Chicago's bluegrass ambassadors. They have carried the music to more than 30 countries and pick up folk songs wherever they land.",
     'leftover-salmon': 'The Boulder band that invented Polyethnic Cajun Slamgrass in 1989 and helped start the whole jamgrass scene.',
-    'shadowgrass': 'Five pickers who started jamming together at the Grayson County Fiddlers Convention in Elk Creek, Virginia, back in 2014. Fast picking, big harmonies and songs that reach well past the jam crowd.',
+    'shadowgrass': "Virginia bluegrass that picks fast, sings big and writes songs you'll hum on the way home.",
     'improvement-movement': 'An Atlanta prog-rock quartet that bills itself as a social betterment campaign and a non-denominational cult. Angular, jumpy and eccentric, held together by four-part harmony.',
     'the-spooklights': 'Banjos and beats. Ozark string-band tradition run through homemade electronics.',
     'moonshroom': 'Kansas City Americana started by songwriters Lily B Moonflower and Jake Keegan. Bluegrass roots with cosmic grooves and rock and roll energy on top.',
