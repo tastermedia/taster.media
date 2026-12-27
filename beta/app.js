@@ -187,13 +187,11 @@
   }
   function heroCopy(f) {
     var where = [f.venue, f.shownDate ? fmtDate(f.shownDate) : ''].filter(Boolean).join(', ');
-    var what = f.cam === 'Multicam' ? 'Filmed on multiple 4k cameras' : 'Filmed in 4k';
     var count = heroOrder.length > 1 ? '<span class="hero-count">' + (heroPos + 1) + ' of ' + heroOrder.length + '</span>' : '';
-    return '<p class="hero-tag"><span class="live-dot" aria-hidden="true"></span>Featured show' + count + '</p>' +
-      '<h1><a href="#/artist/' + slug(f.artists[0]) + '">' + esc(f.artistLabel) + '</a></h1>' +
-      (BLURBS[slug(f.artists[0])] ? '<p class="hero-blurb">' + esc(BLURBS[slug(f.artists[0])]) + '</p>' : '') +
+    return '<div class="cap-text"><p class="hero-tag"><span class="live-dot" aria-hidden="true"></span>Featured show' + count + '</p>' +
+      '<h2 class="cap-name"><a href="#/artist/' + slug(f.artists[0]) + '">' + esc(f.artistLabel) + '</a></h2>' +
+      '<p class="cap-where">' + esc(where) + '</p></div>' +
       '<div class="btns"><a class="btn btn-play" href="#/show/' + f.id + '">' + ICON.play + 'Watch the full show</a>' +
-      '<a class="btn btn-ghost btn-more" href="#/artist/' + slug(f.artists[0]) + '">More from ' + esc(f.artists[0]) + '</a>' +
       (heroOrder.length > 1 ? '<button class="btn btn-ghost btn-next" id="heroNext" type="button" aria-label="Next featured show"><span>Next show</span>' + ICON.right + '</button>' : '') + '</div>';
   }
   function heroIframe(f) {
@@ -226,7 +224,8 @@
     }
     setTimeout(function () { old.forEach(function (n) { n.remove(); }); }, first ? 0 : 700);
     copy.classList.remove('swap'); void copy.offsetWidth; if (!first) copy.classList.add('swap');
-    copy.innerHTML = heroCopy(f) + '<p class="stats-line"><b>' + nf.format(SHOWS.length) + '</b> shows from <b>' + Object.keys(ARTISTS).length + '</b> bands.</p>';
+    copy.innerHTML = heroCopy(f);
+    var intro = document.getElementById('intro'); if (intro) intro.style.setProperty('--glow', 'url("' + thumb(f.id, true) + '")');
     var next = document.getElementById('heroNext');
     if (next) next.addEventListener('click', function () {
       heroPos = (heroPos + 1) % heroOrder.length;
@@ -237,6 +236,7 @@
 
   function homeRows(fp, winfield) {
     return row('Most watched', '', SHOWS.slice().sort(byViews).slice(0, 16), '#/shows?s=views', true) +
+      aboutStrip() +
       row('Just added', '', SHOWS.slice().sort(byNewest).slice(0, 16), '#/shows?s=new') +
       row('Full multicam shows', '', SHOWS.filter(function (s) { return s.cam === 'Multicam' && s.full; }).sort(byViews).slice(0, 20), '#/shows?f=multicam') +
       (fp ? row('Front Porch', '', fp.shows.slice().sort(byShowDate).slice(0, 20), '#/artist/front-porch') : '') +
@@ -246,6 +246,18 @@
       row('Single Cam', '', SHOWS.filter(function (s) { return s.cam === 'Single Cam'; }).sort(byViews).slice(0, 20), '#/shows?f=single');
   }
 
+  function aboutStrip() {
+    var places = Object.keys(VENUES).map(function (k) { return VENUES[k]; }).sort(function (a, b) { return b.shows.length - a.shows.length; }).slice(0, 8);
+    return '<section class="about" aria-labelledby="aboutHead">' +
+      '<div class="about-copy"><h2 id="aboutHead">Who is behind the camera</h2>' +
+        '<p>Taster Media is a small crew with more than 20 years in television and live event production. We set up several cameras, take the feed straight off the board, cut the whole set together and post it free, so the show lives on after the lights come up.</p>' +
+        '<div class="btns"><a class="btn btn-play" href="#/book">Book Taster Media</a><a class="btn btn-ghost" href="https://www.youtube.com/@taster_media?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a></div></div>' +
+      '<div class="about-proof">' +
+        '<ul class="proof-nums"><li><b>' + SHOWS.length + '</b>full shows</li><li><b>' + Object.keys(ARTISTS).length + '</b>bands</li><li><b>' + SHOWS.filter(function (x) { return x.audio === 'SBD'; }).length + '</b>with the board mix</li></ul>' +
+        '<p class="proof-label">Filmed at</p><p class="proof-places">' + places.map(function (v) { return '<a href="#/venue/' + v.slug + '">' + esc(v.name) + '</a>'; }).join('') + '</p>' +
+      '</div></section>';
+  }
+
   function home() {
     // Background video on every screen size, phones included. Skipped for reduced motion or data saver.
     var heroVideo = !reduceMotion && !(navigator.connection && navigator.connection.saveData);
@@ -253,14 +265,22 @@
     var winfield = VENUES['winfield'];
     if (!heroOrder) { heroOrder = heroPool(); heroPos = 0; }
 
+    var nBands = Object.keys(ARTISTS).length, nVenues = Object.keys(VENUES).length;
     main.innerHTML =
-      '<section class="hero" aria-label="Featured show">' +
-        '<div class="hero-media" id="heroMedia"></div>' +
-        '<div class="oil" aria-hidden="true"><i></i><i></i><i></i></div>' +
-        '<div class="hero-copy" id="heroCopy" aria-live="polite"></div>' +
+      '<section class="intro" id="intro">' +
+        '<div class="intro-brand">' +
+          '<p class="intro-kicker"><img src="/images/logo.webp" alt="" width="34" height="34" />Taster Media</p>' +
+          '<h1 class="intro-title">Live music, served whole.</h1>' +
+          '<p class="intro-pitch">We film full live shows in 4k, on several cameras with the soundboard mix whenever the room allows, and put every set online free, start to finish.</p>' +
+          '<div class="btns"><a class="btn btn-play" href="#/shows">Browse ' + SHOWS.length + ' shows</a><a class="btn btn-ghost" href="#/book">Book Taster Media</a></div>' +
+          '<p class="intro-facts"><b>' + SHOWS.length + '</b> shows, <b>' + nBands + '</b> bands, <b>' + nVenues + '</b> venues and festivals</p>' +
+        '</div>' +
+        '<figure class="intro-feature" aria-label="Featured show">' +
+          '<div class="frame" id="heroMedia"></div>' +
+          '<figcaption class="caption" id="heroCopy" aria-live="polite"></figcaption>' +
+        '</figure>' +
       '</section>' +
-      '<div class="rows">' + homeRows(fp, winfield) +
-      '</div>';
+      '<div class="rows">' + homeRows(fp, winfield) + '</div>';
 
     showHero(heroOrder[heroPos], heroVideo, true);
     wireRows();
@@ -363,6 +383,7 @@
         '</dl>' +
         (twin ? '<a class="twin" href="#/show/' + twin.id + '">' + (twin.cam === '360' ? 'This night is also in 360°. Look around the stage' : 'Also filmed in ' + twin.cam + ' this night. Watch that cut') + '</a>' : '') +
         (BLURBS[slug(s.artists[0])] ? '<p class="show-blurb">' + esc(BLURBS[slug(s.artists[0])]) + '</p>' : '') +
+        '<p class="credit">Filmed by <b>Taster Media</b>. <a href="#/book">Book us for your show</a> or <a href="https://www.youtube.com/@taster_media?sub_confirmation=1" target="_blank" rel="noopener">subscribe on YouTube</a>.</p>' +
         '<div class="show-actions"><a class="btn btn-ghost" href="https://www.youtube.com/watch?v=' + s.id + '" target="_blank" rel="noopener">Open on YouTube</a>' +
         '<button class="btn btn-ghost" id="copyBtn">Copy link</button></div>' +
         (s.cam === '360' ? '<p class="note">Press play, then drag the picture or use the buttons under the video to look around.</p>' : '') +
