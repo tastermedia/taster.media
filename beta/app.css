@@ -443,3 +443,6 @@ html{scrollbar-gutter:stable}
 
 /* footer links wrap as a set on phones */
 @media (max-width:760px){.foot-links a,.foot p a{display:inline-block;margin:0 14px 8px 0}}
+/* labels in the scrolling chip rows must not shrink under the chips */
+.chip-label{flex:none;white-space:nowrap}
+.filters .chip{flex:none}

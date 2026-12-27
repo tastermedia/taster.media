@@ -236,24 +236,14 @@
   }
 
   function homeRows(fp, winfield) {
-    var used = {};
-    function fresh(list, n, min) {
-      var keep = list.filter(function (x) { return !used[x.id]; });
-      if (keep.length < (min || 6)) keep = list; // too few new ones: allow repeats rather than a stub row
-      keep = keep.slice(0, n);
-      keep.forEach(function (x) { used[x.id] = 1; });
-      return keep;
-    }
-    var out = '';
-    out += row('Most watched', '', fresh(SHOWS.slice().sort(byViews), 12), '#/shows?s=views', true);
-    out += row('Just added', '', fresh(SHOWS.slice().sort(byNewest), 14), '#/shows?s=new');
-    if (SHOWS.some(function (s) { return s.live; })) out += row('Livestreams', '', fresh(SHOWS.filter(function (s) { return s.live; }).sort(byShowDate), 10, 1), '#/shows?f=live');
-    out += row('Full multicam shows', '', fresh(SHOWS.filter(function (s) { return s.cam === 'Multicam' && s.full; }).sort(byViews), 20), '#/shows?f=multicam');
-    if (fp) out += row('Front Porch', '', fresh(fp.shows.slice().sort(byShowDate), 20), '#/artist/front-porch');
-    out += row('Look around in 360', '', fresh(SHOWS.filter(function (s) { return s.cam === '360'; }).sort(byViews), 20), '#/shows?f=360');
-    if (winfield) out += row('Winfield, every stage', '', fresh(winfield.shows.slice().sort(byViews), 20), '#/venue/winfield');
-    out += row('Single Cam', '', fresh(SHOWS.filter(function (s) { return s.cam === 'Single Cam'; }).sort(byViews), 20), '#/shows?f=single');
-    return out;
+    return row('Most watched', '', SHOWS.slice().sort(byViews).slice(0, 16), '#/shows?s=views', true) +
+      row('Just added', '', SHOWS.slice().sort(byNewest).slice(0, 16), '#/shows?s=new') +
+      row('Full multicam shows', '', SHOWS.filter(function (s) { return s.cam === 'Multicam' && s.full; }).sort(byViews).slice(0, 20), '#/shows?f=multicam') +
+      (fp ? row('Front Porch', '', fp.shows.slice().sort(byShowDate).slice(0, 20), '#/artist/front-porch') : '') +
+      row('Look around in 360', '', SHOWS.filter(function (s) { return s.cam === '360'; }).sort(byViews), '#/shows?f=360') +
+      (winfield ? row('Winfield, every stage', '', winfield.shows.slice().sort(byViews).slice(0, 20), '#/venue/winfield') : '') +
+      (SHOWS.some(function (s) { return s.live; }) ? row('Livestreams', '', SHOWS.filter(function (s) { return s.live; }).sort(byShowDate), '#/shows?f=live') : '') +
+      row('Single Cam', '', SHOWS.filter(function (s) { return s.cam === 'Single Cam'; }).sort(byViews).slice(0, 20), '#/shows?f=single');
   }
 
   function home() {
