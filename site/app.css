@@ -530,3 +530,11 @@ html{scrollbar-gutter:stable}
   .hero-split .caption{padding:14px 16px;gap:12px}
   .hero-split .caption .btns{width:100%}
 }
+
+/* hero content always clears the fixed top bar; on phones leave a window of video above the title */
+.hero.hero-split{padding-top:clamp(96px,14vh,140px)}
+@media (max-width:760px){
+  .hero.hero-split{padding-top:calc(64px + 24svh);min-height:0}
+  .hero-split::after{background:linear-gradient(0deg,var(--night) 0%,rgba(26,6,38,.55) 22%,rgba(26,6,38,.05) 55%,rgba(26,6,38,.35) 100%)}
+  .hero-split .caption{background:rgba(26,6,38,.42)}
+}
