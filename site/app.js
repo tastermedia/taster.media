@@ -224,7 +224,7 @@
     });
   }
   function heroIframe(f) {
-    return '<iframe class="hero-vid" tabindex="-1" aria-hidden="true" title="" allow="autoplay; encrypted-media" src="https://www.youtube.com/embed/' + f.id + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + f.id + '&start=' + f.heroStart + '&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1"></iframe>';
+    return '<iframe class="hero-vid" tabindex="-1" aria-hidden="true" title="" allow="autoplay; encrypted-media" src="https://www.youtube.com/embed/' + f.id + '?autoplay=1&mute=1&cc_load_policy=0&controls=0&loop=1&playlist=' + f.id + '&start=' + f.heroStart + '&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1"></iframe>';
   }
   function showHero(f, heroVideo, first) {
     var media = document.getElementById('heroMedia'), copy = document.getElementById('heroCopy');
@@ -496,7 +496,7 @@
     wireRows();
 
     document.getElementById('playBtn').addEventListener('click', function () {
-      document.getElementById('player').innerHTML = '<iframe title="' + esc(s.artistLabel) + ' live" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + s.id + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1"></iframe>';
+      document.getElementById('player').innerHTML = '<iframe title="' + esc(s.artistLabel) + ' live" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + s.id + '?autoplay=1&rel=0&cc_load_policy=0&playsinline=1&enablejsapi=1"></iframe>';
       if (s.cam === '360' && window.Pano) window.__pano = window.Pano.attach(document.querySelector('#player iframe'), document.getElementById('player'));
     });
     document.getElementById('copyBtn').addEventListener('click', function (e) {
@@ -627,12 +627,21 @@
   });
 
   // Captions start off in every embedded player. Viewers can still turn them on.
+  var capOff = new WeakMap();
   window.addEventListener('message', function (e) {
     var host = ''; try { host = new URL(e.origin).hostname; } catch (err) { return; }
     if (!/(^|\.)youtube(-nocookie)?\.com$/.test(host) || !e.source) return;
     var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
-    if (d && (d.event === 'onReady' || d.event === 'initialDelivery' || d.event === 'onApiChange')) {
-      try { e.source.postMessage(JSON.stringify({ event: 'command', func: 'unloadModule', args: ['captions'] }), '*'); } catch (err) {}
+    // YouTube can load captions late (after playback starts, or from a signed-in viewer's own
+    // "always show captions" setting on the youtube.com player), so switch them off again then.
+    var playing = d && d.event === 'infoDelivery' && d.info && d.info.playerState === 1;
+    if (d && (d.event === 'onReady' || d.event === 'initialDelivery' || d.event === 'onApiChange' || playing)) {
+      var n = capOff.get(e.source) || 0;
+      if (playing && n > 6) return;
+      capOff.set(e.source, n + 1);
+      [['unloadModule', ['captions']], ['unloadModule', ['cc']], ['setOption', ['captions', 'track', {}]]].forEach(function (c) {
+        try { e.source.postMessage(JSON.stringify({ event: 'command', func: c[0], args: c[1] }), '*'); } catch (err) {}
+      });
     }
   });
   document.addEventListener('load', function (ev) {
