@@ -398,7 +398,9 @@ def hero_start(desc, dur):
         return int(max(60, min(dur * 0.3, dur - 180))), 0
     return 420, 0
 # Hand-picked highlight moments (seconds) win over the automatic pick.
-HERO_START_OVERRIDES = {}
+HERO_START_OVERRIDES = {
+    '5Mj2WksIs-s': 1720,  # Shadowgrass, Lucia 2025 Set 2 (automatic pick landed between songs)
+}
 hs_from_ts = 0
 for v in videos:
     desc, dur = META.get(v["id"], ("", 0))
