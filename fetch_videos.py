@@ -397,46 +397,16 @@ def hero_start(desc, dur):
     if dur:
         return int(max(60, min(dur * 0.3, dur - 180))), 0
     return 420, 0
-# Best signal when YouTube has one: the "Most replayed" graph on the watch page, i.e. the
-# moments viewers rewind to. Only fetched for featured-show candidates (1,000+ views, not 360),
-# skipping the first and last 8% of the video, and starting a few seconds before the peak.
-def most_replayed(vid, dur):
-    try:
-        req = urllib.request.Request(f"https://www.youtube.com/watch?v={vid}&hl=en",
-            headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
-                     "Accept-Language": "en-US,en;q=0.9", "Cookie": "CONSENT=YES+1; SOCS=CAI"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            html = r.read().decode("utf-8", "ignore")
-    except Exception as e:
-        print(f"  most replayed: {vid} fetch failed ({e})")
-        return None
-    pts = [(int(a), float(c)) for a, c in re.findall(r'"startMillis":"?(\d+)"?,"durationMillis":"?\d+"?,"intensityScoreNormalized":([\d.eE-]+)', html)]
-    if len(pts) < 20 or not dur:
-        return None
-    lo, hi = dur * 0.08 * 1000, dur * 0.92 * 1000
-    pts = [p for p in pts if lo <= p[0] <= hi]
-    if not pts:
-        return None
-    # smooth over neighbours so one spike from a skipped-to setlist moment does not win
-    best, best_score = None, -1
-    for i in range(len(pts)):
-        win = pts[max(0, i - 1): i + 2]
-        sc = sum(c for _, c in win) / len(win)
-        if sc > best_score:
-            best, best_score = pts[i][0], sc
-    return max(0, int(best / 1000) - 5)
-
-hs_from_ts = hs_from_mr = 0
+# Hand-picked highlight moments (seconds) win over the automatic pick.
+HERO_START_OVERRIDES = {}
+hs_from_ts = 0
 for v in videos:
     desc, dur = META.get(v["id"], ("", 0))
     v["hero_start"], n = hero_start(desc, dur)
     if n: hs_from_ts += 1
-    if v["views"] >= 1000 and v["type"] != "360":
-        mr = most_replayed(v["id"], dur)
-        if mr is not None:
-            v["hero_start"] = mr
-            hs_from_mr += 1
-print(f"Highlights: {hs_from_mr} from YouTube's most-replayed graph, {hs_from_ts} videos have song timestamps; the rest start 30% in")
+    if v["id"] in HERO_START_OVERRIDES:
+        v["hero_start"] = HERO_START_OVERRIDES[v["id"]]
+print(f"Highlights: {hs_from_ts} of {len(videos)} videos have song timestamps; {len(HERO_START_OVERRIDES)} hand-picked; the rest start 30% in")
 for v in sorted(videos, key=lambda x: -x["views"])[:15]:
     d = META.get(v["id"], ("", 0))[1]
     print(f"  {v['id']}  start {v['hero_start']}s of {d}s  {v['title'][:60]}")
