@@ -206,8 +206,25 @@
       '<button class="btn btn-ghost btn-sound" id="heroSound" type="button" aria-pressed="' + heroSound + '" aria-label="' + (heroSound ? 'Mute the featured show' : 'Hear the featured show') + '">' + (heroSound ? ICON.soundOn : ICON.soundOff) + '<span>' + (heroSound ? 'Sound on' : 'Sound off') + '</span></button>' +
       (heroOrder.length > 1 ? '<button class="btn btn-ghost btn-next" id="heroNext" type="button" aria-label="Next featured show"><span>Next show</span>' + ICON.right + '</button>' : '') + '</div>';
   }
+  var DEBUG = /[?&]debug\b/.test(location.search), dbgEl = null;
+  function dbg(msg) {
+    if (!DEBUG) return;
+    if (!dbgEl) { dbgEl = document.createElement('pre'); dbgEl.style.cssText = 'position:fixed;left:6px;right:6px;bottom:80px;z-index:200;max-height:40vh;overflow:auto;margin:0;padding:8px;font:11px/1.35 monospace;background:rgba(0,0,0,.85);color:#7fffd4;border-radius:8px;white-space:pre-wrap'; document.body.appendChild(dbgEl); }
+    dbgEl.textContent = (new Date().toISOString().slice(14, 22) + ' ' + msg + '\n' + dbgEl.textContent).slice(0, 4000);
+  }
+  if (DEBUG) {
+    dbg('UA ' + navigator.userAgent);
+    dbg('reduceMotion ' + reduceMotion + ' saveData ' + !!(navigator.connection && navigator.connection.saveData));
+    window.addEventListener('message', function (e) {
+      if (!/youtube/.test(e.origin)) return;
+      var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+      if (!d) return;
+      var info = d.info && typeof d.info === 'object' ? JSON.stringify({ playerState: d.info.playerState, muted: d.info.muted, currentTime: d.info.currentTime && Math.round(d.info.currentTime) }) : String(d.info || '');
+      if (d.event !== 'infoDelivery' || d.info.playerState !== undefined) dbg(e.origin.replace('https://', '') + ' ' + d.event + ' ' + info);
+    });
+  }
   function heroIframe(f) {
-    return '<iframe class="hero-vid" tabindex="-1" aria-hidden="true" title="" allow="autoplay; encrypted-media" src="https://www.youtube-nocookie.com/embed/' + f.id + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + f.id + '&start=' + f.heroStart + '&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1"></iframe>';
+    return '<iframe class="hero-vid" tabindex="-1" aria-hidden="true" title="" allow="autoplay; encrypted-media" src="https://www.youtube.com/embed/' + f.id + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + f.id + '&start=' + f.heroStart + '&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1"></iframe>';
   }
   function showHero(f, heroVideo, first) {
     var media = document.getElementById('heroMedia'), copy = document.getElementById('heroCopy');
@@ -221,6 +238,8 @@
     if (heroVideo) {
       media.insertAdjacentHTML('beforeend', heroIframe(f));
       var vid = media.lastElementChild; heroVid = vid;
+      dbg('hero iframe added for ' + f.id + ' start ' + f.heroStart);
+      vid.addEventListener('load', function () { dbg('hero iframe load event'); });
       // Only fade the video in once it is really playing. If a phone blocks autoplay,
       // the still picture (with its slow zoom) simply stays.
       var onPlay = function (e) {
@@ -239,7 +258,9 @@
     copy.classList.remove('swap'); void copy.offsetWidth; if (!first) copy.classList.add('swap');
     copy.innerHTML = heroCopy(f);
     var snd = document.getElementById('heroSound');
+    if (!heroVideo) dbg('hero video skipped (reduce motion or data saver)');
     if (snd) { if (!heroVideo) snd.hidden = true; snd.addEventListener('click', function () {
+      dbg('sound tapped, now ' + !heroSound);
       heroSound = !heroSound; applyHeroSound();
       snd.setAttribute('aria-pressed', heroSound); snd.setAttribute('aria-label', heroSound ? 'Mute the featured show' : 'Hear the featured show');
       snd.innerHTML = (heroSound ? ICON.soundOn : ICON.soundOff) + '<span>' + (heroSound ? 'Sound on' : 'Sound off') + '</span>';
