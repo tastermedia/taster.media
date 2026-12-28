@@ -572,3 +572,35 @@ html{scrollbar-gutter:stable}
 .sub-link{color:var(--ring);font-weight:700;text-decoration:none}
 .sub-link:hover{text-decoration:underline}
 @media (max-width:760px){.about-line{margin:4px 16px 32px;padding:18px 0}.about-line .btns{flex-direction:column;width:100%;gap:12px}.about-line .btn-play{width:100%;justify-content:center}}
+
+/* hero video framing: cover the hero with just enough overscan to hide YouTube's own
+   title bar and corners, and keep the top of the frame (heads) instead of centering */
+.hero-split .hero-media{container-type:size}
+.hero-split .hero-media iframe{
+  width:calc(max(100cqw, 100cqh * 16 / 9) * 1.18);height:calc(max(100cqh, 100cqw * 9 / 16) * 1.18);
+  top:0;left:50%;transform:translate(-50%,-7.5%)}
+
+/* take 2: on wide screens the hero is far wider than 16:9, so cover-cropping keeps only a
+   horizontal slice of the frame. Pinning that slice to the top showed the lighting truss.
+   Keep the slice just below the middle of the frame, where the band usually is. */
+.hero-split .hero-media iframe{
+  width:calc(max(100cqw, 100cqh * 16 / 9) * 1.12);height:calc(max(100cqh, 100cqw * 9 / 16) * 1.12);
+  top:52%;left:50%;transform:translate(-50%,-52%)}
+
+/* featured show sound toggle */
+.btn-sound svg{width:18px;height:18px;flex:none}
+.btn-sound.on{border-color:var(--ring);color:var(--ring)}
+@media (max-width:760px){.caption .btn-sound{width:52px;height:52px;padding:0;justify-content:center;flex:none}.caption .btn-sound span{display:none}.caption .btn-sound svg{width:20px;height:20px}}
+/* take 3: nudge the kept slice up so heads stay in on wide screens, less overscan */
+.hero-split .hero-media iframe{
+  width:calc(max(100cqw, 100cqh * 16 / 9) * 1.08);height:calc(max(100cqh, 100cqw * 9 / 16) * 1.08);
+  top:42%;transform:translate(-50%,-42%)}
+/* take 4: when the hero is wider than 16:9, stop cropping top and bottom. Fit the video to the
+   hero's height so the whole frame shows (heads included), park it on the right behind the
+   featured show box, and fade its left edge into the blurred still that fills the rest. */
+@container (aspect-ratio > 16/9){
+  .hero-split .hero-media iframe{
+    height:106cqh;width:calc(106cqh * 16 / 9);
+    top:50%;left:auto;right:0;transform:translate(3%,-50%);
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%);mask-image:linear-gradient(90deg,transparent 0,#000 22%)}
+}
