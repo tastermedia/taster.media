@@ -268,7 +268,7 @@
     hero.classList.add('intro-pending');
     var shade = document.createElement('div'); shade.className = 'logo-shade';
     var disc = document.createElement('img'); disc.className = 'logo-fly'; disc.alt = ''; disc.src = real.currentSrc || real.src;
-    var size = Math.min(window.innerWidth * 0.62, window.innerHeight * 0.56, 440);
+    var size = Math.min(window.innerWidth * 0.86, window.innerHeight * 0.72, 620);
     disc.style.width = disc.style.height = size + 'px';
     disc.style.marginLeft = disc.style.marginTop = (-size / 2) + 'px';
     document.body.appendChild(shade); document.body.appendChild(disc);
@@ -285,12 +285,12 @@
     var start = function () {
       if (finished) return;
       var drop = disc.animate([
-        { transform: 'rotate(-900deg) scale(1.9)', opacity: 0, filter: 'blur(8px)' },
+        { transform: 'rotate(-1260deg) scale(1.9)', opacity: 0, filter: 'blur(8px)' },
         { transform: 'rotate(10deg) scale(1)', opacity: 1, filter: 'blur(0)', offset: .62, easing: 'ease-out' },
         { transform: 'rotate(-6deg) scale(1.04,.96)', offset: .74 },
         { transform: 'rotate(3deg) scale(.98,1.02)', offset: .86 },
         { transform: 'rotate(0deg) scale(1)' }
-      ], { duration: 1600, easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'forwards' });
+      ], { duration: 2600, easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'forwards' });
       anims.push(drop);
       drop.onfinish = function () {
         setTimeout(function () {
@@ -305,12 +305,12 @@
           anims.push(glide, shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 750, fill: 'forwards' }));
           hero.classList.remove('intro-pending');
           glide.onfinish = done;
-        }, 350);
+        }, 100);
       };
     };
     real.style.visibility = 'hidden';
     (disc.decode ? disc.decode() : Promise.resolve()).then(start, start);
-    setTimeout(done, 6000); // never leave the page covered
+    setTimeout(done, 7000); // never leave the page covered
   }
 
   function home() {
