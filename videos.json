@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T05:20:26.545004+00:00",
+  "updated": "2026-12-28T16:26:16.097320+00:00",
   "channel": "UC4jtpyiA5WIQsObGh5E2oCg",
   "total": 109,
   "videos": [
@@ -10,15 +10,17 @@
       "published": "2026-12-19T07:32:57Z",
       "show_date": "2026-12-18T00:00:00+00:00",
       "type": "4k",
-      "livestream": true
+      "livestream": true,
+      "hero_start": 6339
     },
     {
       "id": "ykh3HsUGBqk",
       "title": "Rapidgrass (live) from eTown Hall 2026 - Full Show - 4k Multicam - SBD",
-      "views": 130,
+      "views": 133,
       "published": "2026-12-14T18:38:33Z",
       "show_date": "2026-12-11T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 2202
     },
     {
       "id": "VDsJxv-GphI",
@@ -26,15 +28,17 @@
       "views": 103,
       "published": "2026-11-08T22:56:55Z",
       "show_date": "2026-08-20T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1593
     },
     {
       "id": "e0eUi_m-p-Q",
       "title": "East Nash Grass (live) from Knuckleheads 2026 - Full Show - 4k Multicam - SBD",
-      "views": 6728,
+      "views": 6734,
       "published": "2026-08-12T20:11:45Z",
       "show_date": "2026-08-07T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1606
     },
     {
       "id": "kpeDMkBvCRw",
@@ -42,23 +46,26 @@
       "views": 187,
       "published": "2026-07-24T19:28:48Z",
       "show_date": "2026-07-20T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 60
     },
     {
       "id": "aHBdxN_CvzE",
       "title": "Henhouse Prowlers (live) from Rotterdam Bluegrass Festival 2026 - Full Show - 4k Multicam - AUD",
-      "views": 309,
+      "views": 311,
       "published": "2026-08-13T14:09:30Z",
       "show_date": "2026-07-05T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 886
     },
     {
       "id": "JXIAqsCxSOo",
       "title": "Kin'Gongolo Kiniata (live) from Rotterdam Bluegrass Festival 2026 - Full Show - 4k Multicam - AUD",
-      "views": 171,
+      "views": 172,
       "published": "2026-08-17T15:41:58Z",
       "show_date": "2026-07-04T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 726
     },
     {
       "id": "wtF3olAx_5U",
@@ -66,7 +73,8 @@
       "views": 132,
       "published": "2026-07-28T15:11:43Z",
       "show_date": "2026-07-04T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 624
     },
     {
       "id": "HNs1kkOguzA",
@@ -74,7 +82,8 @@
       "views": 204,
       "published": "2026-07-28T11:54:18Z",
       "show_date": "2026-07-02T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 939
     },
     {
       "id": "CF1IaiufCgs",
@@ -82,7 +91,8 @@
       "views": 36,
       "published": "2026-06-23T07:49:42Z",
       "show_date": "2026-06-03T00:00:00+00:00",
-      "type": "360"
+      "type": "360",
+      "hero_start": 738
     },
     {
       "id": "G8Y1rMyj5eE",
@@ -90,7 +100,8 @@
       "views": 45,
       "published": "2026-06-23T07:49:34Z",
       "show_date": "2026-06-03T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 823
     },
     {
       "id": "Gpy03SwfLn8",
@@ -98,15 +109,17 @@
       "views": 57,
       "published": "2026-08-04T21:36:51Z",
       "show_date": "2026-05-02T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1050
     },
     {
       "id": "bOwWMZaIYQ0",
       "title": "Mountain Grass Unit (live) from Arch Deluxe 2026 - Night 2 - Full Show - Single Cam - SBD",
-      "views": 3772,
+      "views": 3780,
       "published": "2026-06-23T18:58:11Z",
       "show_date": "2026-05-02T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1314
     },
     {
       "id": "VxYDvN5VBnw",
@@ -114,24 +127,27 @@
       "views": 55,
       "published": "2026-06-22T06:40:48Z",
       "show_date": "2026-05-02T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1253
     },
     {
       "id": "yCIG7zZNjoo",
       "title": "Leftover Salmon (live) from Arch Deluxe 2026 - Full Show - 4k Multicam - SBD",
-      "views": 3571,
+      "views": 3573,
       "published": "2026-05-22T00:00:05Z",
       "show_date": "2026-05-02T00:00:00+00:00",
       "type": "4k",
-      "collab": "Leftover Salmon"
+      "collab": "Leftover Salmon",
+      "hero_start": 1907
     },
     {
       "id": "k4TQR38P3xs",
       "title": "Mountain Grass Unit (live) from Arch Deluxe 2026 - Night 1 - Full Show - 4k Multicam - SBD",
-      "views": 4946,
+      "views": 4953,
       "published": "2026-08-06T00:31:57Z",
       "show_date": "2026-05-01T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1339
     },
     {
       "id": "nqYtgDs2Xko",
@@ -139,15 +155,17 @@
       "views": 188,
       "published": "2026-08-04T04:55:57Z",
       "show_date": "2026-05-01T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 760
     },
     {
       "id": "0crY8c657yM",
       "title": "The Hillbenders (live) from Arch Deluxe 2026 - Full Show - 4k Multicam - AUD",
-      "views": 201,
+      "views": 203,
       "published": "2026-06-27T17:41:16Z",
       "show_date": "2026-05-01T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 2148
     },
     {
       "id": "EHwZUMj4sw4",
@@ -155,15 +173,17 @@
       "views": 51,
       "published": "2026-06-22T06:44:19Z",
       "show_date": "2026-04-02T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 881
     },
     {
       "id": "rDEatJTL5WA",
       "title": "The Matchsellers & Friends (live) from Tall Trellis Brewing 2026 - Full Show - 4k Multicam - SBD",
-      "views": 418,
+      "views": 421,
       "published": "2026-03-10T15:14:34Z",
       "show_date": "2026-03-08T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 2528
     },
     {
       "id": "INKbnG-UDC8",
@@ -171,15 +191,17 @@
       "views": 180,
       "published": "2026-03-09T14:06:47Z",
       "show_date": "2026-02-22T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 769
     },
     {
       "id": "M9pVsdSfYE4",
       "title": "Henhouse Prowlers (live) from Knuckleheads 2026 - Full Show - 4k Multicam - SBD",
-      "views": 1004,
+      "views": 1006,
       "published": "2026-02-27T16:21:26Z",
       "show_date": "2026-02-22T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1768
     },
     {
       "id": "3BvZP4Znq94",
@@ -187,7 +209,8 @@
       "views": 964,
       "published": "2026-01-22T00:47:39Z",
       "show_date": "2026-01-18T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 2592
     },
     {
       "id": "IRbidX7njZo",
@@ -195,7 +218,8 @@
       "views": 129,
       "published": "2026-02-13T00:15:47Z",
       "show_date": "2025-12-20T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1644
     },
     {
       "id": "lcajOd5FKAM",
@@ -203,7 +227,8 @@
       "views": 85,
       "published": "2026-02-13T00:14:05Z",
       "show_date": "2025-12-20T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1716
     },
     {
       "id": "Z1x2yA-bVZo",
@@ -211,7 +236,8 @@
       "views": 75,
       "published": "2026-02-13T00:13:45Z",
       "show_date": "2025-12-20T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1487
     },
     {
       "id": "c5ZjLthLEkM",
@@ -219,7 +245,8 @@
       "views": 54,
       "published": "2026-02-13T00:13:23Z",
       "show_date": "2025-12-20T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1424
     },
     {
       "id": "ICEzvfjMoHw",
@@ -227,7 +254,8 @@
       "views": 55,
       "published": "2026-02-13T00:12:38Z",
       "show_date": "2025-12-20T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1614
     },
     {
       "id": "kN539naAAtA",
@@ -235,7 +263,8 @@
       "views": 604,
       "published": "2025-12-23T18:55:21Z",
       "show_date": "2025-12-18T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1627
     },
     {
       "id": "nNCcbA2wP34",
@@ -243,23 +272,26 @@
       "views": 138,
       "published": "2025-12-20T00:22:26Z",
       "show_date": "2025-12-18T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1112
     },
     {
       "id": "oi1ZsaFGDDc",
       "title": "Front Porch (live) from Lucia 2025 - Full Show - 4k Multicam - SBD",
-      "views": 250,
+      "views": 252,
       "published": "2026-08-14T02:30:34Z",
       "show_date": "2025-11-23T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1690
     },
     {
       "id": "5Mj2WksIs-s",
       "title": "Shadowgrass (live) from Lucia 2025 - Set 2 - 4k Multicam - SBD",
-      "views": 3042,
+      "views": 3046,
       "published": "2025-11-26T14:48:56Z",
       "show_date": "2025-11-19T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1144
     },
     {
       "id": "sbS3kh2ipkQ",
@@ -267,7 +299,8 @@
       "views": 59,
       "published": "2026-02-03T23:21:27Z",
       "show_date": "2025-10-11T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1130
     },
     {
       "id": "VqFnBIL4tHw",
@@ -275,15 +308,17 @@
       "views": 119,
       "published": "2026-02-11T03:51:17Z",
       "show_date": "2025-10-10T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 804
     },
     {
       "id": "Pc_lSdrv3H0",
       "title": "Mountain Grass Unit (live) from Hillberry 2025 - Full Show - 4k Multicam - SBD",
-      "views": 8314,
+      "views": 8318,
       "published": "2026-02-10T20:45:38Z",
       "show_date": "2025-10-10T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 3454
     },
     {
       "id": "r08yIarOHU4",
@@ -291,15 +326,17 @@
       "views": 157,
       "published": "2025-12-17T16:35:01Z",
       "show_date": "2025-10-09T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 976
     },
     {
       "id": "12sPE1oDkH4",
       "title": "Front Porch (live) from Hillberry 2025 - Full Show - 4k Multicam - SBD",
-      "views": 6025,
+      "views": 6030,
       "published": "2025-11-04T16:49:04Z",
       "show_date": "2025-10-09T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1599
     },
     {
       "id": "5BmffJ-MFsg",
@@ -307,7 +344,8 @@
       "views": 1129,
       "published": "2025-11-13T15:33:12Z",
       "show_date": "2025-10-04T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1597
     },
     {
       "id": "dEpxVoaqbP8",
@@ -315,7 +353,8 @@
       "views": 154,
       "published": "2025-10-08T13:55:36Z",
       "show_date": "2025-10-04T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1115
     },
     {
       "id": "yeyi0680Q-o",
@@ -323,7 +362,8 @@
       "views": 77,
       "published": "2025-10-04T18:49:09Z",
       "show_date": "2025-09-20T00:00:00+00:00",
-      "type": "360"
+      "type": "360",
+      "hero_start": 597
     },
     {
       "id": "pWZDxY0824c",
@@ -331,7 +371,8 @@
       "views": 162,
       "published": "2025-09-30T16:07:29Z",
       "show_date": "2025-09-20T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 520
     },
     {
       "id": "FChpsYzqlEQ",
@@ -339,7 +380,8 @@
       "views": 169,
       "published": "2025-09-27T00:02:35Z",
       "show_date": "2025-09-20T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 813
     },
     {
       "id": "uWHYKLg72IE",
@@ -347,7 +389,8 @@
       "views": 158,
       "published": "2025-10-03T03:39:01Z",
       "show_date": "2025-09-16T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1584
     },
     {
       "id": "4mS8xtfxbLE",
@@ -355,7 +398,8 @@
       "views": 60,
       "published": "2026-08-14T02:29:04Z",
       "show_date": "2025-08-30T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1031
     },
     {
       "id": "sPu8r12eKyc",
@@ -363,7 +407,8 @@
       "views": 94,
       "published": "2025-09-05T05:14:01Z",
       "show_date": "2025-08-29T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 2031
     },
     {
       "id": "vtv_MGe5LDc",
@@ -371,7 +416,8 @@
       "views": 153,
       "published": "2025-10-17T18:50:33Z",
       "show_date": "2025-08-28T00:00:00+00:00",
-      "type": "360"
+      "type": "360",
+      "hero_start": 1471
     },
     {
       "id": "osY-P8Vc9Bc",
@@ -379,7 +425,8 @@
       "views": 138,
       "published": "2025-09-15T00:07:07Z",
       "show_date": "2025-08-28T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1466
     },
     {
       "id": "0Jprv8XmSx8",
@@ -387,7 +434,8 @@
       "views": 77,
       "published": "2025-09-07T15:33:38Z",
       "show_date": "2025-08-27T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 420
     },
     {
       "id": "zzmkJFJe_Y4",
@@ -395,7 +443,8 @@
       "views": 10,
       "published": "2025-09-08T23:03:26Z",
       "show_date": "2025-08-26T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 420
     },
     {
       "id": "sGaLqE7swGo",
@@ -403,7 +452,8 @@
       "views": 39,
       "published": "2026-02-21T17:30:52Z",
       "show_date": "2025-08-23T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1295
     },
     {
       "id": "1heAqxnBc68",
@@ -411,7 +461,8 @@
       "views": 172,
       "published": "2025-09-12T02:57:47Z",
       "show_date": "2025-08-23T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1292
     },
     {
       "id": "eccWVQe5yAE",
@@ -419,7 +470,8 @@
       "views": 21,
       "published": "2025-08-16T21:35:06Z",
       "show_date": "2025-08-15T00:00:00+00:00",
-      "type": "360"
+      "type": "360",
+      "hero_start": 420
     },
     {
       "id": "bCcbZOiq32w",
@@ -427,23 +479,26 @@
       "views": 10,
       "published": "2025-08-16T17:06:22Z",
       "show_date": "2025-08-15T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 420
     },
     {
       "id": "z9F-1DoLDMg",
       "title": "Improvement Movement (live) from Knuckleheads 2025 - Full Show - 4k Multicam - SBD",
-      "views": 3657,
+      "views": 3659,
       "published": "2025-08-12T01:17:57Z",
       "show_date": "2025-08-10T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 4308
     },
     {
       "id": "yNhJ6I9akQw",
       "title": "Magoo (live) from Lovegrass 2025 - Full Show - Single Cam - AUD",
-      "views": 758,
+      "views": 760,
       "published": "2026-02-17T17:17:45Z",
       "show_date": "2025-08-08T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1533
     },
     {
       "id": "5s3TVwGdtQg",
@@ -451,7 +506,8 @@
       "views": 143,
       "published": "2025-09-01T14:15:39Z",
       "show_date": "2025-08-08T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 2561
     },
     {
       "id": "Nms1u655oLg",
@@ -459,15 +515,17 @@
       "views": 267,
       "published": "2025-08-07T22:04:07Z",
       "show_date": "2025-08-03T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 976
     },
     {
       "id": "P6anEkCEDDQ",
       "title": "East Nash Grass (live) from Lucia 2025 - Full Show - 4k Multicam - SBD",
-      "views": 14007,
+      "views": 14012,
       "published": "2025-07-29T21:36:04Z",
       "show_date": "2025-07-23T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1554
     },
     {
       "id": "RBV2Rm7RuoY",
@@ -475,7 +533,8 @@
       "views": 155,
       "published": "2025-07-25T14:09:24Z",
       "show_date": "2025-07-23T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 875
     },
     {
       "id": "nioEXdSpqak",
@@ -483,15 +542,17 @@
       "views": 67,
       "published": "2025-08-11T17:28:45Z",
       "show_date": "2025-07-19T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 420
     },
     {
       "id": "zGZLec4CRfw",
       "title": "Moonshroom (live) from Pickin' On Picknic 2025 - Full Show - 4k Multicam - SBD",
-      "views": 727,
+      "views": 728,
       "published": "2025-07-16T21:34:51Z",
       "show_date": "2025-07-10T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1009
     },
     {
       "id": "oqt5Ytju8VM",
@@ -499,7 +560,8 @@
       "views": 89,
       "published": "2025-07-17T22:29:41Z",
       "show_date": "2025-06-28T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1374
     },
     {
       "id": "8YTzPisPEAM",
@@ -507,7 +569,8 @@
       "views": 59,
       "published": "2025-07-18T20:08:26Z",
       "show_date": "2025-06-22T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1905
     },
     {
       "id": "swscjfyTW-E",
@@ -515,7 +578,8 @@
       "views": 66,
       "published": "2025-07-27T14:34:14Z",
       "show_date": "2025-06-21T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 420
     },
     {
       "id": "EbFw-EguGfU",
@@ -523,7 +587,8 @@
       "views": 332,
       "published": "2025-07-02T14:57:00Z",
       "show_date": "2025-06-20T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 2314
     },
     {
       "id": "5vmijBomkcw",
@@ -531,7 +596,8 @@
       "views": 158,
       "published": "2025-08-11T17:28:37Z",
       "show_date": "2025-06-07T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1362
     },
     {
       "id": "WL7Xg8--k8U",
@@ -539,7 +605,8 @@
       "views": 424,
       "published": "2025-06-25T21:50:35Z",
       "show_date": "2025-06-06T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 836
     },
     {
       "id": "EklPeX4QiMw",
@@ -547,7 +614,8 @@
       "views": 106,
       "published": "2025-06-01T23:14:30Z",
       "show_date": "2025-05-30T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1014
     },
     {
       "id": "lUA7Fd4chF8",
@@ -555,7 +623,8 @@
       "views": 77,
       "published": "2025-05-15T20:01:37Z",
       "show_date": "2025-05-13T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1003
     },
     {
       "id": "FWXeGa4ZEEo",
@@ -563,15 +632,17 @@
       "views": 260,
       "published": "2025-05-16T04:35:57Z",
       "show_date": "2025-05-04T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 60
     },
     {
       "id": "awePJCjoNes",
       "title": "Tall Tall Trees (live) from Knuckleheads Gospel Lounge 2025 - Full Show - 4k Multicam - SBD",
-      "views": 482,
+      "views": 483,
       "published": "2025-04-30T21:43:18Z",
       "show_date": "2025-04-23T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1198
     },
     {
       "id": "9fr4NV-E7-w",
@@ -579,7 +650,8 @@
       "views": 62,
       "published": "2025-04-25T14:56:59Z",
       "show_date": "2025-04-23T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 909
     },
     {
       "id": "bsQkyVYA8I8",
@@ -587,7 +659,8 @@
       "views": 63,
       "published": "2025-08-13T23:07:32Z",
       "show_date": "2025-04-13T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 2667
     },
     {
       "id": "18Gq18K467Q",
@@ -595,7 +668,8 @@
       "views": 137,
       "published": "2025-04-18T00:24:13Z",
       "show_date": "2025-04-13T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 583
     },
     {
       "id": "UExNYPOI0UU",
@@ -603,7 +677,8 @@
       "views": 173,
       "published": "2025-03-31T15:46:39Z",
       "show_date": "2025-03-27T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 879
     },
     {
       "id": "ZDEv_tcomcQ",
@@ -611,7 +686,8 @@
       "views": 95,
       "published": "2025-04-13T13:53:49Z",
       "show_date": "2025-02-08T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1631
     },
     {
       "id": "gcXg0gaUJCY",
@@ -619,7 +695,8 @@
       "views": 70,
       "published": "2025-02-11T20:37:36Z",
       "show_date": "2025-02-08T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1178
     },
     {
       "id": "nFQafZQWYO8",
@@ -627,15 +704,17 @@
       "views": 181,
       "published": "2025-04-11T18:15:13Z",
       "show_date": "2025-01-30T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1783
     },
     {
       "id": "gCblBvhoF_M",
       "title": "Mike Dillon & Punkadelick (live) from The Brick 2024 - (almost) Full Show - 4k Multicam - AUD",
-      "views": 291,
+      "views": 292,
       "published": "2025-12-27T22:09:53Z",
       "show_date": "2024-11-27T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1612
     },
     {
       "id": "3N54tQj83zU",
@@ -643,7 +722,8 @@
       "views": 463,
       "published": "2024-10-16T21:10:39Z",
       "show_date": "2024-10-11T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1412
     },
     {
       "id": "asVojYYSmyA",
@@ -651,7 +731,8 @@
       "views": 278,
       "published": "2024-10-11T15:29:31Z",
       "show_date": "2024-10-04T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1140
     },
     {
       "id": "cmRiw0ahuuc",
@@ -659,7 +740,8 @@
       "views": 213,
       "published": "2024-10-10T18:21:36Z",
       "show_date": "2024-10-04T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 866
     },
     {
       "id": "1adUfWfF-hQ",
@@ -667,7 +749,8 @@
       "views": 23,
       "published": "2026-02-13T00:14:36Z",
       "show_date": "2024-09-21T00:00:00+00:00",
-      "type": "360"
+      "type": "360",
+      "hero_start": 574
     },
     {
       "id": "crdpHiTYcng",
@@ -675,7 +758,8 @@
       "views": 48,
       "published": "2026-01-15T17:33:29Z",
       "show_date": "2024-09-21T00:00:00+00:00",
-      "type": "360"
+      "type": "360",
+      "hero_start": 486
     },
     {
       "id": "CPViC7zxsHE",
@@ -683,7 +767,8 @@
       "views": 97,
       "published": "2026-01-14T16:43:00Z",
       "show_date": "2024-09-21T00:00:00+00:00",
-      "type": "360"
+      "type": "360",
+      "hero_start": 796
     },
     {
       "id": "1PQCOPrdm6w",
@@ -691,7 +776,8 @@
       "views": 98,
       "published": "2026-01-02T18:27:04Z",
       "show_date": "2024-09-21T00:00:00+00:00",
-      "type": "360"
+      "type": "360",
+      "hero_start": 563
     },
     {
       "id": "z-9z3kRrAso",
@@ -699,7 +785,8 @@
       "views": 18,
       "published": "2025-12-29T15:26:45Z",
       "show_date": "2024-09-21T00:00:00+00:00",
-      "type": "360"
+      "type": "360",
+      "hero_start": 672
     },
     {
       "id": "rbW9xQ--Y6A",
@@ -707,7 +794,8 @@
       "views": 88,
       "published": "2024-10-11T13:01:41Z",
       "show_date": "2024-09-21T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 539
     },
     {
       "id": "MArDiSiZ20g",
@@ -715,7 +803,8 @@
       "views": 207,
       "published": "2024-09-25T20:28:00Z",
       "show_date": "2024-09-21T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 532
     },
     {
       "id": "Cwi9jKTVhU8",
@@ -723,7 +812,8 @@
       "views": 312,
       "published": "2024-09-24T23:01:03Z",
       "show_date": "2024-09-21T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 486
     },
     {
       "id": "QW6CDJrC2i4",
@@ -731,7 +821,8 @@
       "views": 66,
       "published": "2026-01-28T15:34:07Z",
       "show_date": "2024-09-20T00:00:00+00:00",
-      "type": "360"
+      "type": "360",
+      "hero_start": 441
     },
     {
       "id": "PmBUC2g18hw",
@@ -739,7 +830,8 @@
       "views": 44,
       "published": "2026-01-16T15:47:21Z",
       "show_date": "2024-09-20T00:00:00+00:00",
-      "type": "360"
+      "type": "360",
+      "hero_start": 547
     },
     {
       "id": "4byVljNVb0w",
@@ -747,7 +839,8 @@
       "views": 38,
       "published": "2025-12-29T14:30:46Z",
       "show_date": "2024-09-20T00:00:00+00:00",
-      "type": "360"
+      "type": "360",
+      "hero_start": 363
     },
     {
       "id": "f0v07-WAHvU",
@@ -755,7 +848,8 @@
       "views": 55,
       "published": "2025-12-28T22:13:34Z",
       "show_date": "2024-09-20T00:00:00+00:00",
-      "type": "360"
+      "type": "360",
+      "hero_start": 563
     },
     {
       "id": "0kdjhSyPQ1k",
@@ -763,7 +857,8 @@
       "views": 115,
       "published": "2024-10-27T17:36:11Z",
       "show_date": "2024-09-20T00:00:00+00:00",
-      "type": "360"
+      "type": "360",
+      "hero_start": 537
     },
     {
       "id": "Kki2nnAu8gg",
@@ -771,7 +866,8 @@
       "views": 577,
       "published": "2024-10-11T15:28:17Z",
       "show_date": "2024-09-20T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 436
     },
     {
       "id": "r-VGJXAhe_8",
@@ -779,7 +875,8 @@
       "views": 263,
       "published": "2024-10-10T22:14:02Z",
       "show_date": "2024-09-20T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 600
     },
     {
       "id": "-vJyLUWFBtM",
@@ -787,7 +884,8 @@
       "views": 232,
       "published": "2024-10-02T01:50:11Z",
       "show_date": "2024-09-20T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 512
     },
     {
       "id": "OtwA4PBUZ6Y",
@@ -795,7 +893,8 @@
       "views": 198,
       "published": "2024-09-24T19:28:33Z",
       "show_date": "2024-09-20T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 529
     },
     {
       "id": "EP5nyFC0lPE",
@@ -803,7 +902,8 @@
       "views": 47,
       "published": "2026-01-03T15:57:01Z",
       "show_date": "2024-09-19T00:00:00+00:00",
-      "type": "360"
+      "type": "360",
+      "hero_start": 684
     },
     {
       "id": "Z0xwpslgi60",
@@ -811,7 +911,8 @@
       "views": 401,
       "published": "2024-10-12T19:00:23Z",
       "show_date": "2024-09-19T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 782
     },
     {
       "id": "5ZeHMnYnrU4",
@@ -819,7 +920,8 @@
       "views": 123,
       "published": "2024-09-24T19:29:13Z",
       "show_date": "2024-09-19T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 345
     },
     {
       "id": "r400rQCpIdA",
@@ -827,7 +929,8 @@
       "views": 27,
       "published": "2026-01-02T17:04:34Z",
       "show_date": "2024-09-16T00:00:00+00:00",
-      "type": "360"
+      "type": "360",
+      "hero_start": 279
     },
     {
       "id": "ObOaxdn7E8U",
@@ -835,7 +938,8 @@
       "views": 522,
       "published": "2024-09-18T20:18:06Z",
       "show_date": "2024-09-16T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 60
     },
     {
       "id": "WuUsgJqPnu4",
@@ -844,7 +948,8 @@
       "published": "2022-01-24T17:19:28Z",
       "show_date": "2004-01-01T00:00:00+00:00",
       "type": "4k",
-      "date_unknown": true
+      "date_unknown": true,
+      "hero_start": 678
     },
     {
       "id": "ta83THTWpk0",
@@ -853,7 +958,8 @@
       "published": "2022-01-21T15:39:28Z",
       "show_date": "2004-01-01T00:00:00+00:00",
       "type": "4k",
-      "date_unknown": true
+      "date_unknown": true,
+      "hero_start": 582
     },
     {
       "id": "hfY3F6Fh8YU",
@@ -861,7 +967,8 @@
       "views": 230,
       "published": "2022-01-20T05:54:30Z",
       "show_date": "2003-06-01T00:00:00+00:00",
-      "type": "4k"
+      "type": "4k",
+      "hero_start": 1058
     },
     {
       "id": "nea9eAZVHdw",
@@ -870,7 +977,8 @@
       "published": "2022-01-24T17:47:46Z",
       "show_date": "2002-01-01T00:00:00+00:00",
       "type": "4k",
-      "date_unknown": true
+      "date_unknown": true,
+      "hero_start": 1587
     },
     {
       "id": "IUkZdhqDu7g",
@@ -879,7 +987,8 @@
       "published": "2022-01-24T17:39:12Z",
       "show_date": "2002-01-01T00:00:00+00:00",
       "type": "4k",
-      "date_unknown": true
+      "date_unknown": true,
+      "hero_start": 592
     }
   ]
 }
