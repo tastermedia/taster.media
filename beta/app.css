@@ -586,3 +586,8 @@ html{scrollbar-gutter:stable}
 .hero-split .hero-media iframe{
   width:calc(max(100cqw, 100cqh * 16 / 9) * 1.12);height:calc(max(100cqh, 100cqw * 9 / 16) * 1.12);
   top:52%;left:50%;transform:translate(-50%,-52%)}
+
+/* featured show sound toggle */
+.btn-sound svg{width:18px;height:18px;flex:none}
+.btn-sound.on{border-color:var(--ring);color:var(--ring)}
+@media (max-width:760px){.caption .btn-sound{width:52px;height:52px;padding:0;justify-content:center;flex:none}.caption .btn-sound span{display:none}.caption .btn-sound svg{width:20px;height:20px}}

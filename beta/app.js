@@ -61,7 +61,9 @@
   var ICON = {
     play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
     left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
-    right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'
+    right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+    soundOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+    soundOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/></svg>'
   };
 
   // ---------- reading titles ----------
@@ -179,6 +181,15 @@
   // ---------- pages ----------
   // Featured show: a random show with 1,000+ views. "Next show" walks a shuffled list so nothing repeats until all have played.
   var heroOrder = null, heroPos = 0;
+  // Featured video sound: always starts muted; the Sound button turns it on and the choice
+  // carries over to Next. Scrolling the hero out of view mutes it until it comes back.
+  var heroSound = false, heroVid = null, heroInView = true;
+  function ytCmd(frame, func, args) { try { frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*'); } catch (e) {} }
+  function applyHeroSound() {
+    if (!heroVid || !heroVid.isConnected) return;
+    if (heroSound && heroInView) { ytCmd(heroVid, 'unMute'); ytCmd(heroVid, 'setVolume', [100]); ytCmd(heroVid, 'playVideo'); }
+    else ytCmd(heroVid, 'mute');
+  }
   function heroPool() {
     var pool = SHOWS.filter(function (s) { return s.views >= 1000 && s.cam !== '360'; });
     if (!pool.length) pool = SHOWS.slice().sort(byViews).slice(0, 5);
@@ -192,6 +203,7 @@
       '<h2 class="cap-name"><a href="#/artist/' + slug(f.artists[0]) + '">' + esc(f.artistLabel) + '</a></h2>' +
       '<p class="cap-where">' + esc(where) + '</p></div>' +
       '<div class="btns"><a class="btn btn-play" href="#/show/' + f.id + '">' + ICON.play + 'Watch the full show</a>' +
+      '<button class="btn btn-ghost btn-sound" id="heroSound" type="button" aria-pressed="' + heroSound + '" aria-label="' + (heroSound ? 'Mute the featured show' : 'Hear the featured show') + '">' + (heroSound ? ICON.soundOn : ICON.soundOff) + '<span>' + (heroSound ? 'Sound on' : 'Sound off') + '</span></button>' +
       (heroOrder.length > 1 ? '<button class="btn btn-ghost btn-next" id="heroNext" type="button" aria-label="Next featured show"><span>Next show</span>' + ICON.right + '</button>' : '') + '</div>';
   }
   function heroIframe(f) {
@@ -208,7 +220,7 @@
     if (!first) { img.style.opacity = 0; requestAnimationFrame(function () { img.style.transition = 'opacity .6s'; img.style.opacity = 1; }); }
     if (heroVideo) {
       media.insertAdjacentHTML('beforeend', heroIframe(f));
-      var vid = media.lastElementChild;
+      var vid = media.lastElementChild; heroVid = vid;
       // Only fade the video in once it is really playing. If a phone blocks autoplay,
       // the still picture (with its slow zoom) simply stays.
       var onPlay = function (e) {
@@ -218,6 +230,7 @@
         if (d && d.info && d.info.playerState === 1) {
           window.removeEventListener('message', onPlay);
           setTimeout(function () { vid.classList.add('live'); }, 900); // let YouTube's title bar fade first
+          if (heroSound) applyHeroSound();
         }
       };
       window.addEventListener('message', onPlay);
@@ -225,6 +238,13 @@
     setTimeout(function () { old.forEach(function (n) { n.remove(); }); }, first ? 0 : 700);
     copy.classList.remove('swap'); void copy.offsetWidth; if (!first) copy.classList.add('swap');
     copy.innerHTML = heroCopy(f);
+    var snd = document.getElementById('heroSound');
+    if (snd) { if (!heroVideo) snd.hidden = true; snd.addEventListener('click', function () {
+      heroSound = !heroSound; applyHeroSound();
+      snd.setAttribute('aria-pressed', heroSound); snd.setAttribute('aria-label', heroSound ? 'Mute the featured show' : 'Hear the featured show');
+      snd.innerHTML = (heroSound ? ICON.soundOn : ICON.soundOff) + '<span>' + (heroSound ? 'Sound on' : 'Sound off') + '</span>';
+      snd.classList.toggle('on', heroSound);
+    }); snd.classList.toggle('on', heroSound); }
     var next = document.getElementById('heroNext');
     if (next) next.addEventListener('click', function () {
       heroPos = (heroPos + 1) % heroOrder.length;
@@ -337,6 +357,11 @@
 
     showHero(heroOrder[heroPos], heroVideo, true);
     logoIntro();
+    var heroEl = main.querySelector('.hero');
+    heroInView = true;
+    if (heroEl && 'IntersectionObserver' in window) new IntersectionObserver(function (en) {
+      var v = en[0].isIntersecting; if (v !== heroInView) { heroInView = v; if (heroSound) applyHeroSound(); }
+    }, { threshold: 0.25 }).observe(heroEl);
     wireRows();
   }
 
