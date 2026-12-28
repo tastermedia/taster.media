@@ -246,14 +246,12 @@
   }
 
   function aboutStrip() {
-    var places = Object.keys(VENUES).map(function (k) { return VENUES[k]; }).sort(function (a, b) { return b.shows.length - a.shows.length; }).slice(0, 8);
     return '<section class="about" aria-labelledby="aboutHead">' +
       '<div class="about-copy"><h2 id="aboutHead">Who is behind the camera</h2>' +
         '<p>Taster Media brings more than 20 years in television and live event production. We set up several cameras, take the feed straight off the board, cut the whole set together and deliver a full show video that lives on after the lights come up.</p>' +
         '<div class="btns"><a class="btn btn-play" href="#/book">Book Taster Media</a><a class="btn btn-ghost" href="https://www.youtube.com/@taster_media?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a></div></div>' +
       '<div class="about-proof">' +
         '<ul class="proof-nums"><li><b>' + SHOWS.length + '</b>full shows</li><li><b>' + Object.keys(ARTISTS).length + '</b>bands</li><li><b>' + SHOWS.filter(function (x) { return x.audio === 'SBD'; }).length + '</b>with the board mix</li></ul>' +
-        '<p class="proof-label">Filmed at</p><p class="proof-places">' + places.map(function (v) { return '<a href="#/venue/' + v.slug + '">' + esc(v.name) + '</a>'; }).join('') + '</p>' +
       '</div></section>';
   }
 

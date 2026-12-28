@@ -246,15 +246,69 @@
   }
 
   function aboutStrip() {
-    var places = Object.keys(VENUES).map(function (k) { return VENUES[k]; }).sort(function (a, b) { return b.shows.length - a.shows.length; }).slice(0, 8);
     return '<section class="about" aria-labelledby="aboutHead">' +
       '<div class="about-copy"><h2 id="aboutHead">Who is behind the camera</h2>' +
         '<p>Taster Media brings more than 20 years in television and live event production. We set up several cameras, take the feed straight off the board, cut the whole set together and deliver a full show video that lives on after the lights come up.</p>' +
         '<div class="btns"><a class="btn btn-play" href="#/book">Book Taster Media</a><a class="btn btn-ghost" href="https://www.youtube.com/@taster_media?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a></div></div>' +
       '<div class="about-proof">' +
         '<ul class="proof-nums"><li><b>' + SHOWS.length + '</b>full shows</li><li><b>' + Object.keys(ARTISTS).length + '</b>bands</li><li><b>' + SHOWS.filter(function (x) { return x.audio === 'SBD'; }).length + '</b>with the board mix</li></ul>' +
-        '<p class="proof-label">Filmed at</p><p class="proof-places">' + places.map(function (v) { return '<a href="#/venue/' + v.slug + '">' + esc(v.name) + '</a>'; }).join('') + '</p>' +
       '</div></section>';
+  }
+
+  // Big logo entrance, once per page load: drops in at the center like a record
+  // landing on a turntable, wobbles, then glides into its spot above the headline.
+  var logoIntroDone = false;
+  function logoIntro() {
+    var real = document.getElementById('heroLogo'), hero = real && real.closest('.hero');
+    if (!real) return;
+    if (logoIntroDone || reduceMotion || !real.animate) { logoIntroDone = true; return; }
+    logoIntroDone = true;
+    hero.classList.add('intro-pending');
+    var shade = document.createElement('div'); shade.className = 'logo-shade';
+    var disc = document.createElement('img'); disc.className = 'logo-fly'; disc.alt = ''; disc.src = real.currentSrc || real.src;
+    var size = Math.min(window.innerWidth * 0.86, window.innerHeight * 0.72, 620);
+    disc.style.width = disc.style.height = size + 'px';
+    disc.style.marginLeft = disc.style.marginTop = (-size / 2) + 'px';
+    document.body.appendChild(shade); document.body.appendChild(disc);
+    var finished = false, anims = [];
+    function done() {
+      if (finished) return; finished = true;
+      anims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
+      real.style.visibility = ''; hero.classList.remove('intro-pending');
+      disc.remove(); shade.remove();
+      window.removeEventListener('pointerdown', done); window.removeEventListener('keydown', done);
+    }
+    // any tap or key skips straight to the end
+    window.addEventListener('pointerdown', done); window.addEventListener('keydown', done);
+    var start = function () {
+      if (finished) return;
+      var drop = disc.animate([
+        { transform: 'rotate(-360deg) scale(1.9)', opacity: 0, filter: 'blur(8px)' }, // negative to 0 = clockwise
+        { transform: 'rotate(10deg) scale(1)', opacity: 1, filter: 'blur(0)', offset: .7 },
+        { transform: 'rotate(-6deg) scale(1.04,.96)', offset: .8 },
+        { transform: 'rotate(3deg) scale(.98,1.02)', offset: .9 },
+        { transform: 'rotate(0deg) scale(1)' }
+      ], { duration: 2800, easing: 'cubic-bezier(.35,.45,.45,1)', fill: 'forwards' });
+      anims.push(drop);
+      drop.onfinish = function () {
+        setTimeout(function () {
+          if (finished) return;
+          var r = real.getBoundingClientRect();
+          var dx = r.left + r.width / 2 - window.innerWidth / 2, dy = r.top + r.height / 2 - window.innerHeight / 2;
+          var k = r.width / size;
+          var glide = disc.animate([
+            { transform: 'translate(0,0) scale(1)' },
+            { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')' }
+          ], { duration: 750, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
+          anims.push(glide, shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 750, fill: 'forwards' }));
+          hero.classList.remove('intro-pending');
+          glide.onfinish = done;
+        }, 100);
+      };
+    };
+    real.style.visibility = 'hidden';
+    (disc.decode ? disc.decode() : Promise.resolve()).then(start, start);
+    setTimeout(done, 7000); // never leave the page covered
   }
 
   function home() {
@@ -270,7 +324,7 @@
         '<div class="hero-media" id="heroMedia"></div>' +
         '<div class="oil" aria-hidden="true"><i></i><i></i><i></i></div>' +
         '<div class="intro-brand">' +
-          '<p class="intro-kicker"><img src="/images/logo.webp" alt="" width="34" height="34" />Taster Media</p>' +
+          '<img class="hero-logo" id="heroLogo" src="/images/logo-640.webp" alt="Taster Media" width="640" height="640" />' +
           '<h1 class="intro-title"><span class="mostly">(mostly)</span> 4k Multicam Soundboard Recordings</h1>' +
           '<p class="intro-pitch">Full live sets, start to finish.</p>' +
           '<div class="btns"><a class="btn btn-play" href="#/shows">Browse ' + SHOWS.length + ' shows</a><a class="btn btn-ghost" href="#/book">Book Taster Media</a></div>' +
@@ -280,6 +334,7 @@
       '<div class="rows">' + homeRows(fp, winfield) + '</div>';
 
     showHero(heroOrder[heroPos], heroVideo, true);
+    logoIntro();
     wireRows();
   }
 
