@@ -285,7 +285,7 @@
     var start = function () {
       if (finished) return;
       var drop = disc.animate([
-        { transform: 'rotate(-1260deg) scale(1.9)', opacity: 0, filter: 'blur(8px)' },
+        { transform: 'rotate(-540deg) scale(1.9)', opacity: 0, filter: 'blur(8px)' }, // negative to 0 = clockwise
         { transform: 'rotate(10deg) scale(1)', opacity: 1, filter: 'blur(0)', offset: .62, easing: 'ease-out' },
         { transform: 'rotate(-6deg) scale(1.04,.96)', offset: .74 },
         { transform: 'rotate(3deg) scale(.98,1.02)', offset: .86 },
