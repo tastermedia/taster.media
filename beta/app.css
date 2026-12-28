@@ -591,3 +591,7 @@ html{scrollbar-gutter:stable}
 .btn-sound svg{width:18px;height:18px;flex:none}
 .btn-sound.on{border-color:var(--ring);color:var(--ring)}
 @media (max-width:760px){.caption .btn-sound{width:52px;height:52px;padding:0;justify-content:center;flex:none}.caption .btn-sound span{display:none}.caption .btn-sound svg{width:20px;height:20px}}
+/* take 3: nudge the kept slice up so heads stay in on wide screens, less overscan */
+.hero-split .hero-media iframe{
+  width:calc(max(100cqw, 100cqh * 16 / 9) * 1.08);height:calc(max(100cqh, 100cqw * 9 / 16) * 1.08);
+  top:42%;transform:translate(-50%,-42%)}
