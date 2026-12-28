@@ -579,3 +579,10 @@ html{scrollbar-gutter:stable}
 .hero-split .hero-media iframe{
   width:calc(max(100cqw, 100cqh * 16 / 9) * 1.18);height:calc(max(100cqh, 100cqw * 9 / 16) * 1.18);
   top:0;left:50%;transform:translate(-50%,-7.5%)}
+
+/* take 2: on wide screens the hero is far wider than 16:9, so cover-cropping keeps only a
+   horizontal slice of the frame. Pinning that slice to the top showed the lighting truss.
+   Keep the slice just below the middle of the frame, where the band usually is. */
+.hero-split .hero-media iframe{
+  width:calc(max(100cqw, 100cqh * 16 / 9) * 1.12);height:calc(max(100cqh, 100cqw * 9 / 16) * 1.12);
+  top:52%;left:50%;transform:translate(-50%,-52%)}
