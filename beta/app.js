@@ -285,12 +285,12 @@
     var start = function () {
       if (finished) return;
       var drop = disc.animate([
-        { transform: 'rotate(-540deg) scale(1.9)', opacity: 0, filter: 'blur(8px)' }, // negative to 0 = clockwise
-        { transform: 'rotate(10deg) scale(1)', opacity: 1, filter: 'blur(0)', offset: .62, easing: 'ease-out' },
-        { transform: 'rotate(-6deg) scale(1.04,.96)', offset: .74 },
-        { transform: 'rotate(3deg) scale(.98,1.02)', offset: .86 },
+        { transform: 'rotate(-360deg) scale(1.9)', opacity: 0, filter: 'blur(8px)' }, // negative to 0 = clockwise
+        { transform: 'rotate(10deg) scale(1)', opacity: 1, filter: 'blur(0)', offset: .7 },
+        { transform: 'rotate(-6deg) scale(1.04,.96)', offset: .8 },
+        { transform: 'rotate(3deg) scale(.98,1.02)', offset: .9 },
         { transform: 'rotate(0deg) scale(1)' }
-      ], { duration: 2600, easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'forwards' });
+      ], { duration: 2800, easing: 'cubic-bezier(.35,.45,.45,1)', fill: 'forwards' });
       anims.push(drop);
       drop.onfinish = function () {
         setTimeout(function () {

@@ -553,3 +553,13 @@ html{scrollbar-gutter:stable}
 .hero-split .intro-title,.hero-split .intro-pitch,.hero-split .intro-brand .btns,.hero-split .intro-feature{transition:opacity .6s ease,transform .6s ease}
 .hero-split.intro-pending .intro-title,.hero-split.intro-pending .intro-pitch,.hero-split.intro-pending .intro-brand .btns,.hero-split.intro-pending .intro-feature{opacity:0;transform:translateY(10px)}
 .hero-split .intro-pitch{transition-delay:.08s}.hero-split .intro-brand .btns{transition-delay:.16s}.hero-split .intro-feature{transition-delay:.24s}
+
+/* bigger resting logo that keeps breathing (gentle scale plus the glow) */
+.hero-logo{width:clamp(180px,17vw,270px);margin:0 0 22px;transform-origin:50% 50%;animation:logoBreathe 4.5s ease-in-out infinite}
+@keyframes logoBreathe{
+  0%,100%{transform:scale(1);filter:drop-shadow(0 0 12px rgba(255,43,214,.4)) drop-shadow(0 8px 22px rgba(0,0,0,.55))}
+  50%{transform:scale(1.045);filter:drop-shadow(0 0 34px rgba(25,227,210,.6)) drop-shadow(0 8px 22px rgba(0,0,0,.55))}
+}
+@media (max-width:760px){.hero-logo{width:150px;margin-bottom:14px}}
+@media (prefers-reduced-motion:reduce){.hero-logo{animation:none}}
+@media (max-width:760px){.hero.hero-split{padding-top:calc(64px + 5svh)}}
