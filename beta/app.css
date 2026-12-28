@@ -572,3 +572,10 @@ html{scrollbar-gutter:stable}
 .sub-link{color:var(--ring);font-weight:700;text-decoration:none}
 .sub-link:hover{text-decoration:underline}
 @media (max-width:760px){.about-line{margin:4px 16px 32px;padding:18px 0}.about-line .btns{flex-direction:column;width:100%;gap:12px}.about-line .btn-play{width:100%;justify-content:center}}
+
+/* hero video framing: cover the hero with just enough overscan to hide YouTube's own
+   title bar and corners, and keep the top of the frame (heads) instead of centering */
+.hero-split .hero-media{container-type:size}
+.hero-split .hero-media iframe{
+  width:calc(max(100cqw, 100cqh * 16 / 9) * 1.18);height:calc(max(100cqh, 100cqw * 9 / 16) * 1.18);
+  top:0;left:50%;transform:translate(-50%,-7.5%)}

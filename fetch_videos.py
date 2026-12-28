@@ -2,6 +2,12 @@ import os, json, re, urllib.request
 from datetime import datetime, timezone, timedelta
 
 API_KEY = os.environ["YOUTUBE_API_KEY"]
+META = {}  # id -> (description, duration seconds), used to pick home-page highlight start times
+def iso_seconds(d):
+    m = re.match(r'P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?', d or '')
+    if not m: return 0
+    dd, hh, mm, ss = (int(x or 0) for x in m.groups())
+    return ((dd * 24 + hh) * 60 + mm) * 60 + ss
 
 def api(path):
     url = f"https://www.googleapis.com/youtube/v3/{path}&key={API_KEY}"
@@ -192,7 +198,7 @@ videos = []
 skipped_not_live = []
 for i in range(0, len(video_ids), 50):
     batch = ",".join(video_ids[i:i+50])
-    data = api(f"videos?part=snippet,statistics,liveStreamingDetails&id={batch}")
+    data = api(f"videos?part=snippet,statistics,liveStreamingDetails,contentDetails&id={batch}")
     for item in data["items"]:
         title = TITLE_TEXT_OVERRIDES.get(item["id"], item["snippet"]["title"])
         title = normalize_cam_terms(title)
@@ -207,6 +213,7 @@ for i in range(0, len(video_ids), 50):
         if vid_id in EXCLUDE_IDS:
             continue
         desc = item["snippet"].get("description","")
+        META[vid_id] = (desc, iso_seconds(item.get("contentDetails", {}).get("duration")))
         published = item["snippet"]["publishedAt"]
         views = int(item["statistics"].get("viewCount",0))
         pub_dt = datetime.fromisoformat(published.replace("Z","+00:00"))
@@ -351,6 +358,7 @@ for i in range(0, len(collab_candidates), 50):
         if not show_date:
             show_date = apply_title_overrides(title) or parse_show_date(sn.get("description", ""), pub_dt) or parse_show_date(title, pub_dt) or published
         views = int(item["statistics"].get("viewCount", 0))
+        META[vid_id] = (sn.get("description", ""), iso_seconds(item.get("contentDetails", {}).get("duration")))
         videos.append({"id": vid_id, "title": title, "views": views, "published": published,
                        "show_date": show_date, "type": "360" if is_360(title) else "4k",
                        "collab": sn.get("channelTitle", "")})
@@ -371,6 +379,33 @@ DATE_UNKNOWN = {'WuUsgJqPnu4', 'ta83THTWpk0', 'nea9eAZVHdw', 'IUkZdhqDu7g'}
 for v in videos:
     if v["id"] in DATE_UNKNOWN:
         v["date_unknown"] = True
+
+# Home-page highlight start (hero_start, seconds): land mid-song, not on tuning or banter.
+# Uses the song timestamps in the description when there are any: picks the longest song
+# that is not the first or last (openers run long on setup, closers on thank-yous) and
+# starts 40% of the way into it. With no timestamps, starts 30% into the video.
+TS_RE = re.compile(r'(?m)^\W*(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\b')
+def hero_start(desc, dur):
+    stamps = sorted({(int(h or 0) * 3600 + int(m) * 60 + int(sec)) for h, m, sec in TS_RE.findall(desc or "")})
+    stamps = [t for t in stamps if not dur or t < dur - 30]
+    if len(stamps) >= 3:
+        ends = stamps[1:] + [dur or stamps[-1] + 300]
+        songs = list(zip(stamps, ends))
+        inner = songs[1:-1] if len(songs) >= 4 else songs[1:]
+        a, b = max(inner, key=lambda x: x[1] - x[0])
+        return int(a + (b - a) * 0.4), len(stamps)
+    if dur:
+        return int(max(60, min(dur * 0.3, dur - 180))), 0
+    return 420, 0
+hs_from_ts = 0
+for v in videos:
+    desc, dur = META.get(v["id"], ("", 0))
+    v["hero_start"], n = hero_start(desc, dur)
+    if n: hs_from_ts += 1
+print(f"Highlights: {hs_from_ts} of {len(videos)} videos have song timestamps; the rest start 30% in")
+for v in sorted(videos, key=lambda x: -x["views"])[:15]:
+    d = META.get(v["id"], ("", 0))[1]
+    print(f"  {v['id']}  start {v['hero_start']}s of {d}s  {v['title'][:60]}")
 
 with open("videos.json","w") as f:
     json.dump({"updated":datetime.now(timezone.utc).isoformat(),"channel":channel_id,"total":len(videos),"videos":videos},f,indent=2)
