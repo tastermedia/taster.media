@@ -261,6 +261,9 @@
     if (!real) return;
     if (logoIntroDone || reduceMotion || !real.animate) { logoIntroDone = true; return; }
     logoIntroDone = true;
+    // start at the very top so the landing is visible (the browser may try to restore an old scroll spot on reload)
+    try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+    window.scrollTo(0, 0);
     hero.classList.add('intro-pending');
     var shade = document.createElement('div'); shade.className = 'logo-shade';
     var disc = document.createElement('img'); disc.className = 'logo-fly'; disc.alt = ''; disc.src = real.currentSrc || real.src;
@@ -291,6 +294,7 @@
       drop.onfinish = function () {
         setTimeout(function () {
           if (finished) return;
+          if (window.scrollY < 300) window.scrollTo(0, 0);
           var r = real.getBoundingClientRect();
           var dx = r.left + r.width / 2 - window.innerWidth / 2, dy = r.top + r.height / 2 - window.innerHeight / 2;
           var k = r.width / size;
