@@ -563,3 +563,12 @@ html{scrollbar-gutter:stable}
 @media (max-width:760px){.hero-logo{width:150px;margin-bottom:14px}}
 @media (prefers-reduced-motion:reduce){.hero-logo{animation:none}}
 @media (max-width:760px){.hero.hero-split{padding-top:calc(64px + 5svh)}}
+
+/* slim booking line between rows (replaces the old about box) */
+.about-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 28px;max-width:1100px;margin:8px auto 44px;padding:22px var(--gutter);text-align:center;border-top:1px solid rgba(246,236,255,.1);border-bottom:1px solid rgba(246,236,255,.1)}
+.about-line p{margin:0;font-size:clamp(1.05rem,1.6vw,1.3rem);color:var(--mute)}
+.about-line b{color:var(--paper);font-family:var(--display);font-weight:400;font-size:1.15em}
+.about-line .btns{align-items:center;gap:20px}
+.sub-link{color:var(--ring);font-weight:700;text-decoration:none}
+.sub-link:hover{text-decoration:underline}
+@media (max-width:760px){.about-line{margin:4px 16px 32px;padding:18px 0}.about-line .btns{flex-direction:column;width:100%;gap:12px}.about-line .btn-play{width:100%;justify-content:center}}

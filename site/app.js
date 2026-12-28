@@ -246,13 +246,11 @@
   }
 
   function aboutStrip() {
-    return '<section class="about" aria-labelledby="aboutHead">' +
-      '<div class="about-copy"><h2 id="aboutHead">Who is behind the camera</h2>' +
-        '<p>Taster Media brings more than 20 years in television and live event production. We set up several cameras, take the feed straight off the board, cut the whole set together and deliver a full show video that lives on after the lights come up.</p>' +
-        '<div class="btns"><a class="btn btn-play" href="#/book">Book Taster Media</a><a class="btn btn-ghost" href="https://www.youtube.com/@taster_media?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a></div></div>' +
-      '<div class="about-proof">' +
-        '<ul class="proof-nums"><li><b>' + SHOWS.length + '</b>full shows</li><li><b>' + Object.keys(ARTISTS).length + '</b>bands</li><li><b>' + SHOWS.filter(function (x) { return x.audio === 'SBD'; }).length + '</b>with the board mix</li></ul>' +
-      '</div></section>';
+    return '<section class="about-line" aria-label="Book Taster Media">' +
+      '<p>20+ years in TV and live events. <b>Want your show filmed?</b></p>' +
+      '<div class="btns"><a class="btn btn-play" href="#/book">Book Taster Media</a>' +
+      '<a class="sub-link" href="https://www.youtube.com/@taster_media?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a></div>' +
+    '</section>';
   }
 
   // Big logo entrance, once per page load: drops in at the center like a record
