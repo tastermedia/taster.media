@@ -184,6 +184,35 @@
   // Featured video sound: always starts muted; the Sound button turns it on and the choice
   // carries over to Next. Scrolling the hero out of view mutes it until it comes back.
   var heroSound = false, heroVid = null, heroInView = true;
+  var heroPre = null; // the next featured show, loading hidden so Next is instant and already sharp
+  // Builds a hidden, muted background player. YouTube starts every stream blurry and steps up
+  // to HD over the first seconds, so it counts as ready once it reports HD, has played 4s,
+  // or 12s have passed (a slow connection should not leave the still up forever).
+  function makeHeroVid(f, media) {
+    media.insertAdjacentHTML('beforeend', heroIframe(f));
+    var h = { f: f, vid: media.lastElementChild, ready: false, current: false, onReady: null };
+    var started = null, firstT = null;
+    function ready(why) {
+      if (h.ready) return; h.ready = true; window.removeEventListener('message', onMsg);
+      dbg(f.id + ' sharp: ' + why);
+      if (h.onReady) h.onReady();
+    }
+    function onMsg(e) {
+      if (!h.vid.isConnected) { window.removeEventListener('message', onMsg); return; }
+      if (e.source !== h.vid.contentWindow) return;
+      var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+      var info = d && d.info; if (!info || typeof info !== 'object') return;
+      if (info.playerState === 1 && !started) { started = Date.now(); setTimeout(function () { ready('time limit'); }, 12000); }
+      if (!started) return;
+      if (/^(hd720|hd1080|hd1440|hd2160|highres)$/.test(info.playbackQuality || '') && Date.now() - started > 1500) ready('quality ' + info.playbackQuality);
+      if (typeof info.currentTime === 'number') {
+        if (firstT === null) firstT = info.currentTime;
+        else if (info.currentTime - firstT >= 4) ready('played 4s');
+      }
+    }
+    window.addEventListener('message', onMsg);
+    return h;
+  }
   function ytCmd(frame, func, args) { try { frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*'); } catch (e) {} }
   function applyHeroSound() {
     if (!heroVid || !heroVid.isConnected) return;
@@ -232,42 +261,27 @@
     img.onload = function () { window.__coverFix(img); };
     img.onerror = function () { img.dataset.failed = '1'; window.__coverFix(img); };
     img.src = thumb(f.id, true);
-    var old = Array.prototype.slice.call(media.children);
-    media.appendChild(img);
+    var pre = heroPre && heroPre.f.id === f.id && heroPre.vid.isConnected ? heroPre : null;
+    heroPre = null;
+    var old = Array.prototype.slice.call(media.children).filter(function (n) { return !pre || n !== pre.vid; });
+    if (pre) media.insertBefore(img, pre.vid); else media.appendChild(img); // the still sits under the video
     if (!first) { img.style.opacity = 0; requestAnimationFrame(function () { img.style.transition = 'opacity .6s'; img.style.opacity = 1; }); }
     if (heroVideo) {
-      media.insertAdjacentHTML('beforeend', heroIframe(f));
-      var vid = media.lastElementChild; heroVid = vid;
-      dbg('hero iframe added for ' + f.id + ' start ' + f.heroStart);
-      vid.addEventListener('load', function () { dbg('hero iframe load event'); });
-      // Only fade the video in once it is really playing. If a phone blocks autoplay,
-      // the still picture (with its slow zoom) simply stays.
-      // YouTube starts every stream blurry and steps up to HD over the first few seconds, so the
-      // video plays hidden until it reports HD, or has played ~6s (enough for the step-up), or 12s pass.
-      var started = null, shown = false, firstT = null;
-      var reveal = function (why) {
-        if (shown) return; shown = true; window.removeEventListener('message', onPlay);
-        dbg('hero video shown: ' + why);
-        vid.classList.add('live');
+      var cur = pre || makeHeroVid(f, media);
+      cur.current = true; heroVid = cur.vid;
+      dbg((pre ? 'using preloaded video for ' : 'hero iframe added for ') + f.id + ' start ' + f.heroStart + (cur.ready ? ' (already sharp)' : ''));
+      var goLive = function () {
+        cur.vid.classList.add('live');
+        if (heroSound) applyHeroSound();
+        // once this one is showing, start warming up the next featured show out of sight
+        if (heroOrder.length > 1) setTimeout(function () {
+          if (heroVid !== cur.vid || !cur.vid.isConnected) return;
+          if (heroPre && heroPre.vid.isConnected) heroPre.vid.remove();
+          heroPre = makeHeroVid(heroOrder[(heroPos + 1) % heroOrder.length], media);
+          dbg('preloading next: ' + heroPre.f.id);
+        }, 1500);
       };
-      var onPlay = function (e) {
-        if (!vid.isConnected) { window.removeEventListener('message', onPlay); return; }
-        if (e.source !== vid.contentWindow) return;
-        var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
-        var info = d && d.info; if (!info || typeof info !== 'object') return;
-        if (info.playerState === 1 && !started) {
-          started = Date.now();
-          if (heroSound) applyHeroSound();
-          setTimeout(function () { reveal('time limit'); }, 12000);
-        }
-        if (!started) return;
-        if (/^(hd720|hd1080|hd1440|hd2160|highres)$/.test(info.playbackQuality || '') && Date.now() - started > 1500) reveal('quality ' + info.playbackQuality);
-        if (typeof info.currentTime === 'number') {
-          if (firstT === null) firstT = info.currentTime;
-          else if (info.currentTime - firstT >= 6) reveal('played 6s');
-        }
-      };
-      window.addEventListener('message', onPlay);
+      if (cur.ready) goLive(); else cur.onReady = goLive;
     }
     setTimeout(function () { old.forEach(function (n) { n.remove(); }); }, first ? 0 : 700);
     copy.classList.remove('swap'); void copy.offsetWidth; if (!first) copy.classList.add('swap');
