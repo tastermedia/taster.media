@@ -340,13 +340,16 @@
     var size = Math.min(window.innerWidth * 0.86, window.innerHeight * 0.72, 620);
     disc.style.width = disc.style.height = size + 'px';
     disc.style.marginLeft = disc.style.marginTop = (-size / 2) + 'px';
-    document.body.appendChild(shade); document.body.appendChild(disc);
+    var halo = document.createElement('div'); halo.className = 'logo-halo';
+    halo.style.width = halo.style.height = (size * 1.6) + 'px';
+    halo.style.marginLeft = halo.style.marginTop = (-size * 0.8) + 'px';
+    document.body.appendChild(shade); document.body.appendChild(halo); document.body.appendChild(disc);
     var finished = false, anims = [];
     function done() {
       if (finished) return; finished = true;
       anims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
       real.style.visibility = ''; hero.classList.remove('intro-pending');
-      disc.remove(); shade.remove();
+      disc.remove(); shade.remove(); halo.remove();
       window.removeEventListener('pointerdown', done); window.removeEventListener('keydown', done);
     }
     // any tap or key skips straight to the end
@@ -355,12 +358,16 @@
       if (finished) return;
       var drop = disc.animate([
         { transform: 'rotate(-360deg) scale(1.9)', opacity: 0, filter: 'blur(8px)' }, // negative to 0 = clockwise
-        { transform: 'rotate(10deg) scale(1)', opacity: 1, filter: 'blur(0)', offset: .7 },
-        { transform: 'rotate(-6deg) scale(1.04,.96)', offset: .8 },
-        { transform: 'rotate(3deg) scale(.98,1.02)', offset: .9 },
-        { transform: 'rotate(0deg) scale(1)' }
+        { transform: 'rotate(10deg) scale(1)', opacity: 1, filter: 'blur(0px)', offset: .7 },
+        { transform: 'rotate(-6deg) scale(1.04,.96)', offset: .8, filter: 'blur(0px)' },
+        { transform: 'rotate(3deg) scale(.98,1.02)', offset: .9, filter: 'blur(0px)' },
+        { transform: 'rotate(0deg) scale(1)', filter: 'blur(0px)' }
       ], { duration: 2800, easing: 'cubic-bezier(.35,.45,.45,1)', fill: 'forwards' });
-      anims.push(drop);
+      anims.push(drop, halo.animate([
+        { opacity: 0, transform: 'scale(.55)' },
+        { opacity: 0, transform: 'scale(.6)', offset: .3 },
+        { opacity: 1, transform: 'scale(1)' }
+      ], { duration: 2800, easing: 'ease-in-out', fill: 'forwards' }));
       drop.onfinish = function () {
         setTimeout(function () {
           if (finished) return;
@@ -372,6 +379,10 @@
             { transform: 'translate(0,0) scale(1)' },
             { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')' }
           ], { duration: 750, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
+          anims.push(halo.animate([
+            { opacity: 1, transform: 'translate(0,0) scale(1)' },
+            { opacity: .45, transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')' }
+          ], { duration: 750, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' }));
           anims.push(glide, shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 750, fill: 'forwards' }));
           hero.classList.remove('intro-pending');
           glide.onfinish = done;

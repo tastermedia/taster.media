@@ -608,3 +608,8 @@ html{scrollbar-gutter:stable}
 /* button labels centered, including when they wrap to two lines on phones */
 .btn{justify-content:center;text-align:center}
 @media (max-width:760px){.hero-split .intro-brand .btns .btn{flex:1 1 0;padding-left:14px;padding-right:14px}}
+
+/* entrance halo: a plain gradient disc (no filters), faded and scaled in, so it can grow smoothly on every browser */
+.logo-fly{filter:none}
+.logo-halo{position:fixed;left:50%;top:50%;z-index:70;pointer-events:none;border-radius:50%;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(circle,rgba(255,43,214,.55) 0%,rgba(255,43,214,.32) 32%,rgba(25,227,210,.12) 50%,rgba(25,227,210,0) 68%)}
