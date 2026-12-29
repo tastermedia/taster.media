@@ -6,6 +6,10 @@ on:
     - cron: "0 0 * * *"
   # Also allow manual trigger from GitHub Actions tab
   workflow_dispatch:
+  # Rebuild the per-show pages whenever the site's page template or code changes
+  push:
+    branches: [main]
+    paths: ["index.html", "site/**", "build_pages.py"]
 
 jobs:
   sync:
@@ -28,15 +32,21 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python fetch_videos.py
 
+      - name: Build show, band and venue pages + sitemap
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium
+          python build_pages.py
+
       - name: Commit and push videos.json if changed
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add videos.json collabs.json
+          git add videos.json collabs.json show band venue shows bands venues book sitemap.xml 404.html
           # Only commit if videos.json actually changed
           if git diff --cached --quiet; then
             echo "No changes to videos.json — skipping commit."
           else
             git commit -m "chore: sync YouTube live videos [$(date -u '+%Y-%m-%d')]"
-            git push
+            git pull --rebase -q && git push
           fi

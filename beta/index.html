@@ -9,7 +9,10 @@
   <meta name="description" content="Full live shows from bluegrass, Americana and jam bands, filmed on multiple 4k cameras with soundboard audio. Every set, start to finish." />
   <meta property="og:title" content="taster.media - Live music, served whole." />
   <meta property="og:description" content="Full live shows filmed on multiple 4k cameras with soundboard audio. Every set, start to finish." />
-  <meta property="og:image" content="https://taster.media/images/logo.png" />
+  <meta property="og:image" content="https://taster.media/images/share-card.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta property="og:type" content="website" />
   <link rel="apple-touch-icon" href="../icon-192x192.png" />
   <link rel="icon" href="../images/logo.webp" type="image/webp" />
@@ -21,7 +24,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 63;
+      var BUILD = 64;
       try {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -84,11 +87,11 @@
         <a href="mailto:taster@taster.media">taster@taster.media</a>
         <a href="#/book">Book taster.media</a>
       </p>
-      <p class="foot-note">Preview build 63. Not linked from the live site.</p>
+      <p class="foot-note">Preview build 64. Not linked from the live site.</p>
     </div>
   </footer>
 
   <script src="pano.js?v=6"></script>
-  <script src="app.js?v=62"></script>
+  <script src="app.js?v=64"></script>
 </body>
 </html>

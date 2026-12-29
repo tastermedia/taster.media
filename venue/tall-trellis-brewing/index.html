@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live shows at Tall Trellis Brewing - taster.media</title>
+  <meta name="theme-color" content="#1a0626" />
+  <meta name="description" content="1 full live show filmed at Tall Trellis Brewing by taster.media." />
+  <meta property="og:title" content="Live shows at Tall Trellis Brewing - taster.media" />
+  <meta property="og:description" content="1 full live show filmed at Tall Trellis Brewing by taster.media." />
+  <meta property="og:image" content="https://taster.media/images/share-card.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://taster.media/venue/tall-trellis-brewing/" />
+  <link rel="canonical" href="https://taster.media/venue/tall-trellis-brewing/" />
+  <link rel="apple-touch-icon" href="/icon-192x192.png" />
+  <link rel="icon" href="/images/logo.webp" type="image/webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://i.ytimg.com" />
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ef2f5e083de545cfacd74a6c761ea8fe"}'></script>
+  <link rel="stylesheet" href="/site/app.css?v=39" />
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search).get('q');
+      var v = (location.hash.match(/^#v=([\w-]+)/) || [])[1];
+      if (v) history.replaceState(null, '', '/#/show/' + v);
+      else if (q && !location.hash) history.replaceState(null, '', '/#/shows?q=' + encodeURIComponent(q));
+    })();
+  </script>
+  <script>
+    // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
+    (function () {
+      var BUILD = 64;
+      try {
+        fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
+          if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
+            sessionStorage.setItem('betaReloaded', String(v.build));
+            location.replace(location.pathname + '?b=' + v.build + location.hash);
+          }
+        }).catch(function () {});
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- Liquid light show filter used behind the hero and on the show page -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="liquid" x="0" y="0" width="100%" height="100%">
+      <feTurbulence id="liquidNoise" type="fractalNoise" baseFrequency="0.004 0.007" numOctaves="2" seed="7" />
+      <feDisplacementMap in="SourceGraphic" scale="140" />
+    </filter>
+  </svg>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <a class="brand" href="#/" aria-label="taster.media home">
+      <img src="/images/logo.webp" alt="" width="44" height="44" />
+      <span>taster.media</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#/shows" data-nav="shows">Shows</a>
+      <a href="#/artists" data-nav="artists">Bands</a>
+      <a href="#/venues" data-nav="venues">Venues</a>
+      <a href="#/book" data-nav="book" class="nav-book">Book taster.media</a>
+    </nav>
+    <button class="search-toggle" id="searchToggle" type="button" aria-label="Search shows" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    </button>
+    <form class="search" id="searchForm" role="search">
+      <label class="sr" for="q">Search shows</label>
+      <input id="q" type="search" placeholder="Search bands, venues, years" autocomplete="off" />
+    </form>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <!-- Phone navigation: thumb-reach tab bar -->
+  <nav class="tabbar" aria-label="Main">
+    <a href="#/" data-nav=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+    <a href="#/shows" data-nav="shows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l4 2-4 2z" fill="currentColor"/><path d="M8 20h8"/></svg>Shows</a>
+    <a href="#/artists" data-nav="artists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3 3 0 010 5.6M18 14.4c1.8.8 3 2.8 3 5.6"/></svg>Bands</a>
+    <a href="#/venues" data-nav="venues"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Venues</a>
+    <a href="#/book" data-nav="book" class="tab-book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h11l5-3v14l-5-3H4z"/><path d="M8 16v4"/></svg>Book</a>
+  </nav>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <p class="foot-tag">Live music, served whole.</p>
+      <p class="foot-links">
+        <a href="https://www.youtube.com/@taster_media" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.instagram.com/tastermedia" target="_blank" rel="noopener">Instagram</a>
+        <a href="mailto:taster@taster.media">taster@taster.media</a>
+        <a href="#/book">Book taster.media</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="/site/pano.js?v=6"></script>
+  <script>window.__ROUTE = "#/venue/tall-trellis-brewing";</script>
+  <script src="/site/app.js?v=64"></script>
+</body>
+</html>

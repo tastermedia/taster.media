@@ -540,7 +540,7 @@
       if (s.cam === '360' && window.Pano) window.__pano = window.Pano.attach(document.querySelector('#player iframe'), document.getElementById('player'));
     });
     document.getElementById('copyBtn').addEventListener('click', function (e) {
-      var url = location.href;
+      var url = 'https://taster.media/show/' + s.id + '/';
       (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () {
         e.target.textContent = 'Link copied'; e.target.classList.add('copied');
       }, function () { prompt('Copy this link:', url); });
@@ -617,8 +617,11 @@
   }
 
   // ---------- router ----------
+  // Each show, band and venue also has a real page (/show/ID/, /band/SLUG/, /venue/SLUG/) built for
+  // search engines. Those pages say which view to open in window.__ROUTE until the visitor navigates.
+  function curHash() { return location.hash || window.__ROUTE || ''; }
   function route() {
-    var h = location.hash.replace(/^#/, '') || '/';
+    var h = curHash().replace(/^#/, '') || '/';
     var old = h.match(/^v=([\w-]+)/); // links from the old site: #v=VIDEO
     if (old) { location.replace('#/show/' + old[1]); return; }
     var qi = h.indexOf('?');
@@ -638,11 +641,14 @@
     else if (parts[0] === 'show' && parts[1]) showPage(parts[1]);
     else if (parts[0] === 'book') bookPage();
     else notFound();
+    var TITLES = { shows: 'Every show - taster.media', artists: 'Bands - taster.media', venues: 'Venues - taster.media', book: 'Book taster.media' };
+    if (parts.length && TITLES[parts[0]] && !parts[1]) document.title = TITLES[parts[0]];
+    if (main.querySelector('.not-found, [data-notfound]') || (parts.length && !TITLES[parts[0]] && !/^(artist|venue|show)$/.test(parts[0]))) document.title = 'Page not found - taster.media';
 
     var qBox = document.getElementById('q');
     if (parts[0] !== 'shows') qBox.value = ''; else qBox.value = params.get('q') || '';
     window.scrollTo(0, 0);
-    if (location.hash) main.focus({ preventScroll: true });
+    if (curHash()) main.focus({ preventScroll: true });
     onScroll();
   }
 
@@ -657,7 +663,7 @@
     setTimeout(function () { if (!document.getElementById('q').value) { bar.classList.remove('search-open'); searchToggle.setAttribute('aria-expanded', 'false'); } }, 150);
   });
 
-  function onScroll() { bar.classList.toggle('solid', window.scrollY > 40 || !!(location.hash && location.hash !== '#/')); }
+  function onScroll() { bar.classList.toggle('solid', window.scrollY > 40 || !!(curHash() && curHash() !== '#/')); }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('hashchange', route);
   document.getElementById('searchForm').addEventListener('submit', function (e) {
@@ -695,6 +701,8 @@
   fetch('/videos.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
     SHOWS = (d.videos || []).map(parse);
     index();
+    // read by the page builder (build_pages.py) so the static pages use exactly the site's own data
+    window.__TM = { shows: SHOWS, artists: ARTISTS, venues: VENUES, blurbs: BLURBS, slug: slug };
     route();
   }).catch(function () {
     main.innerHTML = '<div class="page"><div class="page-head"><h1>The archive did not load</h1><p>Check your connection and reload the page. Every show is also on <a style="color:var(--ring)" href="https://www.youtube.com/@taster_media">YouTube</a>.</p></div></div>';
