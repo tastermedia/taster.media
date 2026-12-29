@@ -613,3 +613,10 @@ html{scrollbar-gutter:stable}
 .logo-fly{filter:none}
 .logo-halo{position:fixed;left:50%;top:50%;z-index:70;pointer-events:none;border-radius:50%;opacity:0;will-change:transform,opacity;
   background:radial-gradient(circle,rgba(255,43,214,.55) 0%,rgba(255,43,214,.32) 32%,rgba(25,227,210,.12) 50%,rgba(25,227,210,0) 68%)}
+
+/* featured show box: sound is an icon-only round button everywhere, so all three buttons fit one row */
+.caption .btn-sound{width:46px;height:46px;padding:0;justify-content:center;flex:none}
+.caption .btn-sound span{display:none}
+.caption .btn-sound svg{width:20px;height:20px}
+.hero-split .caption .btns{flex-wrap:nowrap}
+@media (max-width:760px){.caption .btn-sound{width:52px;height:52px}}
