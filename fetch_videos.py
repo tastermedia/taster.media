@@ -252,7 +252,7 @@ if static_ids_to_fetch:
             videos.append({"id":vid_id,"title":title,"views":views,"published":published,"show_date":show_date,"type":vid_type})
 
 # ---------------------------------------------------------------------------
-# Collaborations: shows posted on another channel with Taster Media as collaborator.
+# Collaborations: shows posted on another channel with taster.media as collaborator.
 # YouTube's API has no "list my collabs" call, so we read the Collaborations row on
 # the channel page, remember every ID we have ever seen in collabs.json (so a page
 # change at YouTube never drops them), and pull real titles/views from the API.

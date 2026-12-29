@@ -1,6 +1,6 @@
 {
-    "name": "Taster Media",
-    "short_name": "TasterMedia",
+    "name": "taster.media",
+    "short_name": "taster.media",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#ffffff",

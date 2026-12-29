@@ -49,7 +49,7 @@
     })
     .catch(function () {
       var ph = document.getElementById('header-placeholder');
-      if (ph) ph.innerHTML = '<nav style="padding:1rem"><a href="/">Taster Media</a></nav>';
+      if (ph) ph.innerHTML = '<nav style="padding:1rem"><a href="/">taster.media</a></nav>';
       document.dispatchEvent(new Event('headerReady'));
     });
 })();

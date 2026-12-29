@@ -1,4 +1,4 @@
-// Taster Media preview build. Single page, hash routes, data from ../videos.json.
+// taster.media preview build. Single page, hash routes, data from ../videos.json.
 (function () {
   'use strict';
 
@@ -316,9 +316,9 @@
   }
 
   function aboutStrip() {
-    return '<section class="about-line" aria-label="Book Taster Media">' +
+    return '<section class="about-line" aria-label="Book taster.media">' +
       '<p>20+ years in TV and live events. <b>Want your show filmed?</b></p>' +
-      '<div class="btns"><a class="btn btn-play" href="#/book">Book Taster Media</a>' +
+      '<div class="btns"><a class="btn btn-play" href="#/book">Book taster.media</a>' +
       '<a class="sub-link" href="https://www.youtube.com/@taster_media?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a></div>' +
     '</section>';
   }
@@ -407,10 +407,10 @@
         '<div class="hero-media" id="heroMedia"></div>' +
         '<div class="oil" aria-hidden="true"><i></i><i></i><i></i></div>' +
         '<div class="intro-brand">' +
-          '<img class="hero-logo" id="heroLogo" src="/images/logo-640.webp" alt="Taster Media" width="640" height="640" />' +
+          '<img class="hero-logo" id="heroLogo" src="/images/logo-640.webp" alt="taster.media" width="640" height="640" />' +
           '<h1 class="intro-title"><span class="mostly">(mostly)</span> 4k Multicam Soundboard Recordings</h1>' +
           '<p class="intro-pitch">Full live sets, start to finish.</p>' +
-          '<div class="btns"><a class="btn btn-play" href="#/shows">Browse ' + SHOWS.length + ' shows</a><a class="btn btn-ghost" href="#/book">Book Taster Media</a></div>' +
+          '<div class="btns"><a class="btn btn-play" href="#/shows">Browse ' + SHOWS.length + ' shows</a><a class="btn btn-ghost" href="#/book">Book taster.media</a></div>' +
         '</div>' +
         '<div class="intro-feature" role="group" aria-label="Featured show"><div class="caption" id="heroCopy" aria-live="polite"></div></div>' +
       '</section>' +
@@ -490,7 +490,7 @@
       sub += (kind === 'artist' ? ' Played at ' : ' Bands: ') + links + (otherNames.length > 8 ? ' and ' + (otherNames.length - 8) + ' more' : '') + '.';
     }
     var blurb = kind === 'artist' ? BLURBS[key] : '';
-    document.title = it.name + ' - Taster Media';
+    document.title = it.name + ' - taster.media';
     main.innerHTML = '<div class="page"><div class="page-head"><h1>' + esc(it.name) + '</h1>' + (blurb ? '<p class="page-blurb">' + esc(blurb) + '</p>' : '') + '<p>' + sub + '</p></div>' + grid(list, kind === 'artist' && it.shows.every(function (x) { return x.artists.length === 1; }), true) + '</div>';
     main.querySelectorAll('.page-head a').forEach(function (a) { a.style.color = 'var(--ring)'; a.style.textDecoration = 'none'; });
   }
@@ -519,11 +519,11 @@
           (s.live ? '<dt>Format</dt><dd>Streamed live, switched on the fly</dd>' : '') +
           '<dt>Cameras</dt><dd>' + (s.cam === '360' ? '360 camera' : s.cam === 'Multicam' ? 'Multiple 4k cameras' : 'One camera') + '</dd>' +
           (audioLabel ? '<dt>Audio</dt><dd>' + audioLabel + '</dd>' : '') +
-          (s.collab ? '<dt>Posted by</dt><dd>' + esc(s.collab) + ' on their channel, filmed by Taster Media</dd>' : '') +
+          (s.collab ? '<dt>Posted by</dt><dd>' + esc(s.collab) + ' on their channel, filmed by taster.media</dd>' : '') +
         '</dl>' +
         (twin ? '<a class="twin" href="#/show/' + twin.id + '">' + (twin.cam === '360' ? 'This night is also in 360°. Look around the stage' : 'Also filmed in ' + twin.cam + ' this night. Watch that cut') + '</a>' : '') +
         (BLURBS[slug(s.artists[0])] ? '<p class="show-blurb">' + esc(BLURBS[slug(s.artists[0])]) + '</p>' : '') +
-        '<p class="credit">Filmed by <b>Taster Media</b>. <a href="#/book">Book us for your show</a> or <a href="https://www.youtube.com/@taster_media?sub_confirmation=1" target="_blank" rel="noopener">subscribe on YouTube</a>.</p>' +
+        '<p class="credit">Filmed by <b>taster.media</b>. <a href="#/book">Book us for your show</a> or <a href="https://www.youtube.com/@taster_media?sub_confirmation=1" target="_blank" rel="noopener">subscribe on YouTube</a>.</p>' +
         '<div class="show-actions"><a class="btn btn-ghost" href="https://www.youtube.com/watch?v=' + s.id + '" target="_blank" rel="noopener">Open on YouTube</a>' +
         '<button class="btn btn-ghost" id="copyBtn">Copy link</button></div>' +
         (s.cam === '360' ? '<p class="note">Press play, then drag the picture or use the buttons under the video to look around.</p>' : '') +
@@ -545,7 +545,7 @@
         e.target.textContent = 'Link copied'; e.target.classList.add('copied');
       }, function () { prompt('Copy this link:', url); });
     });
-    document.title = s.artistLabel + (s.venue ? ' at ' + s.venue : '') + ' - Taster Media';
+    document.title = s.artistLabel + (s.venue ? ' at ' + s.venue : '') + ' - taster.media';
   }
 
   function bookPage() {
@@ -557,7 +557,7 @@
           '<li><b>Audio from the soundboard</b><span>When the room allows it, we record the board mix, so it sounds like your show and not like a phone.</span></li>' +
           '<li><b>The full show</b><span>Every song from the first tune to the encore, not a highlight reel.</span></li>' +
           '<li><b>Livestreams too</b><span>We can switch the cameras live and stream the show as it happens, with the board mix, then post the full stream afterward.</span></li>' +
-          '<li><b>Posted where people watch</b><span>It goes up on the Taster Media YouTube channel and here, ready for you to share.</span></li>' +
+          '<li><b>Posted where people watch</b><span>It goes up on the taster.media YouTube channel and here, ready for you to share.</span></li>' +
         '</ul>' +
       '</div>' +
       '<form class="form" id="bookForm" novalidate><h2>Tell us about the show</h2><p>Send the basics and we will get back to you about dates.</p>' +
@@ -625,7 +625,7 @@
     var path = qi > -1 ? h.slice(0, qi) : h;
     var params = new URLSearchParams(qi > -1 ? h.slice(qi + 1) : '');
     var parts = path.split('/').filter(Boolean);
-    document.title = 'Taster Media - Live music, served whole.';
+    document.title = 'taster.media - Live music, served whole.';
     var nav = parts[0] === 'artist' ? 'artists' : parts[0] === 'venue' ? 'venues' : parts[0] === 'show' ? 'shows' : (parts[0] || '');
     document.querySelectorAll('[data-nav]').forEach(function (a) { a.classList.toggle('on', a.dataset.nav === nav); });
 
