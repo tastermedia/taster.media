@@ -12,3 +12,5 @@ _pgbackup/
 *.swp
 *.swo
 .vscode/
+__pycache__/
+*.pyc
