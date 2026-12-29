@@ -604,3 +604,7 @@ html{scrollbar-gutter:stable}
     top:50%;left:auto;right:0;transform:translate(3%,-50%);
     -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%);mask-image:linear-gradient(90deg,transparent 0,#000 22%)}
 }
+
+/* button labels centered, including when they wrap to two lines on phones */
+.btn{justify-content:center;text-align:center}
+@media (max-width:760px){.hero-split .intro-brand .btns .btn{flex:1 1 0;padding-left:14px;padding-right:14px}}
