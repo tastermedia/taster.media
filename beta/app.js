@@ -548,6 +548,40 @@
     document.title = s.artistLabel + (s.venue ? ' at ' + s.venue : '') + ' - taster.media';
   }
 
+  // ---------- how we film (replaces the old Essential Gear and Audio Rig pages) ----------
+  function gearPage() {
+    var kit = function (rows) { return '<ul class="gets">' + rows.map(function (r) { return '<li><b>' + r[0] + '</b><span>' + r[1] + '</span></li>'; }).join('') + '</ul>'; };
+    main.innerHTML = '<div class="page gear">' +
+      '<h1>How we film a show</h1>' +
+      '<p class="lede">Every show is shot on several cameras at once and recorded straight off the soundboard, then cut into one video of the whole set.</p>' +
+      '<h2 class="gear-h">The process</h2>' +
+      '<ol class="steps">' +
+        '<li><b>Before doors</b><span>Cameras go up around the room: a wide of the whole stage, a long shot from the soundboard, small cameras on stage for hands and faces, and the 360 camera in the middle of the band. The audio recorder gets a feed from the board plus a stereo pair of room mics.</span></li>' +
+        '<li><b>The show</b><span>Everything rolls from the first tune to the encore. The cameras are locked off, so nobody is waving a camera in front of the crowd.</span></li>' +
+        '<li><b>The edit</b><span>All the angles get synced and cut together in Final Cut Pro, then color graded. The board mix gets blended with the room mics in Logic Pro so you hear the band clean and the crowd too.</span></li>' +
+        '<li><b>Posted</b><span>The full show goes up in 4k on YouTube and here, ready to share.</span></li>' +
+      '</ol>' +
+      '<h2 class="gear-h">Cameras</h2>' + kit([
+        ['Sony FX30', 'The big wide shot of the whole stage.'],
+        ['Sony FX2', 'The long shot from the soundboard.'],
+        ['Insta360 Ace Pro and Ace Pro 2', 'Small cameras on stage for close-ups of hands, faces and instruments.'],
+        ['Insta360 X5', 'The 360 camera, behind the swooping, look-around shots and the 360 videos.']
+      ]) +
+      '<h2 class="gear-h">Audio</h2>' + kit([
+        ['Zoom H6studio', 'Records the soundboard mix and the room mics on separate tracks.'],
+        ['Stereo mic pair', 'On a stereo bracket, for the sound of the room and the crowd.'],
+        ['Deity PR-2', 'A 32-bit float pocket recorder with timecode, as a backup.']
+      ]) +
+      '<h2 class="gear-h">Edit</h2>' + kit([
+        ['Shot in S-Log3', 'Flat color straight out of the camera, so there is room to grade every angle to match.'],
+        ['Final Cut Pro', 'Multicam sync, the cut and the color grade.'],
+        ['Logic Pro', 'The audio mix.']
+      ]) +
+      '<p class="gear-cta"><a class="btn btn-play" href="#/book">Book taster.media</a></p>' +
+    '</div>';
+    document.title = 'How we film - taster.media';
+  }
+
   function bookPage() {
     main.innerHTML = '<div class="page"><div class="book">' +
       '<div><h1>Get your whole set on camera</h1>' +
@@ -559,6 +593,7 @@
           '<li><b>Livestreams too</b><span>We can switch the cameras live and stream the show as it happens, with the board mix, then post the full stream afterward.</span></li>' +
           '<li><b>Posted where people watch</b><span>It goes up on the taster.media YouTube channel and here, ready for you to share.</span></li>' +
         '</ul>' +
+        '<p class="gear-link"><a href="#/gear">See the gear and how a show gets filmed</a></p>' +
       '</div>' +
       '<form class="form" id="bookForm" novalidate><h2>Tell us about the show</h2><p>Send the basics and we will get back to you about dates.</p>' +
         '<div class="two"><div class="field"><label for="bName">Your name</label><input id="bName" required autocomplete="name" /></div>' +
@@ -640,8 +675,9 @@
     else if (parts[0] === 'venue' && parts[1]) onePage('venue', parts[1]);
     else if (parts[0] === 'show' && parts[1]) showPage(parts[1]);
     else if (parts[0] === 'book') bookPage();
+    else if (parts[0] === 'gear') gearPage();
     else notFound();
-    var TITLES = { shows: 'Every show - taster.media', artists: 'Bands - taster.media', venues: 'Venues - taster.media', book: 'Book taster.media' };
+    var TITLES = { shows: 'Every show - taster.media', artists: 'Bands - taster.media', venues: 'Venues - taster.media', book: 'Book taster.media', gear: 'How we film - taster.media' };
     if (parts.length && TITLES[parts[0]] && !parts[1]) document.title = TITLES[parts[0]];
     if (main.querySelector('.not-found, [data-notfound]') || (parts.length && !TITLES[parts[0]] && !/^(artist|venue|show)$/.test(parts[0]))) document.title = 'Page not found - taster.media';
 
