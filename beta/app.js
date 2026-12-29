@@ -565,11 +565,12 @@
         ['Sony FX30', 'The big wide shot of the whole stage.'],
         ['Sony FX2', 'The long shot from the soundboard.'],
         ['Insta360 Ace Pro and Ace Pro 2', 'Small cameras on stage for close-ups of hands, faces and instruments.'],
+        ['Insta360 Luna Ultra', 'Another angle on the band, up close.'],
         ['Insta360 X5', 'The 360 camera, behind the swooping, look-around shots and the 360 videos.']
       ]) +
       '<h2 class="gear-h">Audio</h2>' + kit([
         ['Zoom H6studio', 'Records the soundboard mix and the room mics on separate tracks.'],
-        ['Stereo mic pair', 'On a stereo bracket, for the sound of the room and the crowd.'],
+        ['Rode M5 matched pair', 'Stereo room mics on a bracket, for the sound of the room and the crowd.'],
         ['Deity PR-2', 'A 32-bit float pocket recorder with timecode, as a backup.']
       ]) +
       '<h2 class="gear-h">Edit</h2>' + kit([

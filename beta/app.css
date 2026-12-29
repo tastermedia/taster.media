@@ -631,3 +631,5 @@ html{scrollbar-gutter:stable}
 .steps span{color:var(--mute);line-height:1.55}
 .gear-cta{margin:40px 0 10px}
 .gear-link{margin:18px 0 0}.gear-link a{color:var(--ring);font-weight:700}
+.gear h1{font-family:var(--display);font-weight:400;font-size:clamp(2.8rem,6.4vw,5.6rem);line-height:.92;margin:0 0 22px}
+@media (max-width:760px){.gear h1{font-size:2.8rem}}
