@@ -224,7 +224,7 @@
     });
   }
   function heroIframe(f) {
-    return '<iframe class="hero-vid" tabindex="-1" aria-hidden="true" title="" allow="autoplay; encrypted-media" src="https://www.youtube.com/embed/' + f.id + '?autoplay=1&mute=1&cc_load_policy=0&controls=0&loop=1&playlist=' + f.id + '&start=' + f.heroStart + '&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1"></iframe>';
+    return '<iframe class="hero-vid" tabindex="-1" aria-hidden="true" title="" allow="autoplay; encrypted-media" src="https://www.youtube.com/embed/' + f.id + '?autoplay=1&mute=1&cc_load_policy=0&vq=hd1080&controls=0&loop=1&playlist=' + f.id + '&start=' + f.heroStart + '&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1"></iframe>';
   }
   function showHero(f, heroVideo, first) {
     var media = document.getElementById('heroMedia'), copy = document.getElementById('heroCopy');
@@ -242,14 +242,29 @@
       vid.addEventListener('load', function () { dbg('hero iframe load event'); });
       // Only fade the video in once it is really playing. If a phone blocks autoplay,
       // the still picture (with its slow zoom) simply stays.
+      // YouTube starts every stream blurry and steps up to HD over the first few seconds, so the
+      // video plays hidden until it reports HD, or has played ~6s (enough for the step-up), or 12s pass.
+      var started = null, shown = false, firstT = null;
+      var reveal = function (why) {
+        if (shown) return; shown = true; window.removeEventListener('message', onPlay);
+        dbg('hero video shown: ' + why);
+        vid.classList.add('live');
+      };
       var onPlay = function (e) {
         if (!vid.isConnected) { window.removeEventListener('message', onPlay); return; }
         if (e.source !== vid.contentWindow) return;
         var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
-        if (d && d.info && d.info.playerState === 1) {
-          window.removeEventListener('message', onPlay);
-          setTimeout(function () { vid.classList.add('live'); }, 900); // let YouTube's title bar fade first
+        var info = d && d.info; if (!info || typeof info !== 'object') return;
+        if (info.playerState === 1 && !started) {
+          started = Date.now();
           if (heroSound) applyHeroSound();
+          setTimeout(function () { reveal('time limit'); }, 12000);
+        }
+        if (!started) return;
+        if (/^(hd720|hd1080|hd1440|hd2160|highres)$/.test(info.playbackQuality || '') && Date.now() - started > 1500) reveal('quality ' + info.playbackQuality);
+        if (typeof info.currentTime === 'number') {
+          if (firstT === null) firstT = info.currentTime;
+          else if (info.currentTime - firstT >= 6) reveal('played 6s');
         }
       };
       window.addEventListener('message', onPlay);
