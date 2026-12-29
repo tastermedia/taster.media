@@ -354,11 +354,11 @@
     var start = function () {
       if (finished) return;
       var drop = disc.animate([
-        { transform: 'rotate(-360deg) scale(1.9)', opacity: 0, filter: 'blur(8px)' }, // negative to 0 = clockwise
-        { transform: 'rotate(10deg) scale(1)', opacity: 1, filter: 'blur(0)', offset: .7 },
-        { transform: 'rotate(-6deg) scale(1.04,.96)', offset: .8 },
-        { transform: 'rotate(3deg) scale(.98,1.02)', offset: .9 },
-        { transform: 'rotate(0deg) scale(1)' }
+        { transform: 'rotate(-360deg) scale(1.9)', opacity: 0, filter: 'blur(8px) drop-shadow(0 0 0px rgba(255,43,214,0)) drop-shadow(0 0px 0px rgba(0,0,0,0))' }, // negative to 0 = clockwise
+        { transform: 'rotate(10deg) scale(1)', opacity: 1, filter: 'blur(0px) drop-shadow(0 0 12px rgba(255,43,214,.22)) drop-shadow(0 8px 16px rgba(0,0,0,.3))', offset: .7 },
+        { transform: 'rotate(-6deg) scale(1.04,.96)', offset: .8, filter: 'blur(0px) drop-shadow(0 0 20px rgba(255,43,214,.36)) drop-shadow(0 14px 28px rgba(0,0,0,.45))' },
+        { transform: 'rotate(3deg) scale(.98,1.02)', offset: .9, filter: 'blur(0px) drop-shadow(0 0 26px rgba(255,43,214,.44)) drop-shadow(0 18px 36px rgba(0,0,0,.55))' },
+        { transform: 'rotate(0deg) scale(1)', filter: 'blur(0px) drop-shadow(0 0 30px rgba(255,43,214,.5)) drop-shadow(0 20px 40px rgba(0,0,0,.6))' }
       ], { duration: 2800, easing: 'cubic-bezier(.35,.45,.45,1)', fill: 'forwards' });
       anims.push(drop);
       drop.onfinish = function () {
@@ -369,8 +369,8 @@
           var dx = r.left + r.width / 2 - window.innerWidth / 2, dy = r.top + r.height / 2 - window.innerHeight / 2;
           var k = r.width / size;
           var glide = disc.animate([
-            { transform: 'translate(0,0) scale(1)' },
-            { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')' }
+            { transform: 'translate(0,0) scale(1)', filter: 'blur(0px) drop-shadow(0 0 30px rgba(255,43,214,.5)) drop-shadow(0 20px 40px rgba(0,0,0,.6))' },
+            { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')', filter: 'blur(0px) drop-shadow(0 0 12px rgba(255,43,214,.4)) drop-shadow(0 8px 22px rgba(0,0,0,.55))' }
           ], { duration: 750, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
           anims.push(glide, shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 750, fill: 'forwards' }));
           hero.classList.remove('intro-pending');
