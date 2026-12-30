@@ -645,3 +645,6 @@ html{scrollbar-gutter:stable}
 .sort-btn[aria-pressed="true"]{background:var(--paper);color:var(--night)}
 .sort-btn:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 @media (max-width:760px){.row-head{flex-wrap:wrap;row-gap:8px}.row-head h2{flex:1 1 auto}.sort-switch{order:3}}
+/* keep the featured box button labels on one line */
+.hero-split .caption .btn{white-space:nowrap}
+.hero-split .intro-feature{max-width:500px}
