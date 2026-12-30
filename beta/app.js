@@ -157,7 +157,7 @@
     if (!list.length) return '';
     var i = SORT_ROWS.push({ list: list, filter: filter, big: big }) - 1;
     var sorted = list.slice().sort(def === 'recent' ? byShowDate : byViews).slice(0, 20);
-    var more = function (k) { return '#/shows?f=' + filter + (k === 'recent' ? '&s=date' : ''); };
+    var more = function (k) { var q = [filter ? 'f=' + filter : '', k === 'recent' ? 's=date' : ''].filter(Boolean).join('&'); return '#/shows' + (q ? '?' + q : ''); };
     var btn = function (k, label) { return '<button type="button" class="sort-btn" data-k="' + k + '" aria-pressed="' + (k === def) + '">' + label + '</button>'; };
     return '<section class="row" data-sort-row="' + i + '"><div class="row-head"><h2>' + esc(title) + '</h2>' +
       '<div class="sort-switch" role="group" aria-label="Sort ' + esc(title) + '">' + btn('popular', 'Popular') + btn('recent', 'Recent') + '</div>' +
@@ -176,7 +176,8 @@
           var t = sec.querySelector('.track');
           t.innerHTML = cfg.list.slice().sort(k === 'recent' ? byShowDate : byViews).slice(0, 20).map(function (x) { return tile(x); }).join('');
           t.scrollLeft = 0; t.dispatchEvent(new Event('scroll'));
-          sec.querySelector('.row-head > a').setAttribute('href', '#/shows?f=' + cfg.filter + (k === 'recent' ? '&s=date' : ''));
+          var q = [cfg.filter ? 'f=' + cfg.filter : '', k === 'recent' ? 's=date' : ''].filter(Boolean).join('&');
+          sec.querySelector('.row-head > a').setAttribute('href', '#/shows' + (q ? '?' + q : ''));
         });
       });
     });
@@ -338,10 +339,8 @@
 
   function homeRows(fp, winfield) {
     SORT_ROWS = [];
-    var full = SHOWS.filter(function (s) { return s.cam === 'Multicam' && s.full; });
-    return sortRow('Full multicam shows', full, 'multicam', 'popular', true) +
+    return sortRow('Full shows', SHOWS.filter(function (s) { return s.cam !== '360'; }), '', 'popular', true) +
       aboutStrip() +
-      row('Latest shows', '', SHOWS.slice().sort(byShowDate).slice(0, 16), '#/shows?s=date') +
       sortRow('360° footage', SHOWS.filter(function (s) { return s.cam === '360'; }), '360', 'popular') +
       (SHOWS.some(function (s) { return s.live; }) ? row('Livestreams', '', SHOWS.filter(function (s) { return s.live; }).sort(byShowDate), '#/shows?f=live') : '') +
       sortRow('Single Cam', SHOWS.filter(function (s) { return s.cam === 'Single Cam'; }), 'single', 'popular');

@@ -46,7 +46,7 @@ def load_data():
               const T = window.__TM;
               return {
                 shows: T.shows.map(s => ({ id: s.id, label: s.artistLabel, artists: s.artists, venue: s.venue || '',
-                  venueSlug: s.venueSlug || '', date: iso(s.shownDate), published: iso(s.published), cam: s.cam,
+                  venueSlug: s.venueSlug || '', date: iso(s.shownDate), yearOnly: !!(s.shownDate && s.shownDate.yearOnly), published: iso(s.published), cam: s.cam,
                   audio: s.audio, live: !!s.live, extra: s.extra || '', blurb: T.blurbs[T.slug(s.artists[0] || '')] || '' })),
                 artists: Object.values(T.artists).map(a => ({ slug: a.slug, name: a.name, n: a.shows.length })),
                 venues: Object.values(T.venues).map(v => ({ slug: v.slug, name: v.name, n: v.shows.length })),
@@ -99,12 +99,12 @@ def main():
     urls = ["/", "/shows/", "/bands/", "/venues/", "/book/"]
 
     for s in shows:
-        when = fmt_date(s["date"])
+        when = s["date"][:4] if (s["date"] and s["yearOnly"]) else fmt_date(s["date"])
         where = f" at {s['venue']}" if s["venue"] else ""
         fmt = "Livestream" if s["live"] else CAM.get(s["cam"], "Multicam")
         audio = {"SBD": "soundboard", "AUD": "audience", "MTX": "matrix"}.get(s["audio"], "")
         title = f"{s['label']}{where}" + (f", {when}" if when else "") + " - taster.media"
-        desc = f"{s['label']} live{where}" + (f" on {when}" if when else "") + f". Full show, {fmt}" + (f", {audio} audio" if audio else "") + ", filmed by taster.media."
+        desc = f"{s['label']} live{where}" + ((f" in {when}" if s["yearOnly"] else f" on {when}") if when else "") + f". Full show, {fmt}" + (f", {audio} audio" if audio else "") + ", filmed by taster.media."
         if s["extra"]: title = title.replace(" - taster.media", f" ({s['extra']}) - taster.media")
         if s["blurb"]: desc += " " + s["blurb"]
         thumb = f"https://i.ytimg.com/vi/{s['id']}/maxresdefault.jpg"

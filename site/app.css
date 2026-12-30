@@ -620,3 +620,28 @@ html{scrollbar-gutter:stable}
 .caption .btn-sound svg{width:20px;height:20px}
 .hero-split .caption .btns{flex-wrap:nowrap}
 @media (max-width:760px){.caption .btn-sound{width:52px;height:52px}}
+
+/* how we film */
+.gear{max-width:860px}
+.gear-h{font-family:var(--display);font-weight:400;font-size:clamp(1.6rem,3vw,2.2rem);margin:44px 0 14px}
+.steps{list-style:none;counter-reset:step;margin:0;padding:0;display:grid;gap:18px}
+.steps li{counter-increment:step;display:grid;grid-template-columns:44px 1fr;column-gap:16px;align-items:start}
+.steps li::before{content:counter(step);grid-row:span 2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-weight:800}
+.steps b{font-size:1.1rem}
+.steps span{color:var(--mute);line-height:1.55}
+.gear-cta{margin:40px 0 10px}
+.gear-link{margin:18px 0 0}.gear-link a{color:var(--ring);font-weight:700}
+.gear h1{font-family:var(--display);font-weight:400;font-size:clamp(2.8rem,6.4vw,5.6rem);line-height:.92;margin:0 0 22px}
+@media (max-width:760px){.gear h1{font-size:2.8rem}}
+
+/* phones: format and sort chips wrap onto a second line instead of running off the screen */
+@media (max-width:760px){
+  .filters{flex-wrap:wrap;overflow-x:visible;margin:0 0 12px;padding:0;row-gap:8px}
+  .filters .chip-label{flex-basis:100%;margin-bottom:-2px}
+}
+/* Popular / Recent switch in row headers */
+.sort-switch{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(246,236,255,.07);border:1px solid rgba(246,236,255,.1)}
+.sort-btn{appearance:none;border:0;background:none;color:var(--mute);font:inherit;font-size:.82rem;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer}
+.sort-btn[aria-pressed="true"]{background:var(--paper);color:var(--night)}
+.sort-btn:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+@media (max-width:760px){.row-head{flex-wrap:wrap;row-gap:8px}.row-head h2{flex:1 1 auto}.sort-switch{order:3}}

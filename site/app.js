@@ -45,7 +45,7 @@
   // ---------- small helpers ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function slug(s) { return String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-  function fmtDate(d) { return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : ''; }
+  function fmtDate(d) { if (d && d.yearOnly) return String(d.getUTCFullYear()); return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : ''; }
   function views(n) { return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'K views' : n + ' views'; }
   function thumb(id, big) { return 'https://i.ytimg.com/vi/' + id + '/' + (big ? 'maxresdefault' : 'hqdefault') + '.jpg'; }
   // Big covers: try the full-HD cover, then the standard one, then the always-there small one.
@@ -69,7 +69,8 @@
   // ---------- reading titles ----------
   // "Artist (live) from Venue YEAR - Full Show - 4k Multicam - SBD"
   // "Artist (live) from Winfield 2024 - Stage 5 in Fabulous 360!"
-  var VENUE_ALIASES = { 'rotterdam bluegrass fest': 'Rotterdam Bluegrass Festival', 'rotterdam bluegrass': 'Rotterdam Bluegrass Festival' };
+  var VENUE_ALIASES = { 'rotterdam bluegrass fest': 'Rotterdam Bluegrass Festival', 'rotterdam bluegrass': 'Rotterdam Bluegrass Festival',
+    'stockyards brewing co.': 'Stockyards Brewing', 'stockyards brewing co': 'Stockyards Brewing', 'the royal frenchmen': 'The Royal Frenchmen' };
   function parse(v) {
     var t = v.title;
     var am = t.match(/^(.+?)\s*\(live\)/i);
@@ -88,11 +89,12 @@
     var parts = t.split(' - ').slice(1).filter(function (p) { return !/4k|multicam|single cam|^livestream$|^(\(almost\) |mostly )?full (show|set)$|^partial show$|^full album set$|^(SBD|AUD|MTX|Cam Mic)$|soundboard audio|audience mic audio/i.test(p); });
     var extra = parts.join(', ').replace(/\s+in Fabulous 360!?/i, '');
     var date = v.show_date ? new Date(v.show_date) : null;
+    if (date && v.date_unknown) date.yearOnly = true; // only the year is known (early 2000s shows)
     return {
       id: v.id, title: t, views: v.views || 0, published: new Date(v.published), date: date,
       year: date ? date.getUTCFullYear() : null,
       artists: artists, artistLabel: artistRaw, venue: venue, venueSlug: slug(venue),
-      cam: cam, audio: audio, extra: extra, full: /full show/i.test(t), collab: v.collab || '', live: !!v.livestream, heroStart: v.hero_start || 420, shownDate: v.date_unknown ? null : date
+      cam: cam, audio: audio, extra: extra, full: /full show/i.test(t), collab: v.collab || '', live: !!v.livestream, heroStart: v.hero_start || 420, shownDate: date
     };
   }
 
@@ -147,6 +149,38 @@
       '<div class="track-wrap"><button class="nudge l" aria-label="Scroll left" tabindex="-1">' + ICON.left + '</button>' +
       '<div class="track' + (big ? ' big' : '') + '">' + list.map(function (x) { return tile(x); }).join('') + '</div>' +
       '<button class="nudge r" aria-label="Scroll right" tabindex="-1">' + ICON.right + '</button></div></section>';
+  }
+
+  // A row that can switch between most watched and most recent show date.
+  var SORT_ROWS = [];
+  function sortRow(title, list, filter, def, big) {
+    if (!list.length) return '';
+    var i = SORT_ROWS.push({ list: list, filter: filter, big: big }) - 1;
+    var sorted = list.slice().sort(def === 'recent' ? byShowDate : byViews).slice(0, 20);
+    var more = function (k) { var q = [filter ? 'f=' + filter : '', k === 'recent' ? 's=date' : ''].filter(Boolean).join('&'); return '#/shows' + (q ? '?' + q : ''); };
+    var btn = function (k, label) { return '<button type="button" class="sort-btn" data-k="' + k + '" aria-pressed="' + (k === def) + '">' + label + '</button>'; };
+    return '<section class="row" data-sort-row="' + i + '"><div class="row-head"><h2>' + esc(title) + '</h2>' +
+      '<div class="sort-switch" role="group" aria-label="Sort ' + esc(title) + '">' + btn('popular', 'Popular') + btn('recent', 'Recent') + '</div>' +
+      '<a href="' + more(def) + '">See all</a></div>' +
+      '<div class="track-wrap"><button class="nudge l" aria-label="Scroll left" tabindex="-1">' + ICON.left + '</button>' +
+      '<div class="track' + (big ? ' big' : '') + '">' + sorted.map(function (x) { return tile(x); }).join('') + '</div>' +
+      '<button class="nudge r" aria-label="Scroll right" tabindex="-1">' + ICON.right + '</button></div></section>';
+  }
+  function wireSortRows() {
+    main.querySelectorAll('[data-sort-row]').forEach(function (sec) {
+      var cfg = SORT_ROWS[+sec.getAttribute('data-sort-row')];
+      sec.querySelectorAll('.sort-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var k = b.getAttribute('data-k');
+          sec.querySelectorAll('.sort-btn').forEach(function (o) { o.setAttribute('aria-pressed', o === b); });
+          var t = sec.querySelector('.track');
+          t.innerHTML = cfg.list.slice().sort(k === 'recent' ? byShowDate : byViews).slice(0, 20).map(function (x) { return tile(x); }).join('');
+          t.scrollLeft = 0; t.dispatchEvent(new Event('scroll'));
+          var q = [cfg.filter ? 'f=' + cfg.filter : '', k === 'recent' ? 's=date' : ''].filter(Boolean).join('&');
+          sec.querySelector('.row-head > a').setAttribute('href', '#/shows' + (q ? '?' + q : ''));
+        });
+      });
+    });
   }
 
   function wireRows() {
@@ -304,15 +338,12 @@
   }
 
   function homeRows(fp, winfield) {
-    return row('Most watched', '', SHOWS.slice().sort(byViews).slice(0, 16), '#/shows?s=views', true) +
+    SORT_ROWS = [];
+    return sortRow('Full shows', SHOWS.filter(function (s) { return s.cam !== '360'; }), '', 'popular', true) +
       aboutStrip() +
-      row('Just added', '', SHOWS.slice().sort(byNewest).slice(0, 16), '#/shows?s=new') +
-      row('Full multicam shows', '', SHOWS.filter(function (s) { return s.cam === 'Multicam' && s.full; }).sort(byViews).slice(0, 20), '#/shows?f=multicam') +
-      (fp ? row('Front Porch', '', fp.shows.slice().sort(byShowDate).slice(0, 20), '#/artist/front-porch') : '') +
-      row('Look around in 360', '', SHOWS.filter(function (s) { return s.cam === '360'; }).sort(byViews), '#/shows?f=360') +
-      (winfield ? row('Winfield, every stage', '', winfield.shows.slice().sort(byViews).slice(0, 20), '#/venue/winfield') : '') +
+      sortRow('360° footage', SHOWS.filter(function (s) { return s.cam === '360'; }), '360', 'popular') +
       (SHOWS.some(function (s) { return s.live; }) ? row('Livestreams', '', SHOWS.filter(function (s) { return s.live; }).sort(byShowDate), '#/shows?f=live') : '') +
-      row('Single Cam', '', SHOWS.filter(function (s) { return s.cam === 'Single Cam'; }).sort(byViews).slice(0, 20), '#/shows?f=single');
+      sortRow('Single Cam', SHOWS.filter(function (s) { return s.cam === 'Single Cam'; }), 'single', 'popular');
   }
 
   function aboutStrip() {
@@ -417,6 +448,7 @@
       '<div class="rows">' + homeRows(fp, winfield) + '</div>';
 
     showHero(heroOrder[heroPos], heroVideo, true);
+    wireSortRows();
     logoIntro();
     var heroEl = main.querySelector('.hero');
     heroInView = true;
@@ -548,6 +580,41 @@
     document.title = s.artistLabel + (s.venue ? ' at ' + s.venue : '') + ' - taster.media';
   }
 
+  // ---------- how we film (replaces the old Essential Gear and Audio Rig pages) ----------
+  function gearPage() {
+    var kit = function (rows) { return '<ul class="gets">' + rows.map(function (r) { return '<li><b>' + r[0] + '</b><span>' + r[1] + '</span></li>'; }).join('') + '</ul>'; };
+    main.innerHTML = '<div class="page gear">' +
+      '<h1>How we film a show</h1>' +
+      '<p class="lede">Every show is shot on several cameras at once and recorded straight off the soundboard, then cut into one video of the whole set.</p>' +
+      '<h2 class="gear-h">The process</h2>' +
+      '<ol class="steps">' +
+        '<li><b>Before doors</b><span>Cameras go up around the room: a wide of the whole stage, a long shot from the soundboard, small cameras on stage for hands and faces, and the 360 camera in the middle of the band. The audio recorder gets a feed from the board plus a stereo pair of room mics.</span></li>' +
+        '<li><b>The show</b><span>Everything rolls from the first tune to the encore. The cameras are locked off, so nobody is waving a camera in front of the crowd.</span></li>' +
+        '<li><b>The edit</b><span>All the angles get synced and cut together in Final Cut Pro, then color graded. The board mix gets blended with the room mics in Logic Pro so you hear the band clean and the crowd too.</span></li>' +
+        '<li><b>Posted</b><span>The full show goes up in 4k on YouTube and here, ready to share.</span></li>' +
+      '</ol>' +
+      '<h2 class="gear-h">Cameras</h2>' + kit([
+        ['Sony FX30', 'The big wide shot of the whole stage.'],
+        ['Sony FX2', 'The long shot from the soundboard.'],
+        ['Insta360 Ace Pro and Ace Pro 2', 'Small cameras on stage for close-ups of hands, faces and instruments.'],
+        ['Insta360 Luna Ultra', 'Another angle on the band, up close.'],
+        ['Insta360 X5', 'The 360 camera, behind the swooping, look-around shots and the 360 videos.']
+      ]) +
+      '<h2 class="gear-h">Audio</h2>' + kit([
+        ['Zoom H6studio', 'Records the soundboard mix and the room mics on separate tracks.'],
+        ['Rode M5 matched pair', 'Stereo room mics on a bracket, for the sound of the room and the crowd.'],
+        ['Deity PR-2', 'A 32-bit float pocket recorder with timecode, as a backup.']
+      ]) +
+      '<h2 class="gear-h">Edit</h2>' + kit([
+        ['Shot in S-Log3', 'Flat color straight out of the camera, so there is room to grade every angle to match.'],
+        ['Final Cut Pro', 'Multicam sync, the cut and the color grade.'],
+        ['Logic Pro', 'The audio mix.']
+      ]) +
+      '<p class="gear-cta"><a class="btn btn-play" href="#/book">Book taster.media</a></p>' +
+    '</div>';
+    document.title = 'How we film - taster.media';
+  }
+
   function bookPage() {
     main.innerHTML = '<div class="page"><div class="book">' +
       '<div><h1>Get your whole set on camera</h1>' +
@@ -640,8 +707,9 @@
     else if (parts[0] === 'venue' && parts[1]) onePage('venue', parts[1]);
     else if (parts[0] === 'show' && parts[1]) showPage(parts[1]);
     else if (parts[0] === 'book') bookPage();
+    else if (parts[0] === 'gear') gearPage();
     else notFound();
-    var TITLES = { shows: 'Every show - taster.media', artists: 'Bands - taster.media', venues: 'Venues - taster.media', book: 'Book taster.media' };
+    var TITLES = { shows: 'Every show - taster.media', artists: 'Bands - taster.media', venues: 'Venues - taster.media', book: 'Book taster.media', gear: 'How we film - taster.media' };
     if (parts.length && TITLES[parts[0]] && !parts[1]) document.title = TITLES[parts[0]];
     if (main.querySelector('.not-found, [data-notfound]') || (parts.length && !TITLES[parts[0]] && !/^(artist|venue|show)$/.test(parts[0]))) document.title = 'Page not found - taster.media';
 

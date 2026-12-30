@@ -374,8 +374,8 @@ print(f"Collabs: added {len(added_collabs)}, hid {len(hide)} of our own duplicat
 
 videos.sort(key=lambda v: v["show_date"], reverse=True)
 
-# Shows with no known date: keep show_date for sorting, but tell the sites not to display it
-DATE_UNKNOWN = {'WuUsgJqPnu4', 'ta83THTWpk0', 'nea9eAZVHdw', 'IUkZdhqDu7g'}
+# Early-2000s shows where only the year is known: keep show_date for sorting, the sites show just the year
+DATE_UNKNOWN = {'WuUsgJqPnu4', 'ta83THTWpk0', 'nea9eAZVHdw', 'IUkZdhqDu7g', 'hfY3F6Fh8YU'}
 for v in videos:
     if v["id"] in DATE_UNKNOWN:
         v["date_unknown"] = True

@@ -977,7 +977,8 @@
       "published": "2022-01-20T05:54:30Z",
       "show_date": "2003-06-01T00:00:00+00:00",
       "type": "4k",
-      "hero_start": 1058
+      "hero_start": 1058,
+      "date_unknown": true
     },
     {
       "id": "nea9eAZVHdw",
