@@ -34,7 +34,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 69;
+      var BUILD = 70;
       try {
         fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -103,6 +103,6 @@
   <script src="/site/pano.js?v=6"></script>
   <script>window.__ROUTE = "#/show/3N54tQj83zU";</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Front Porch at Knuckleheads, Oct 11, 2024", "description": "Front Porch live at Knuckleheads on Oct 11, 2024. Full show, Multicam, soundboard audio, filmed by taster.media. Old-time acid jazz punk rock barn-burning bluegrass fusion out of Eureka Springs, Arkansas. Clawhammer banjo, mandolin, guitar and fiddle, built to make you stomp.", "thumbnailUrl": ["https://i.ytimg.com/vi/3N54tQj83zU/maxresdefault.jpg", "https://i.ytimg.com/vi/3N54tQj83zU/hqdefault.jpg"], "uploadDate": "2024-10-16T21:10:39.000Z", "embedUrl": "https://www.youtube.com/embed/3N54tQj83zU", "url": "https://taster.media/show/3N54tQj83zU/", "publisher": {"@type": "Organization", "name": "taster.media", "url": "https://taster.media"}}</script>
-  <script src="/site/app.js?v=69"></script>
+  <script src="/site/app.js?v=70"></script>
 </body>
 </html>

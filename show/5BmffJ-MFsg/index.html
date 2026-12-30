@@ -34,7 +34,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 69;
+      var BUILD = 70;
       try {
         fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -103,6 +103,6 @@
   <script src="/site/pano.js?v=6"></script>
   <script>window.__ROUTE = "#/show/5BmffJ-MFsg";</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "The Spooklights at Knuckleheads, Oct 4, 2025", "description": "The Spooklights live at Knuckleheads on Oct 4, 2025. Full show, Multicam, audience audio, filmed by taster.media. Banjos and beats. Ozark string-band tradition run through homemade electronics.", "thumbnailUrl": ["https://i.ytimg.com/vi/5BmffJ-MFsg/maxresdefault.jpg", "https://i.ytimg.com/vi/5BmffJ-MFsg/hqdefault.jpg"], "uploadDate": "2025-11-13T15:33:12.000Z", "embedUrl": "https://www.youtube.com/embed/5BmffJ-MFsg", "url": "https://taster.media/show/5BmffJ-MFsg/", "publisher": {"@type": "Organization", "name": "taster.media", "url": "https://taster.media"}}</script>
-  <script src="/site/app.js?v=69"></script>
+  <script src="/site/app.js?v=70"></script>
 </body>
 </html>

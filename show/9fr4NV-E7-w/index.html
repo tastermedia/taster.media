@@ -34,7 +34,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 69;
+      var BUILD = 70;
       try {
         fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -103,6 +103,6 @@
   <script src="/site/pano.js?v=6"></script>
   <script>window.__ROUTE = "#/show/9fr4NV-E7-w";</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Walker Burroughs at Knuckleheads Gospel Lounge, Apr 23, 2025", "description": "Walker Burroughs live at Knuckleheads Gospel Lounge on Apr 23, 2025. Full show, Multicam, soundboard audio, filmed by taster.media.", "thumbnailUrl": ["https://i.ytimg.com/vi/9fr4NV-E7-w/maxresdefault.jpg", "https://i.ytimg.com/vi/9fr4NV-E7-w/hqdefault.jpg"], "uploadDate": "2025-04-25T14:56:59.000Z", "embedUrl": "https://www.youtube.com/embed/9fr4NV-E7-w", "url": "https://taster.media/show/9fr4NV-E7-w/", "publisher": {"@type": "Organization", "name": "taster.media", "url": "https://taster.media"}}</script>
-  <script src="/site/app.js?v=69"></script>
+  <script src="/site/app.js?v=70"></script>
 </body>
 </html>

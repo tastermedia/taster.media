@@ -34,7 +34,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 69;
+      var BUILD = 70;
       try {
         fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -103,6 +103,6 @@
   <script src="/site/pano.js?v=6"></script>
   <script>window.__ROUTE = "#/show/RBV2Rm7RuoY";</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Old Sound at Lucia, Jul 23, 2025", "description": "Old Sound live at Lucia on Jul 23, 2025. Full show, Multicam, audience audio, filmed by taster.media. Three lifelong friends from Kansas City playing traditional and original folk. Campfire cozy one minute, way out exploring the next.", "thumbnailUrl": ["https://i.ytimg.com/vi/RBV2Rm7RuoY/maxresdefault.jpg", "https://i.ytimg.com/vi/RBV2Rm7RuoY/hqdefault.jpg"], "uploadDate": "2025-07-25T14:09:24.000Z", "embedUrl": "https://www.youtube.com/embed/RBV2Rm7RuoY", "url": "https://taster.media/show/RBV2Rm7RuoY/", "publisher": {"@type": "Organization", "name": "taster.media", "url": "https://taster.media"}}</script>
-  <script src="/site/app.js?v=69"></script>
+  <script src="/site/app.js?v=70"></script>
 </body>
 </html>

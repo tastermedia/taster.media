@@ -34,7 +34,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 69;
+      var BUILD = 70;
       try {
         fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -103,6 +103,6 @@
   <script src="/site/pano.js?v=6"></script>
   <script>window.__ROUTE = "#/show/0crY8c657yM";</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "The Hillbenders at Arch Deluxe, May 1, 2026", "description": "The Hillbenders live at Arch Deluxe on May 1, 2026. Full show, Multicam, audience audio, filmed by taster.media. A Springfield, Missouri quintet that won the Telluride band contest in 2009, then turned The Who's Tommy into a bluegrass opera.", "thumbnailUrl": ["https://i.ytimg.com/vi/0crY8c657yM/maxresdefault.jpg", "https://i.ytimg.com/vi/0crY8c657yM/hqdefault.jpg"], "uploadDate": "2026-06-27T17:41:16.000Z", "embedUrl": "https://www.youtube.com/embed/0crY8c657yM", "url": "https://taster.media/show/0crY8c657yM/", "publisher": {"@type": "Organization", "name": "taster.media", "url": "https://taster.media"}}</script>
-  <script src="/site/app.js?v=69"></script>
+  <script src="/site/app.js?v=70"></script>
 </body>
 </html>

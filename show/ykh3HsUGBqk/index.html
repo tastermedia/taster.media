@@ -34,7 +34,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 69;
+      var BUILD = 70;
       try {
         fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -103,6 +103,6 @@
   <script src="/site/pano.js?v=6"></script>
   <script>window.__ROUTE = "#/show/ykh3HsUGBqk";</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Rapidgrass at eTown Hall, Dec 11, 2026", "description": "Rapidgrass live at eTown Hall on Dec 11, 2026. Full show, Multicam, soundboard audio, filmed by taster.media. A Golden, Colorado band since 2012, playing fast and pulling from gypsy jazz, bluegrass, swing and classical. RockyGrass band contest winners in 2015.", "thumbnailUrl": ["https://i.ytimg.com/vi/ykh3HsUGBqk/maxresdefault.jpg", "https://i.ytimg.com/vi/ykh3HsUGBqk/hqdefault.jpg"], "uploadDate": "2026-12-14T18:38:33.000Z", "embedUrl": "https://www.youtube.com/embed/ykh3HsUGBqk", "url": "https://taster.media/show/ykh3HsUGBqk/", "publisher": {"@type": "Organization", "name": "taster.media", "url": "https://taster.media"}}</script>
-  <script src="/site/app.js?v=69"></script>
+  <script src="/site/app.js?v=70"></script>
 </body>
 </html>

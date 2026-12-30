@@ -34,7 +34,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 69;
+      var BUILD = 70;
       try {
         fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -103,6 +103,6 @@
   <script src="/site/pano.js?v=6"></script>
   <script>window.__ROUTE = "#/show/gCblBvhoF_M";</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Mike Dillon & Punkadelick at The Brick, Nov 27, 2024", "description": "Mike Dillon & Punkadelick live at The Brick on Nov 27, 2024. Full show, Multicam, audience audio, filmed by taster.media. Percussionist Mike Dillon's punk-jazz vibraphone trio, with Brian Haas on keys and Nikki Glaspie on drums.", "thumbnailUrl": ["https://i.ytimg.com/vi/gCblBvhoF_M/maxresdefault.jpg", "https://i.ytimg.com/vi/gCblBvhoF_M/hqdefault.jpg"], "uploadDate": "2025-12-27T22:09:53.000Z", "embedUrl": "https://www.youtube.com/embed/gCblBvhoF_M", "url": "https://taster.media/show/gCblBvhoF_M/", "publisher": {"@type": "Organization", "name": "taster.media", "url": "https://taster.media"}}</script>
-  <script src="/site/app.js?v=69"></script>
+  <script src="/site/app.js?v=70"></script>
 </body>
 </html>
