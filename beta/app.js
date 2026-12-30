@@ -306,11 +306,9 @@
   function homeRows(fp, winfield) {
     return row('Most watched', '', SHOWS.slice().sort(byViews).slice(0, 16), '#/shows?s=views', true) +
       aboutStrip() +
-      row('Just added', '', SHOWS.slice().sort(byNewest).slice(0, 16), '#/shows?s=new') +
+      row('Just added', '', SHOWS.slice().sort(byShowDate).slice(0, 16), '#/shows?s=date') +
       row('Full multicam shows', '', SHOWS.filter(function (s) { return s.cam === 'Multicam' && s.full; }).sort(byViews).slice(0, 20), '#/shows?f=multicam') +
-      (fp ? row('Front Porch', '', fp.shows.slice().sort(byShowDate).slice(0, 20), '#/artist/front-porch') : '') +
-      row('Look around in 360', '', SHOWS.filter(function (s) { return s.cam === '360'; }).sort(byViews), '#/shows?f=360') +
-      (winfield ? row('Winfield, every stage', '', winfield.shows.slice().sort(byViews).slice(0, 20), '#/venue/winfield') : '') +
+      row('360° footage', '', SHOWS.filter(function (s) { return s.cam === '360'; }).sort(byViews), '#/shows?f=360') +
       (SHOWS.some(function (s) { return s.live; }) ? row('Livestreams', '', SHOWS.filter(function (s) { return s.live; }).sort(byShowDate), '#/shows?f=live') : '') +
       row('Single Cam', '', SHOWS.filter(function (s) { return s.cam === 'Single Cam'; }).sort(byViews).slice(0, 20), '#/shows?f=single');
   }
