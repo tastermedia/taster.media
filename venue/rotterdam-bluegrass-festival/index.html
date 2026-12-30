@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet" />
   <link rel="preconnect" href="https://i.ytimg.com" />
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ef2f5e083de545cfacd74a6c761ea8fe"}'></script>
-  <link rel="stylesheet" href="/site/app.css?v=39" />
+  <link rel="stylesheet" href="/site/app.css?v=42" />
   <script>
     (function () {
       var q = new URLSearchParams(location.search).get('q');
@@ -34,7 +34,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 64;
+      var BUILD = 69;
       try {
         fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -96,13 +96,12 @@
         <a href="https://www.instagram.com/tastermedia" target="_blank" rel="noopener">Instagram</a>
         <a href="https://www.facebook.com/profile.php?id=61572960638831" target="_blank" rel="noopener">Facebook</a>
         <a href="mailto:taster@taster.media">taster@taster.media</a>
-        <a href="#/book">Book taster.media</a>
       </p>
     </div>
   </footer>
 
   <script src="/site/pano.js?v=6"></script>
   <script>window.__ROUTE = "#/venue/rotterdam-bluegrass-festival";</script>
-  <script src="/site/app.js?v=64"></script>
+  <script src="/site/app.js?v=69"></script>
 </body>
 </html>
