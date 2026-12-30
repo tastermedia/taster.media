@@ -45,7 +45,7 @@
   // ---------- small helpers ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function slug(s) { return String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-  function fmtDate(d) { return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : ''; }
+  function fmtDate(d) { if (d && d.yearOnly) return String(d.getUTCFullYear()); return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : ''; }
   function views(n) { return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'K views' : n + ' views'; }
   function thumb(id, big) { return 'https://i.ytimg.com/vi/' + id + '/' + (big ? 'maxresdefault' : 'hqdefault') + '.jpg'; }
   // Big covers: try the full-HD cover, then the standard one, then the always-there small one.
@@ -69,7 +69,8 @@
   // ---------- reading titles ----------
   // "Artist (live) from Venue YEAR - Full Show - 4k Multicam - SBD"
   // "Artist (live) from Winfield 2024 - Stage 5 in Fabulous 360!"
-  var VENUE_ALIASES = { 'rotterdam bluegrass fest': 'Rotterdam Bluegrass Festival', 'rotterdam bluegrass': 'Rotterdam Bluegrass Festival' };
+  var VENUE_ALIASES = { 'rotterdam bluegrass fest': 'Rotterdam Bluegrass Festival', 'rotterdam bluegrass': 'Rotterdam Bluegrass Festival',
+    'stockyards brewing co.': 'Stockyards Brewing', 'stockyards brewing co': 'Stockyards Brewing', 'the royal frenchmen': 'The Royal Frenchmen' };
   function parse(v) {
     var t = v.title;
     var am = t.match(/^(.+?)\s*\(live\)/i);
@@ -88,11 +89,12 @@
     var parts = t.split(' - ').slice(1).filter(function (p) { return !/4k|multicam|single cam|^livestream$|^(\(almost\) |mostly )?full (show|set)$|^partial show$|^full album set$|^(SBD|AUD|MTX|Cam Mic)$|soundboard audio|audience mic audio/i.test(p); });
     var extra = parts.join(', ').replace(/\s+in Fabulous 360!?/i, '');
     var date = v.show_date ? new Date(v.show_date) : null;
+    if (date && v.date_unknown) date.yearOnly = true; // only the year is known (early 2000s shows)
     return {
       id: v.id, title: t, views: v.views || 0, published: new Date(v.published), date: date,
       year: date ? date.getUTCFullYear() : null,
       artists: artists, artistLabel: artistRaw, venue: venue, venueSlug: slug(venue),
-      cam: cam, audio: audio, extra: extra, full: /full show/i.test(t), collab: v.collab || '', live: !!v.livestream, heroStart: v.hero_start || 420, shownDate: v.date_unknown ? null : date
+      cam: cam, audio: audio, extra: extra, full: /full show/i.test(t), collab: v.collab || '', live: !!v.livestream, heroStart: v.hero_start || 420, shownDate: date
     };
   }
 
@@ -147,6 +149,37 @@
       '<div class="track-wrap"><button class="nudge l" aria-label="Scroll left" tabindex="-1">' + ICON.left + '</button>' +
       '<div class="track' + (big ? ' big' : '') + '">' + list.map(function (x) { return tile(x); }).join('') + '</div>' +
       '<button class="nudge r" aria-label="Scroll right" tabindex="-1">' + ICON.right + '</button></div></section>';
+  }
+
+  // A row that can switch between most watched and most recent show date.
+  var SORT_ROWS = [];
+  function sortRow(title, list, filter, def, big) {
+    if (!list.length) return '';
+    var i = SORT_ROWS.push({ list: list, filter: filter, big: big }) - 1;
+    var sorted = list.slice().sort(def === 'recent' ? byShowDate : byViews).slice(0, 20);
+    var more = function (k) { return '#/shows?f=' + filter + (k === 'recent' ? '&s=date' : ''); };
+    var btn = function (k, label) { return '<button type="button" class="sort-btn" data-k="' + k + '" aria-pressed="' + (k === def) + '">' + label + '</button>'; };
+    return '<section class="row" data-sort-row="' + i + '"><div class="row-head"><h2>' + esc(title) + '</h2>' +
+      '<div class="sort-switch" role="group" aria-label="Sort ' + esc(title) + '">' + btn('popular', 'Popular') + btn('recent', 'Recent') + '</div>' +
+      '<a href="' + more(def) + '">See all</a></div>' +
+      '<div class="track-wrap"><button class="nudge l" aria-label="Scroll left" tabindex="-1">' + ICON.left + '</button>' +
+      '<div class="track' + (big ? ' big' : '') + '">' + sorted.map(function (x) { return tile(x); }).join('') + '</div>' +
+      '<button class="nudge r" aria-label="Scroll right" tabindex="-1">' + ICON.right + '</button></div></section>';
+  }
+  function wireSortRows() {
+    main.querySelectorAll('[data-sort-row]').forEach(function (sec) {
+      var cfg = SORT_ROWS[+sec.getAttribute('data-sort-row')];
+      sec.querySelectorAll('.sort-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var k = b.getAttribute('data-k');
+          sec.querySelectorAll('.sort-btn').forEach(function (o) { o.setAttribute('aria-pressed', o === b); });
+          var t = sec.querySelector('.track');
+          t.innerHTML = cfg.list.slice().sort(k === 'recent' ? byShowDate : byViews).slice(0, 20).map(function (x) { return tile(x); }).join('');
+          t.scrollLeft = 0; t.dispatchEvent(new Event('scroll'));
+          sec.querySelector('.row-head > a').setAttribute('href', '#/shows?f=' + cfg.filter + (k === 'recent' ? '&s=date' : ''));
+        });
+      });
+    });
   }
 
   function wireRows() {
@@ -304,13 +337,14 @@
   }
 
   function homeRows(fp, winfield) {
-    return row('Most watched', '', SHOWS.slice().sort(byViews).slice(0, 16), '#/shows?s=views', true) +
+    SORT_ROWS = [];
+    var full = SHOWS.filter(function (s) { return s.cam === 'Multicam' && s.full; });
+    return sortRow('Full multicam shows', full, 'multicam', 'popular', true) +
       aboutStrip() +
-      row('Just added', '', SHOWS.slice().sort(byShowDate).slice(0, 16), '#/shows?s=date') +
-      row('Full multicam shows', '', SHOWS.filter(function (s) { return s.cam === 'Multicam' && s.full; }).sort(byViews).slice(0, 20), '#/shows?f=multicam') +
-      row('360° footage', '', SHOWS.filter(function (s) { return s.cam === '360'; }).sort(byViews), '#/shows?f=360') +
+      row('Latest shows', '', SHOWS.slice().sort(byShowDate).slice(0, 16), '#/shows?s=date') +
+      sortRow('360° footage', SHOWS.filter(function (s) { return s.cam === '360'; }), '360', 'popular') +
       (SHOWS.some(function (s) { return s.live; }) ? row('Livestreams', '', SHOWS.filter(function (s) { return s.live; }).sort(byShowDate), '#/shows?f=live') : '') +
-      row('Single Cam', '', SHOWS.filter(function (s) { return s.cam === 'Single Cam'; }).sort(byViews).slice(0, 20), '#/shows?f=single');
+      sortRow('Single Cam', SHOWS.filter(function (s) { return s.cam === 'Single Cam'; }), 'single', 'popular');
   }
 
   function aboutStrip() {
@@ -415,6 +449,7 @@
       '<div class="rows">' + homeRows(fp, winfield) + '</div>';
 
     showHero(heroOrder[heroPos], heroVideo, true);
+    wireSortRows();
     logoIntro();
     var heroEl = main.querySelector('.hero');
     heroInView = true;
