@@ -141,9 +141,9 @@
       (blurb ? '<p class="feature-blurb">' + esc(blurb) + '</p>' : '') + '</div></a>';
   }
 
-  function row(title, sub, list, moreHref, big) {
+  function row(title, sub, list, moreHref, big, plain) {
     if (!list.length) return '';
-    if (list.length === 1) return '<section class="row"><div class="row-head"><h2>' + esc(title) + '</h2></div><div class="feature-wrap">' + feature(list[0]) + '</div></section>';
+    if (list.length === 1 && !plain) return '<section class="row"><div class="row-head"><h2>' + esc(title) + '</h2></div><div class="feature-wrap">' + feature(list[0]) + '</div></section>';
     return '<section class="row"><div class="row-head"><h2>' + esc(title) + '</h2>' + 
       (moreHref ? '<a href="' + moreHref + '">See all</a>' : '') + '</div>' +
       '<div class="track-wrap"><button class="nudge l" aria-label="Scroll left" tabindex="-1">' + ICON.left + '</button>' +
@@ -341,10 +341,11 @@
     SORT_ROWS = [];
     return sortRow('Full shows', SHOWS.filter(function (s) { return s.cam !== '360'; }), '', 'popular', true) +
       aboutStrip() +
+      sortRow('Single Cam', SHOWS.filter(function (s) { return s.cam === 'Single Cam'; }), 'single', 'popular') +
       sortRow('360° footage', SHOWS.filter(function (s) { return s.cam === '360'; }), '360', 'popular') +
-      (SHOWS.some(function (s) { return s.live; }) ? row('Livestreams', '', SHOWS.filter(function (s) { return s.live; }).sort(byShowDate), '#/shows?f=live') : '') +
-      sortRow('Single Cam', SHOWS.filter(function (s) { return s.cam === 'Single Cam'; }), 'single', 'popular');
+      (SHOWS.some(function (s) { return s.live; }) ? row('Livestreams', '', SHOWS.filter(function (s) { return s.live; }).sort(byShowDate), '#/shows?f=live', false, true) : '');
   }
+
 
   function aboutStrip() {
     return '<section class="about-line" aria-label="Book taster.media">' +
