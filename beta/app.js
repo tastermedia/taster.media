@@ -388,13 +388,23 @@
     window.addEventListener('pointerdown', done); window.addEventListener('keydown', done);
     var start = function () {
       if (finished) return;
-      var drop = disc.animate([
+      // Phones (iPhone Safari especially) drop the frames of a blurred, fading spin, so it looks like a hover and a fall.
+      // There: no blur, and the logo is fully visible early so the whole turn can be seen.
+      var phone = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+      var drop = disc.animate(phone ? [
+        { transform: 'rotate(-360deg) scale(1.9)', opacity: 0 },
+        { transform: 'rotate(-250deg) scale(1.6)', opacity: 1, offset: .2 },
+        { transform: 'rotate(10deg) scale(1)', opacity: 1, offset: .7 },
+        { transform: 'rotate(-6deg) scale(1.04,.96)', offset: .8 },
+        { transform: 'rotate(3deg) scale(.98,1.02)', offset: .9 },
+        { transform: 'rotate(0deg) scale(1)' }
+      ] : [
         { transform: 'rotate(-360deg) scale(1.9)', opacity: 0, filter: 'blur(8px)' }, // negative to 0 = clockwise
         { transform: 'rotate(10deg) scale(1)', opacity: 1, filter: 'blur(0px)', offset: .7 },
         { transform: 'rotate(-6deg) scale(1.04,.96)', offset: .8, filter: 'blur(0px)' },
         { transform: 'rotate(3deg) scale(.98,1.02)', offset: .9, filter: 'blur(0px)' },
         { transform: 'rotate(0deg) scale(1)', filter: 'blur(0px)' }
-      ], { duration: 2800, easing: 'cubic-bezier(.35,.45,.45,1)', fill: 'forwards' });
+      ], { duration: 2800, easing: phone ? 'linear' : 'cubic-bezier(.35,.45,.45,1)', fill: 'forwards' });
       anims.push(drop, halo.animate([
         { opacity: 0, transform: 'scale(.55)' },
         { opacity: 0, transform: 'scale(.6)', offset: .3 },
