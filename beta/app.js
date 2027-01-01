@@ -289,6 +289,10 @@
   function heroIframe(f) {
     return '<iframe class="hero-vid" tabindex="-1" aria-hidden="true" title="" allow="autoplay; encrypted-media" src="https://www.youtube.com/embed/' + f.id + '?autoplay=1&mute=1&cc_load_policy=0&vq=hd1080&controls=0&loop=1&playlist=' + f.id + '&start=' + f.heroStart + '&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1"></iframe>';
   }
+  // phones: hold the featured video until the logo has landed, so the spin gets the phone's full attention
+  var IS_PHONE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  var AFTER_INTRO = [];
+  function flushAfterIntro() { var q = AFTER_INTRO; AFTER_INTRO = []; q.forEach(function (fn) { try { fn(); } catch (e) {} }); }
   function showHero(f, heroVideo, first) {
     var media = document.getElementById('heroMedia'), copy = document.getElementById('heroCopy');
     var img = new Image(); img.alt = '';
@@ -300,7 +304,9 @@
     var old = Array.prototype.slice.call(media.children).filter(function (n) { return !pre || n !== pre.vid; });
     if (pre) media.insertBefore(img, pre.vid); else media.appendChild(img); // the still sits under the video
     if (!first) { img.style.opacity = 0; requestAnimationFrame(function () { img.style.transition = 'opacity .6s'; img.style.opacity = 1; }); }
-    if (heroVideo) {
+    if (heroVideo && first && IS_PHONE && !logoIntroDone) { AFTER_INTRO.push(function () { if (media.isConnected) startHeroVid(); }); }
+    else if (heroVideo) startHeroVid();
+    function startHeroVid() {
       var cur = pre || makeHeroVid(f, media);
       cur.current = true; heroVid = cur.vid;
       dbg((pre ? 'using preloaded video for ' : 'hero iframe added for ') + f.id + ' start ' + f.heroStart + (cur.ready ? ' (already sharp)' : ''));
@@ -360,8 +366,8 @@
   var logoIntroDone = false;
   function logoIntro() {
     var real = document.getElementById('heroLogo'), hero = real && real.closest('.hero');
-    if (!real) return;
-    if (logoIntroDone || reduceMotion || !real.animate) { logoIntroDone = true; return; }
+    if (!real) { logoIntroDone = true; flushAfterIntro(); return; }
+    if (logoIntroDone || reduceMotion || !real.animate) { logoIntroDone = true; flushAfterIntro(); return; }
     logoIntroDone = true;
     // start at the very top so the landing is visible (the browser may try to restore an old scroll spot on reload)
     try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
@@ -383,6 +389,7 @@
       real.style.visibility = ''; hero.classList.remove('intro-pending');
       disc.remove(); shade.remove(); halo.remove();
       window.removeEventListener('pointerdown', done); window.removeEventListener('keydown', done);
+      flushAfterIntro();
     }
     // any tap or key skips straight to the end
     window.addEventListener('pointerdown', done); window.addEventListener('keydown', done);
@@ -392,9 +399,9 @@
       // There: no blur, and the logo is fully visible early so the whole turn can be seen.
       var phone = window.matchMedia && matchMedia('(pointer: coarse)').matches;
       var drop = disc.animate(phone ? [
-        { transform: 'rotate(-360deg) scale(1.9)', opacity: 0 },
-        { transform: 'rotate(-250deg) scale(1.6)', opacity: 1, offset: .2 },
-        { transform: 'rotate(10deg) scale(1)', opacity: 1, offset: .7 },
+        { transform: 'rotate(-360deg) scale(1.9)', opacity: 0, easing: 'cubic-bezier(.3,0,.7,1)' },
+        { transform: 'rotate(-290deg) scale(1.75)', opacity: 1, offset: .15, easing: 'cubic-bezier(.3,.55,.5,1)' },
+        { transform: 'rotate(10deg) scale(1)', opacity: 1, offset: .7, easing: 'ease-in-out' },
         { transform: 'rotate(-6deg) scale(1.04,.96)', offset: .8 },
         { transform: 'rotate(3deg) scale(.98,1.02)', offset: .9 },
         { transform: 'rotate(0deg) scale(1)' }
