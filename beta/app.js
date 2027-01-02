@@ -398,7 +398,20 @@
       // Phones (iPhone Safari especially) drop the frames of a blurred, fading spin, so it looks like a hover and a fall.
       // There: no blur, and the logo is fully visible early so the whole turn can be seen.
       var phone = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-      var drop = disc.animate(phone ? [
+      // iPhone browsers (all WebKit) can blend rotate(-360deg) into rotate(0) as "no turn at all", since both are the same
+      // angle as a matrix. Animating the separate rotate/scale properties keeps the full turn everywhere.
+      var split = window.CSS && CSS.supports && CSS.supports('rotate', '1deg') && CSS.supports('scale', '1');
+      var keys = function (list) {
+        if (!split) return list;
+        return list.map(function (k) {
+          var m = k.transform && /rotate\(([-\d.]+)deg\) scale\(([-\d.]+)(?:,([-\d.]+))?\)/.exec(k.transform);
+          if (!m) return k;
+          var o = {}; for (var x in k) if (x !== 'transform') o[x] = k[x];
+          o.rotate = m[1] + 'deg'; o.scale = m[3] ? m[2] + ' ' + m[3] : m[2];
+          return o;
+        });
+      };
+      var drop = disc.animate(keys(phone ? [
         { transform: 'rotate(-360deg) scale(1.9)', opacity: 0, easing: 'cubic-bezier(.3,0,.7,1)' },
         { transform: 'rotate(-290deg) scale(1.75)', opacity: 1, offset: .15, easing: 'cubic-bezier(.3,.55,.5,1)' },
         { transform: 'rotate(10deg) scale(1)', opacity: 1, offset: .7, easing: 'ease-in-out' },
@@ -411,7 +424,7 @@
         { transform: 'rotate(-6deg) scale(1.04,.96)', offset: .8, filter: 'blur(0px)' },
         { transform: 'rotate(3deg) scale(.98,1.02)', offset: .9, filter: 'blur(0px)' },
         { transform: 'rotate(0deg) scale(1)', filter: 'blur(0px)' }
-      ], { duration: 2800, easing: phone ? 'linear' : 'cubic-bezier(.35,.45,.45,1)', fill: 'forwards' });
+      ]), { duration: 2800, easing: phone ? 'linear' : 'cubic-bezier(.35,.45,.45,1)', fill: 'forwards' });
       anims.push(drop, halo.animate([
         { opacity: 0, transform: 'scale(.55)' },
         { opacity: 0, transform: 'scale(.6)', offset: .3 },
