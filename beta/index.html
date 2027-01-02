@@ -24,7 +24,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 74;
+      var BUILD = 75;
       try {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -88,11 +88,11 @@
         <a href="mailto:taster@taster.media">taster@taster.media</a>
         <a href="#/gear">How we film</a>
       </p>
-      <p class="foot-note">Preview build 74. Not linked from the live site.</p>
+      <p class="foot-note">Preview build 75. Not linked from the live site.</p>
     </div>
   </footer>
 
   <script src="pano.js?v=6"></script>
-  <script src="app.js?v=74"></script>
+  <script src="app.js?v=75"></script>
 </body>
 </html>

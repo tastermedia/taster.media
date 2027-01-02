@@ -436,6 +436,17 @@
         { opacity: 0, transform: 'scale(.6)', offset: .3 },
         { opacity: 1, transform: 'scale(1)' }
       ], { duration: 2800, easing: 'ease-in-out', fill: 'forwards' }));
+      // iPhone browsers can start the animation clock seconds ahead after a busy page load, so the spin is
+      // already over on the first frame drawn. For the first second, pull the clock back to real elapsed time.
+      var t0 = performance.now(), fixes = 0;
+      (function guard() {
+        if (finished) return;
+        var el = performance.now() - t0;
+        anims.slice(0, 2).forEach(function (a) {
+          if (a.playState === 'running' && a.currentTime > el + 120) { a.currentTime = el; fixes++; }
+        });
+        if (el < 1200) requestAnimationFrame(guard); else if (fixes) dbg('clock pulled back ' + fixes + 'x');
+      })();
       drop.onfinish = function () {
         setTimeout(function () {
           if (finished) return;
