@@ -34,7 +34,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 70;
+      var BUILD = 71;
       try {
         fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -103,6 +103,6 @@
   <script src="/site/pano.js?v=6"></script>
   <script>window.__ROUTE = "#/show/EHwZUMj4sw4";</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Whiskey For The Lady at Knuckleheads, Apr 2, 2026", "description": "Whiskey For The Lady live at Knuckleheads on Apr 2, 2026. Full show, Multicam, soundboard audio, filmed by taster.media. A six-piece from Platte County in the Kansas City area, playing what they call foot-stomping metal-grass. Fast, groovy and not too serious.", "thumbnailUrl": ["https://i.ytimg.com/vi/EHwZUMj4sw4/maxresdefault.jpg", "https://i.ytimg.com/vi/EHwZUMj4sw4/hqdefault.jpg"], "uploadDate": "2026-06-22T06:44:19.000Z", "embedUrl": "https://www.youtube.com/embed/EHwZUMj4sw4", "url": "https://taster.media/show/EHwZUMj4sw4/", "publisher": {"@type": "Organization", "name": "taster.media", "url": "https://taster.media"}}</script>
-  <script src="/site/app.js?v=70"></script>
+  <script src="/site/app.js?v=71"></script>
 </body>
 </html>

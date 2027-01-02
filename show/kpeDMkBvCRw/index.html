@@ -34,7 +34,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 70;
+      var BUILD = 71;
       try {
         fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -103,6 +103,6 @@
   <script src="/site/pano.js?v=6"></script>
   <script>window.__ROUTE = "#/show/kpeDMkBvCRw";</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Front Porch at Helmond Castle, Jul 20, 2026", "description": "Front Porch live at Helmond Castle on Jul 20, 2026. Full show, Single Cam, audience audio, filmed by taster.media. Old-time acid jazz punk rock barn-burning bluegrass fusion out of Eureka Springs, Arkansas. Clawhammer banjo, mandolin, guitar and fiddle, built to make you stomp.", "thumbnailUrl": ["https://i.ytimg.com/vi/kpeDMkBvCRw/maxresdefault.jpg", "https://i.ytimg.com/vi/kpeDMkBvCRw/hqdefault.jpg"], "uploadDate": "2026-07-24T19:28:48.000Z", "embedUrl": "https://www.youtube.com/embed/kpeDMkBvCRw", "url": "https://taster.media/show/kpeDMkBvCRw/", "publisher": {"@type": "Organization", "name": "taster.media", "url": "https://taster.media"}}</script>
-  <script src="/site/app.js?v=70"></script>
+  <script src="/site/app.js?v=71"></script>
 </body>
 </html>

@@ -34,7 +34,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 70;
+      var BUILD = 71;
       try {
         fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -103,6 +103,6 @@
   <script src="/site/pano.js?v=6"></script>
   <script>window.__ROUTE = "#/show/bOwWMZaIYQ0";</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Mountain Grass Unit at Arch Deluxe, May 2, 2026 (Night 2)", "description": "Mountain Grass Unit live at Arch Deluxe on May 2, 2026. Full show, Single Cam, soundboard audio, filmed by taster.media. Four young pickers out of Birmingham, Alabama, with razor-sharp picking, plenty of improvising and four-part harmony.", "thumbnailUrl": ["https://i.ytimg.com/vi/bOwWMZaIYQ0/maxresdefault.jpg", "https://i.ytimg.com/vi/bOwWMZaIYQ0/hqdefault.jpg"], "uploadDate": "2026-06-23T18:58:11.000Z", "embedUrl": "https://www.youtube.com/embed/bOwWMZaIYQ0", "url": "https://taster.media/show/bOwWMZaIYQ0/", "publisher": {"@type": "Organization", "name": "taster.media", "url": "https://taster.media"}}</script>
-  <script src="/site/app.js?v=70"></script>
+  <script src="/site/app.js?v=71"></script>
 </body>
 </html>

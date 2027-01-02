@@ -34,7 +34,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 70;
+      var BUILD = 71;
       try {
         fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -103,6 +103,6 @@
   <script src="/site/pano.js?v=6"></script>
   <script>window.__ROUTE = "#/show/nFQafZQWYO8";</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Leftover Salmon at Knuckleheads, Jan 30, 2025", "description": "Leftover Salmon live at Knuckleheads on Jan 30, 2025. Full show, Multicam, soundboard audio, filmed by taster.media. The Boulder band that invented Polyethnic Cajun Slamgrass in 1989 and helped start the whole jamgrass scene.", "thumbnailUrl": ["https://i.ytimg.com/vi/nFQafZQWYO8/maxresdefault.jpg", "https://i.ytimg.com/vi/nFQafZQWYO8/hqdefault.jpg"], "uploadDate": "2025-04-11T18:15:13.000Z", "embedUrl": "https://www.youtube.com/embed/nFQafZQWYO8", "url": "https://taster.media/show/nFQafZQWYO8/", "publisher": {"@type": "Organization", "name": "taster.media", "url": "https://taster.media"}}</script>
-  <script src="/site/app.js?v=70"></script>
+  <script src="/site/app.js?v=71"></script>
 </body>
 </html>

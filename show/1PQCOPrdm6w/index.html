@@ -34,7 +34,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 70;
+      var BUILD = 71;
       try {
         fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -103,6 +103,6 @@
   <script src="/site/pano.js?v=6"></script>
   <script>window.__ROUTE = "#/show/1PQCOPrdm6w";</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Crying Uncle Bluegrass Band at Winfield, Sep 21, 2024 (Stage 3)", "description": "Crying Uncle Bluegrass Band live at Winfield on Sep 21, 2024. Full show, 360°, audience audio, filmed by taster.media. Brothers Miles and Teo Quale out of Alameda, California, mixing bluegrass, Dawg music, jazz and their own tunes. IBMA Momentum Band of the Year in 2023.", "thumbnailUrl": ["https://i.ytimg.com/vi/1PQCOPrdm6w/maxresdefault.jpg", "https://i.ytimg.com/vi/1PQCOPrdm6w/hqdefault.jpg"], "uploadDate": "2026-01-02T18:27:04.000Z", "embedUrl": "https://www.youtube.com/embed/1PQCOPrdm6w", "url": "https://taster.media/show/1PQCOPrdm6w/", "publisher": {"@type": "Organization", "name": "taster.media", "url": "https://taster.media"}}</script>
-  <script src="/site/app.js?v=70"></script>
+  <script src="/site/app.js?v=71"></script>
 </body>
 </html>

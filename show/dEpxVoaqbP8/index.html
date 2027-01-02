@@ -34,7 +34,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 70;
+      var BUILD = 71;
       try {
         fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -103,6 +103,6 @@
   <script src="/site/pano.js?v=6"></script>
   <script>window.__ROUTE = "#/show/dEpxVoaqbP8";</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Pert Near Sandstone at Knuckleheads, Oct 4, 2025", "description": "Pert Near Sandstone live at Knuckleheads on Oct 4, 2025. Full show, Multicam, audience audio, filmed by taster.media. A Twin Cities string band named for the sandstone bluffs along the Mississippi. Old-time music played hard, with some city grit in it.", "thumbnailUrl": ["https://i.ytimg.com/vi/dEpxVoaqbP8/maxresdefault.jpg", "https://i.ytimg.com/vi/dEpxVoaqbP8/hqdefault.jpg"], "uploadDate": "2025-10-08T13:55:36.000Z", "embedUrl": "https://www.youtube.com/embed/dEpxVoaqbP8", "url": "https://taster.media/show/dEpxVoaqbP8/", "publisher": {"@type": "Organization", "name": "taster.media", "url": "https://taster.media"}}</script>
-  <script src="/site/app.js?v=70"></script>
+  <script src="/site/app.js?v=71"></script>
 </body>
 </html>

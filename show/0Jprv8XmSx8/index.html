@@ -34,7 +34,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 70;
+      var BUILD = 71;
       try {
         fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -103,6 +103,6 @@
   <script src="/site/pano.js?v=6"></script>
   <script>window.__ROUTE = "#/show/0Jprv8XmSx8";</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Front Porch at Crow Peak Brewing Co., Aug 27, 2025", "description": "Front Porch live at Crow Peak Brewing Co. on Aug 27, 2025. Full show, Multicam, soundboard audio, filmed by taster.media. Old-time acid jazz punk rock barn-burning bluegrass fusion out of Eureka Springs, Arkansas. Clawhammer banjo, mandolin, guitar and fiddle, built to make you stomp.", "thumbnailUrl": ["https://i.ytimg.com/vi/0Jprv8XmSx8/maxresdefault.jpg", "https://i.ytimg.com/vi/0Jprv8XmSx8/hqdefault.jpg"], "uploadDate": "2025-09-07T15:33:38.000Z", "embedUrl": "https://www.youtube.com/embed/0Jprv8XmSx8", "url": "https://taster.media/show/0Jprv8XmSx8/", "publisher": {"@type": "Organization", "name": "taster.media", "url": "https://taster.media"}}</script>
-  <script src="/site/app.js?v=70"></script>
+  <script src="/site/app.js?v=71"></script>
 </body>
 </html>

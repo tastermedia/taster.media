@@ -34,7 +34,7 @@
   <script>
     // Phones can hold an old copy of this page for a while. If the server has a newer build, reload once to it.
     (function () {
-      var BUILD = 70;
+      var BUILD = 71;
       try {
         fetch('/site/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
           if (v && v.build > BUILD && sessionStorage.getItem('betaReloaded') !== String(v.build)) {
@@ -103,6 +103,6 @@
   <script src="/site/pano.js?v=6"></script>
   <script>window.__ROUTE = "#/show/e0eUi_m-p-Q";</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "East Nash Grass at Knuckleheads, Aug 7, 2026", "description": "East Nash Grass live at Knuckleheads on Aug 7, 2026. Full show, Multicam, soundboard audio, filmed by taster.media. A band of Nashville ringers who came up playing Monday nights at a little East Nashville bar, then took home IBMA New Artist of the Year in 2024.", "thumbnailUrl": ["https://i.ytimg.com/vi/e0eUi_m-p-Q/maxresdefault.jpg", "https://i.ytimg.com/vi/e0eUi_m-p-Q/hqdefault.jpg"], "uploadDate": "2026-08-12T20:11:45.000Z", "embedUrl": "https://www.youtube.com/embed/e0eUi_m-p-Q", "url": "https://taster.media/show/e0eUi_m-p-Q/", "publisher": {"@type": "Organization", "name": "taster.media", "url": "https://taster.media"}}</script>
-  <script src="/site/app.js?v=70"></script>
+  <script src="/site/app.js?v=71"></script>
 </body>
 </html>
