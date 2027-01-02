@@ -364,6 +364,17 @@
   // Big logo entrance, once per page load: drops in at the center like a record
   // landing on a turntable, wobbles, then glides into its spot above the headline.
   var logoIntroDone = false;
+  // cubic-bezier easing, same curve CSS uses
+  function bez(c, x) {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    var t = x;
+    for (var n = 0; n < 8; n++) {
+      var u = 1 - t, xt = 3 * u * u * t * c[0] + 3 * u * t * t * c[2] + t * t * t - x;
+      var d = 3 * u * u * c[0] + 6 * u * t * (c[2] - c[0]) + 3 * t * t * (1 - c[2]);
+      if (Math.abs(xt) < 1e-5 || !d) break; t -= xt / d; t = Math.max(0, Math.min(1, t));
+    }
+    var v = 1 - t; return 3 * v * v * t * c[1] + 3 * v * t * t * c[3] + t * t * t;
+  }
   function logoIntro() {
     var real = document.getElementById('heroLogo'), hero = real && real.closest('.hero');
     if (!real) { logoIntroDone = true; flushAfterIntro(); return; }
@@ -382,6 +393,7 @@
     var halo = document.createElement('div'); halo.className = 'logo-halo';
     halo.style.width = halo.style.height = (size * 1.6) + 'px';
     halo.style.marginLeft = halo.style.marginTop = (-size * 0.8) + 'px';
+    disc.style.opacity = 0;
     document.body.appendChild(shade); document.body.appendChild(halo); document.body.appendChild(disc);
     var finished = false, anims = [];
     function done() {
@@ -399,55 +411,44 @@
       // Phones (iPhone Safari especially) drop the frames of a blurred, fading spin, so it looks like a hover and a fall.
       // There: no blur, and the logo is fully visible early so the whole turn can be seen.
       var phone = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-      // iPhone browsers (all WebKit) can blend rotate(-360deg) into rotate(0) as "no turn at all", since both are the same
-      // angle as a matrix. Animating the separate rotate/scale properties keeps the full turn everywhere.
-      var split = window.CSS && CSS.supports && CSS.supports('rotate', '1deg') && CSS.supports('scale', '1');
-      var keys = function (list) {
-        if (!split) return list;
-        return list.map(function (k) {
-          var m = k.transform && /rotate\(([-\d.]+)deg\) scale\(([-\d.]+)(?:,([-\d.]+))?\)/.exec(k.transform);
-          if (!m) return k;
-          var o = {}; for (var x in k) if (x !== 'transform') o[x] = k[x];
-          o.rotate = m[1] + 'deg'; o.scale = m[3] ? m[2] + ' ' + m[3] : m[2];
-          return o;
-        });
-      };
-      var drop = disc.animate(keys(phone ? [
-        { transform: 'rotate(-360deg) scale(1.9)', opacity: 0, easing: 'cubic-bezier(.3,0,.7,1)' },
-        { transform: 'rotate(-290deg) scale(1.75)', opacity: 1, offset: .15, easing: 'cubic-bezier(.3,.55,.5,1)' },
-        { transform: 'rotate(10deg) scale(1)', opacity: 1, offset: .7, easing: 'ease-in-out' },
-        { transform: 'rotate(-6deg) scale(1.04,.96)', offset: .8 },
-        { transform: 'rotate(3deg) scale(.98,1.02)', offset: .9 },
-        { transform: 'rotate(0deg) scale(1)' }
+      // The spin is drawn frame by frame from the real clock instead of a browser animation: on iPhone
+      // (every browser there is WebKit) the built-in animation landed on its last frames almost at once.
+      var K = phone ? [
+        { o: 0,   r: -360, sx: 1.9,  sy: 1.9,  op: 0, e: [.3, 0, .7, 1] },
+        { o: .15, r: -290, sx: 1.75, sy: 1.75, op: 1, e: [.3, .55, .5, 1] },
+        { o: .7,  r: 10,   sx: 1,    sy: 1,    op: 1, e: [.42, 0, .58, 1] },
+        { o: .8,  r: -6,   sx: 1.04, sy: .96,  op: 1 },
+        { o: .9,  r: 3,    sx: .98,  sy: 1.02, op: 1 },
+        { o: 1,   r: 0,    sx: 1,    sy: 1,    op: 1 }
       ] : [
-        { transform: 'rotate(-360deg) scale(1.9)', opacity: 0, filter: 'blur(8px)' }, // negative to 0 = clockwise
-        { transform: 'rotate(10deg) scale(1)', opacity: 1, filter: 'blur(0px)', offset: .7 },
-        { transform: 'rotate(-6deg) scale(1.04,.96)', offset: .8, filter: 'blur(0px)' },
-        { transform: 'rotate(3deg) scale(.98,1.02)', offset: .9, filter: 'blur(0px)' },
-        { transform: 'rotate(0deg) scale(1)', filter: 'blur(0px)' }
-      ]), { duration: 2800, easing: phone ? 'linear' : 'cubic-bezier(.35,.45,.45,1)', fill: 'forwards' });
-      dbg('spin start: phone=' + phone + ' split=' + split + ' state=' + drop.playState);
-      [300, 900, 1600, 2400].forEach(function (t) { setTimeout(function () {
-        var c = getComputedStyle(disc);
-        dbg(t + 'ms: ' + drop.playState + ' rotate=' + c.rotate + ' scale=' + c.scale + ' transform=' + c.transform.slice(0, 40) + ' opacity=' + c.opacity);
-      }, t); });
-      anims.push(drop, halo.animate([
-        { opacity: 0, transform: 'scale(.55)' },
-        { opacity: 0, transform: 'scale(.6)', offset: .3 },
-        { opacity: 1, transform: 'scale(1)' }
-      ], { duration: 2800, easing: 'ease-in-out', fill: 'forwards' }));
-      // iPhone browsers can start the animation clock seconds ahead after a busy page load, so the spin is
-      // already over on the first frame drawn. Through the spin, pull the clock back to real elapsed time.
-      var t0 = performance.now(), fixes = 0;
-      (function guard() {
+        { o: 0,   r: -360, sx: 1.9,  sy: 1.9,  op: 0, bl: 8 }, // negative to 0 = clockwise
+        { o: .7,  r: 10,   sx: 1,    sy: 1,    op: 1, bl: 0 },
+        { o: .8,  r: -6,   sx: 1.04, sy: .96,  op: 1, bl: 0 },
+        { o: .9,  r: 3,    sx: .98,  sy: 1.02, op: 1, bl: 0 },
+        { o: 1,   r: 0,    sx: 1,    sy: 1,    op: 1, bl: 0 }
+      ];
+      var overall = phone ? null : [.35, .45, .45, 1];
+      var DUR = 2800, t0 = null, lastLog = -1;
+      var frame = function (now) {
         if (finished) return;
-        var el = performance.now() - t0;
-        anims.slice(0, 2).forEach(function (a) {
-          if (a.playState === 'running' && a.currentTime > el + 120) { a.currentTime = el; fixes++; }
-        });
-        if (el < 2800) requestAnimationFrame(guard); else if (fixes) dbg('clock pulled back ' + fixes + 'x');
-      })();
-      drop.onfinish = function () {
+        if (t0 === null) t0 = now;
+        var el = now - t0, p = Math.min(1, el / DUR), q = overall ? bez(overall, p) : p, i = 0;
+        while (i < K.length - 2 && q > K[i + 1].o) i++;
+        var A = K[i], B = K[i + 1], t = (q - A.o) / (B.o - A.o);
+        t = Math.max(0, Math.min(1, t)); if (A.e) t = bez(A.e, t);
+        var L = function (k) { return (A[k] || 0) + ((B[k] || 0) - (A[k] || 0)) * t; };
+        disc.style.transform = 'rotate(' + L('r') + 'deg) scale(' + L('sx') + ',' + L('sy') + ')';
+        disc.style.opacity = L('op');
+        if (!phone) disc.style.filter = 'blur(' + L('bl') + 'px)';
+        var hp = bez([.42, 0, .58, 1], p), hq = hp < .3 ? 0 : (hp - .3) / .7;
+        halo.style.opacity = hq; halo.style.transform = 'scale(' + (hp < .3 ? .55 + hp / .3 * .05 : .6 + .4 * hq) + ')';
+        var bucket = Math.floor(el / 500);
+        if (DEBUG && bucket !== lastLog) { lastLog = bucket; dbg(Math.round(el) + 'ms: rotate ' + L('r').toFixed(0) + ' scale ' + L('sx').toFixed(2)); }
+        if (p < 1) requestAnimationFrame(frame); else { disc.style.filter = ''; afterDrop(); }
+      };
+      dbg('spin start (frame by frame), phone=' + phone);
+      requestAnimationFrame(frame);
+      var afterDrop = function () {
         setTimeout(function () {
           if (finished) return;
           if (window.scrollY < 300) window.scrollTo(0, 0);
