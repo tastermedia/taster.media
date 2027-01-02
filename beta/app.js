@@ -304,8 +304,7 @@
     var old = Array.prototype.slice.call(media.children).filter(function (n) { return !pre || n !== pre.vid; });
     if (pre) media.insertBefore(img, pre.vid); else media.appendChild(img); // the still sits under the video
     if (!first) { img.style.opacity = 0; requestAnimationFrame(function () { img.style.transition = 'opacity .6s'; img.style.opacity = 1; }); }
-    if (heroVideo && first && IS_PHONE && !logoIntroDone) { AFTER_INTRO.push(function () { if (media.isConnected) startHeroVid(); }); }
-    else if (heroVideo) startHeroVid();
+    if (heroVideo) startHeroVid();
     function startHeroVid() {
       var cur = pre || makeHeroVid(f, media);
       cur.current = true; heroVid = cur.vid;
@@ -378,7 +377,6 @@
   function logoIntro() {
     var real = document.getElementById('heroLogo'), hero = real && real.closest('.hero');
     if (!real) { logoIntroDone = true; flushAfterIntro(); return; }
-    dbg('intro: done=' + logoIntroDone + ' reduceMotion=' + reduceMotion + ' animate=' + !!real.animate + ' build ' + (window.BUILD || '?'));
     if (logoIntroDone || reduceMotion || !real.animate) { logoIntroDone = true; flushAfterIntro(); return; }
     logoIntroDone = true;
     // start at the very top so the landing is visible (the browser may try to restore an old scroll spot on reload)
@@ -408,8 +406,7 @@
     window.addEventListener('pointerdown', done); window.addEventListener('keydown', done);
     var start = function () {
       if (finished) return;
-      // Phones (iPhone Safari especially) drop the frames of a blurred, fading spin, so it looks like a hover and a fall.
-      // There: no blur, and the logo is fully visible early so the whole turn can be seen.
+      // Phones: no blur, and the logo is fully visible early.
       var phone = window.matchMedia && matchMedia('(pointer: coarse)').matches;
       // The spin is drawn frame by frame from the real clock instead of a browser animation: on iPhone
       // (every browser there is WebKit) the built-in animation landed on its last frames almost at once.
@@ -428,7 +425,7 @@
         { o: 1,   r: 0,    sx: 1,    sy: 1,    op: 1, bl: 0 }
       ];
       var overall = phone ? null : [.35, .45, .45, 1];
-      var DUR = 2800, t0 = null, lastLog = -1;
+      var DUR = 2800, t0 = null;
       var frame = function (now) {
         if (finished) return;
         if (t0 === null) t0 = now;
@@ -442,11 +439,8 @@
         if (!phone) disc.style.filter = 'blur(' + L('bl') + 'px)';
         var hp = bez([.42, 0, .58, 1], p), hq = hp < .3 ? 0 : (hp - .3) / .7;
         halo.style.opacity = hq; halo.style.transform = 'scale(' + (hp < .3 ? .55 + hp / .3 * .05 : .6 + .4 * hq) + ')';
-        var bucket = Math.floor(el / 500);
-        if (DEBUG && bucket !== lastLog) { lastLog = bucket; dbg(Math.round(el) + 'ms: rotate ' + L('r').toFixed(0) + ' scale ' + L('sx').toFixed(2)); }
         if (p < 1) requestAnimationFrame(frame); else { disc.style.filter = ''; afterDrop(); }
       };
-      dbg('spin start (frame by frame), phone=' + phone);
       requestAnimationFrame(frame);
       var afterDrop = function () {
         setTimeout(function () {
@@ -470,8 +464,7 @@
       };
     };
     real.style.visibility = 'hidden';
-    dbg('waiting for logo decode');
-    (disc.decode ? disc.decode() : Promise.resolve()).then(function () { dbg('decoded'); start(); }, function (e) { dbg('decode failed ' + e); start(); });
+    (disc.decode ? disc.decode() : Promise.resolve()).then(start, start);
     setTimeout(done, 7000); // never leave the page covered
   }
 

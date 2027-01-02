@@ -289,6 +289,10 @@
   function heroIframe(f) {
     return '<iframe class="hero-vid" tabindex="-1" aria-hidden="true" title="" allow="autoplay; encrypted-media" src="https://www.youtube.com/embed/' + f.id + '?autoplay=1&mute=1&cc_load_policy=0&vq=hd1080&controls=0&loop=1&playlist=' + f.id + '&start=' + f.heroStart + '&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1"></iframe>';
   }
+  // phones: hold the featured video until the logo has landed, so the spin gets the phone's full attention
+  var IS_PHONE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  var AFTER_INTRO = [];
+  function flushAfterIntro() { var q = AFTER_INTRO; AFTER_INTRO = []; q.forEach(function (fn) { try { fn(); } catch (e) {} }); }
   function showHero(f, heroVideo, first) {
     var media = document.getElementById('heroMedia'), copy = document.getElementById('heroCopy');
     var img = new Image(); img.alt = '';
@@ -300,7 +304,8 @@
     var old = Array.prototype.slice.call(media.children).filter(function (n) { return !pre || n !== pre.vid; });
     if (pre) media.insertBefore(img, pre.vid); else media.appendChild(img); // the still sits under the video
     if (!first) { img.style.opacity = 0; requestAnimationFrame(function () { img.style.transition = 'opacity .6s'; img.style.opacity = 1; }); }
-    if (heroVideo) {
+    if (heroVideo) startHeroVid();
+    function startHeroVid() {
       var cur = pre || makeHeroVid(f, media);
       cur.current = true; heroVid = cur.vid;
       dbg((pre ? 'using preloaded video for ' : 'hero iframe added for ') + f.id + ' start ' + f.heroStart + (cur.ready ? ' (already sharp)' : ''));
@@ -358,10 +363,21 @@
   // Big logo entrance, once per page load: drops in at the center like a record
   // landing on a turntable, wobbles, then glides into its spot above the headline.
   var logoIntroDone = false;
+  // cubic-bezier easing, same curve CSS uses
+  function bez(c, x) {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    var t = x;
+    for (var n = 0; n < 8; n++) {
+      var u = 1 - t, xt = 3 * u * u * t * c[0] + 3 * u * t * t * c[2] + t * t * t - x;
+      var d = 3 * u * u * c[0] + 6 * u * t * (c[2] - c[0]) + 3 * t * t * (1 - c[2]);
+      if (Math.abs(xt) < 1e-5 || !d) break; t -= xt / d; t = Math.max(0, Math.min(1, t));
+    }
+    var v = 1 - t; return 3 * v * v * t * c[1] + 3 * v * t * t * c[3] + t * t * t;
+  }
   function logoIntro() {
     var real = document.getElementById('heroLogo'), hero = real && real.closest('.hero');
-    if (!real) return;
-    if (logoIntroDone || reduceMotion || !real.animate) { logoIntroDone = true; return; }
+    if (!real) { logoIntroDone = true; flushAfterIntro(); return; }
+    if (logoIntroDone || reduceMotion || !real.animate) { logoIntroDone = true; flushAfterIntro(); return; }
     logoIntroDone = true;
     // start at the very top so the landing is visible (the browser may try to restore an old scroll spot on reload)
     try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
@@ -375,6 +391,7 @@
     var halo = document.createElement('div'); halo.className = 'logo-halo';
     halo.style.width = halo.style.height = (size * 1.6) + 'px';
     halo.style.marginLeft = halo.style.marginTop = (-size * 0.8) + 'px';
+    disc.style.opacity = 0;
     document.body.appendChild(shade); document.body.appendChild(halo); document.body.appendChild(disc);
     var finished = false, anims = [];
     function done() {
@@ -383,24 +400,49 @@
       real.style.visibility = ''; hero.classList.remove('intro-pending');
       disc.remove(); shade.remove(); halo.remove();
       window.removeEventListener('pointerdown', done); window.removeEventListener('keydown', done);
+      flushAfterIntro();
     }
     // any tap or key skips straight to the end
     window.addEventListener('pointerdown', done); window.addEventListener('keydown', done);
     var start = function () {
       if (finished) return;
-      var drop = disc.animate([
-        { transform: 'rotate(-360deg) scale(1.9)', opacity: 0, filter: 'blur(8px)' }, // negative to 0 = clockwise
-        { transform: 'rotate(10deg) scale(1)', opacity: 1, filter: 'blur(0px)', offset: .7 },
-        { transform: 'rotate(-6deg) scale(1.04,.96)', offset: .8, filter: 'blur(0px)' },
-        { transform: 'rotate(3deg) scale(.98,1.02)', offset: .9, filter: 'blur(0px)' },
-        { transform: 'rotate(0deg) scale(1)', filter: 'blur(0px)' }
-      ], { duration: 2800, easing: 'cubic-bezier(.35,.45,.45,1)', fill: 'forwards' });
-      anims.push(drop, halo.animate([
-        { opacity: 0, transform: 'scale(.55)' },
-        { opacity: 0, transform: 'scale(.6)', offset: .3 },
-        { opacity: 1, transform: 'scale(1)' }
-      ], { duration: 2800, easing: 'ease-in-out', fill: 'forwards' }));
-      drop.onfinish = function () {
+      // Phones: no blur, and the logo is fully visible early.
+      var phone = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+      // The spin is drawn frame by frame from the real clock instead of a browser animation: on iPhone
+      // (every browser there is WebKit) the built-in animation landed on its last frames almost at once.
+      var K = phone ? [
+        { o: 0,   r: -360, sx: 1.9,  sy: 1.9,  op: 0, e: [.3, 0, .7, 1] },
+        { o: .15, r: -290, sx: 1.75, sy: 1.75, op: 1, e: [.3, .55, .5, 1] },
+        { o: .7,  r: 10,   sx: 1,    sy: 1,    op: 1, e: [.42, 0, .58, 1] },
+        { o: .8,  r: -6,   sx: 1.04, sy: .96,  op: 1 },
+        { o: .9,  r: 3,    sx: .98,  sy: 1.02, op: 1 },
+        { o: 1,   r: 0,    sx: 1,    sy: 1,    op: 1 }
+      ] : [
+        { o: 0,   r: -360, sx: 1.9,  sy: 1.9,  op: 0, bl: 8 }, // negative to 0 = clockwise
+        { o: .7,  r: 10,   sx: 1,    sy: 1,    op: 1, bl: 0 },
+        { o: .8,  r: -6,   sx: 1.04, sy: .96,  op: 1, bl: 0 },
+        { o: .9,  r: 3,    sx: .98,  sy: 1.02, op: 1, bl: 0 },
+        { o: 1,   r: 0,    sx: 1,    sy: 1,    op: 1, bl: 0 }
+      ];
+      var overall = phone ? null : [.35, .45, .45, 1];
+      var DUR = 2800, t0 = null;
+      var frame = function (now) {
+        if (finished) return;
+        if (t0 === null) t0 = now;
+        var el = now - t0, p = Math.min(1, el / DUR), q = overall ? bez(overall, p) : p, i = 0;
+        while (i < K.length - 2 && q > K[i + 1].o) i++;
+        var A = K[i], B = K[i + 1], t = (q - A.o) / (B.o - A.o);
+        t = Math.max(0, Math.min(1, t)); if (A.e) t = bez(A.e, t);
+        var L = function (k) { return (A[k] || 0) + ((B[k] || 0) - (A[k] || 0)) * t; };
+        disc.style.transform = 'rotate(' + L('r') + 'deg) scale(' + L('sx') + ',' + L('sy') + ')';
+        disc.style.opacity = L('op');
+        if (!phone) disc.style.filter = 'blur(' + L('bl') + 'px)';
+        var hp = bez([.42, 0, .58, 1], p), hq = hp < .3 ? 0 : (hp - .3) / .7;
+        halo.style.opacity = hq; halo.style.transform = 'scale(' + (hp < .3 ? .55 + hp / .3 * .05 : .6 + .4 * hq) + ')';
+        if (p < 1) requestAnimationFrame(frame); else { disc.style.filter = ''; afterDrop(); }
+      };
+      requestAnimationFrame(frame);
+      var afterDrop = function () {
         setTimeout(function () {
           if (finished) return;
           if (window.scrollY < 300) window.scrollTo(0, 0);
