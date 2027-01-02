@@ -367,6 +367,7 @@
   function logoIntro() {
     var real = document.getElementById('heroLogo'), hero = real && real.closest('.hero');
     if (!real) { logoIntroDone = true; flushAfterIntro(); return; }
+    dbg('intro: done=' + logoIntroDone + ' reduceMotion=' + reduceMotion + ' animate=' + !!real.animate + ' build ' + (window.BUILD || '?'));
     if (logoIntroDone || reduceMotion || !real.animate) { logoIntroDone = true; flushAfterIntro(); return; }
     logoIntroDone = true;
     // start at the very top so the landing is visible (the browser may try to restore an old scroll spot on reload)
@@ -425,6 +426,11 @@
         { transform: 'rotate(3deg) scale(.98,1.02)', offset: .9, filter: 'blur(0px)' },
         { transform: 'rotate(0deg) scale(1)', filter: 'blur(0px)' }
       ]), { duration: 2800, easing: phone ? 'linear' : 'cubic-bezier(.35,.45,.45,1)', fill: 'forwards' });
+      dbg('spin start: phone=' + phone + ' split=' + split + ' state=' + drop.playState);
+      [300, 900, 1600, 2400].forEach(function (t) { setTimeout(function () {
+        var c = getComputedStyle(disc);
+        dbg(t + 'ms: ' + drop.playState + ' rotate=' + c.rotate + ' scale=' + c.scale + ' transform=' + c.transform.slice(0, 40) + ' opacity=' + c.opacity);
+      }, t); });
       anims.push(drop, halo.animate([
         { opacity: 0, transform: 'scale(.55)' },
         { opacity: 0, transform: 'scale(.6)', offset: .3 },
@@ -452,7 +458,8 @@
       };
     };
     real.style.visibility = 'hidden';
-    (disc.decode ? disc.decode() : Promise.resolve()).then(start, start);
+    dbg('waiting for logo decode');
+    (disc.decode ? disc.decode() : Promise.resolve()).then(function () { dbg('decoded'); start(); }, function (e) { dbg('decode failed ' + e); start(); });
     setTimeout(done, 7000); // never leave the page covered
   }
 
